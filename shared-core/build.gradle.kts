@@ -28,7 +28,7 @@ plugins {
 
 val generateAppStrings =
     tasks.register<GenerateAppStrings>("generateAppStrings") {
-        catalogs = layout.projectDirectory.dir("src/commonMain/localization")
+        catalogs = layout.projectDirectory.dir("localization")
         outputDirectory = layout.buildDirectory.dir("generated/appStrings")
     }
 
@@ -66,6 +66,20 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+        }
+        mapOf(
+            "commonMain" to "src",
+            "nonAndroidMain" to "src@nonAndroid",
+            "androidMain" to "src@android",
+            "jvmMain" to "src@jvm",
+            "wasmJsMain" to "src@wasmJs",
+            "appleMain" to "src@apple",
+            "macosMain" to "src@macos",
+            "nativeMain" to "src@native",
+            "commonTest" to "test",
+            "jvmTest" to "test@jvm",
+        ).forEach { (sourceSetName, directory) ->
+            findByName(sourceSetName)?.kotlin?.srcDir(directory)
         }
     }
 }

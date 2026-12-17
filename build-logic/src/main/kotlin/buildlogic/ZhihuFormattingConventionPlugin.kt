@@ -42,7 +42,9 @@ class ZhihuFormattingConventionPlugin : Plugin<Project> {
             it.exclude { element -> element.file.invariantSeparatorsPath.contains("/build/generated/") }
         }
 
-        val remainingSources = project.fileTree("src")
+        val remainingSources = project.fileTree(project.projectDir) { tree ->
+            tree.include("src/**", "src@*/**", "test/**", "test@*/**")
+        }
         project.plugins.withId("org.jetbrains.kotlin.multiplatform") {
             project.extensions.getByType(KotlinMultiplatformExtension::class.java).sourceSets.all { sourceSet ->
                 project.configureHandwrittenSourceSet(sourceSet.name, "commonMain", remainingSources)

@@ -1,0 +1,16 @@
+product:
+  type: kmp/lib
+  platforms: [android, jvm, wasmJs, iosArm64, iosSimulatorArm64, macosArm64]
+
+apply:
+  - //templates/kmp-conventions.module-template.yaml
+
+settings:
+  kotlin:
+    serialization: enabled
+  android:
+    namespace: com.github.zly2006.zhihu.storage.api
+
+dependencies:
+  - $libs.kotlinx.coroutines.core: exported
+  - $libs.kotlinx.serialization.json

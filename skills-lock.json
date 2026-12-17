@@ -1,0 +1,124 @@
+{
+  "skills": {
+    "chrome-extensions": {
+      "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
+      "computedHash": "802ef1e0135ebd69e0eec533914754ba8ed0f080af86e55400de6e7fb22e6bae",
+      "skillPath": "skills/chrome-extensions/SKILL.md",
+      "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github"
+    },
+    "gradle-to-kotlin-toolchain-plugin": {
+      "commit": "cf03da39a3339a74c6ab5d6139cb5aa970e9db94",
+      "computedHash": "24202704b32efce2939cbf182cf371cb6390ef23527dc0e43c6a05944825373d",
+      "skillPath": "skills/gradle-to-kotlin-toolchain-plugin/SKILL.md",
+      "source": "singleton11/kotlin-toolchain-skills",
+      "sourceType": "github"
+    },
+    "gradle-to-kotlin-toolchain-project": {
+      "commit": "cf03da39a3339a74c6ab5d6139cb5aa970e9db94",
+      "computedHash": "646c19e6b8491a73670f2bc1a3107a155e12e694fa8811c1d21807f532e03881",
+      "skillPath": "skills/gradle-to-kotlin-toolchain-project/SKILL.md",
+      "source": "singleton11/kotlin-toolchain-skills",
+      "sourceType": "github"
+    },
+    "kotlin-backend-jpa-entity-mapping": {
+      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
+      "computedHash": "2e4d466161290e85e00266eb67830f11bc0519a64d5a0459893a59319c97b5d6",
+      "skillPath": "skills/kotlin-backend-jpa-entity-mapping/SKILL.md",
+      "source": "Kotlin/kotlin-agent-skills",
+      "sourceType": "github"
+    },
+    "kotlin-native-swift-export-migration": {
+      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
+      "computedHash": "a52eaa5833dd50eacb8eeb33dc68ac298e0913874e66c7c37ab6d163b4f10cb9",
+      "skillPath": "skills/kotlin-native-swift-export-migration/SKILL.md",
+      "source": "Kotlin/kotlin-agent-skills",
+      "sourceType": "github"
+    },
+    "kotlin-toolchain": {
+      "commit": "cf03da39a3339a74c6ab5d6139cb5aa970e9db94",
+      "computedHash": "506f2ea93363092642a8b09b01c0342fe0ef07c96478c2ef37b0cf91c540a8cb",
+      "skillPath": "skills/kotlin-toolchain/SKILL.md",
+      "source": "singleton11/kotlin-toolchain-skills",
+      "sourceType": "github"
+    },
+    "kotlin-toolchain-plugin-authoring": {
+      "commit": "cf03da39a3339a74c6ab5d6139cb5aa970e9db94",
+      "computedHash": "94a80abcc10ba4a3ceb3e095ee3da441b9ac2ddbf6ebb9ccc997b67eebe31b3e",
+      "skillPath": "skills/kotlin-toolchain-plugin-authoring/SKILL.md",
+      "source": "singleton11/kotlin-toolchain-skills",
+      "sourceType": "github"
+    },
+    "kotlin-tooling-agp9-migration": {
+      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
+      "computedHash": "c5f205c9d223b1711e81e2dd3b56d02d24894507466582f987ded45ffd9a3d19",
+      "skillPath": "skills/kotlin-tooling-agp9-migration/SKILL.md",
+      "source": "Kotlin/kotlin-agent-skills",
+      "sourceType": "github"
+    },
+    "kotlin-tooling-cocoapods-spm-migration": {
+      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
+      "computedHash": "a901aa19b813f356e950deff998051c6c5216a19bdfd9267d8fb1a3283c79d4a",
+      "skillPath": "skills/kotlin-tooling-cocoapods-spm-migration/SKILL.md",
+      "source": "Kotlin/kotlin-agent-skills",
+      "sourceType": "github"
+    },
+    "kotlin-tooling-gradle-to-kotlin-toolchain-plugin": {
+      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
+      "computedHash": "cbf37b49faac95021ed1885cf438d63967d3807b969cbb4b04a8d65f99f0bf47",
+      "skillPath": "skills/kotlin-tooling-gradle-to-kotlin-toolchain-plugin/SKILL.md",
+      "source": "Kotlin/kotlin-agent-skills",
+      "sourceType": "github"
+    },
+    "kotlin-tooling-gradle-to-kotlin-toolchain-project": {
+      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
+      "computedHash": "8ee7b8498b8899ff1b2546535e5505528b084ac145e56cc33dcca4e96fe83a26",
+      "skillPath": "skills/kotlin-tooling-gradle-to-kotlin-toolchain-project/SKILL.md",
+      "source": "Kotlin/kotlin-agent-skills",
+      "sourceType": "github"
+    },
+    "kotlin-tooling-immutable-collections-0-5-x-migration": {
+      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
+      "computedHash": "fc7f89299011414be787c09cf6411fff8a0a02439990cd0f988955138544bf7d",
+      "skillPath": "skills/kotlin-tooling-immutable-collections-0-5-x-migration/SKILL.md",
+      "source": "Kotlin/kotlin-agent-skills",
+      "sourceType": "github"
+    },
+    "kotlin-tooling-java-to-kotlin": {
+      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
+      "computedHash": "b3d737fa5ac816428e240a84cc2ac2b19d406ffece09ece8e7cf0618881de466",
+      "skillPath": "skills/kotlin-tooling-java-to-kotlin/SKILL.md",
+      "source": "Kotlin/kotlin-agent-skills",
+      "sourceType": "github"
+    },
+    "kotlin-tooling-kotlin-toolchain": {
+      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
+      "computedHash": "4a7a86b17bbc19c0e8d4a1e8060e465ae29cf2fda38e2876237e6fe37d1ba2fe",
+      "skillPath": "skills/kotlin-tooling-kotlin-toolchain/SKILL.md",
+      "source": "Kotlin/kotlin-agent-skills",
+      "sourceType": "github"
+    },
+    "kotlin-tooling-kotlin-toolchain-plugin-authoring": {
+      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
+      "computedHash": "d3c02b1b5ccb8ba437abb609f1e1826206cd42b03bf54e144eba5c7dbf26743b",
+      "skillPath": "skills/kotlin-tooling-kotlin-toolchain-plugin-authoring/SKILL.md",
+      "source": "Kotlin/kotlin-agent-skills",
+      "sourceType": "github"
+    },
+    "kotlin-tooling-native-build-performance": {
+      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
+      "computedHash": "1dda3f7c49311cef92e3a16df3d0592649c6ed72d0754c8dc7aa57fd0f8e77c1",
+      "skillPath": "skills/kotlin-tooling-native-build-performance/SKILL.md",
+      "source": "Kotlin/kotlin-agent-skills",
+      "sourceType": "github"
+    },
+    "modern-web-guidance": {
+      "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
+      "computedHash": "cea4e1fd92b904de76fde0c8509b57ee371872d132aedcf67ba343579371d5f9",
+      "skillPath": "skills/modern-web-guidance/SKILL.md",
+      "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

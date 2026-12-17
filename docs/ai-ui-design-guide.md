@@ -4,7 +4,7 @@
 
 ## 代码入口
 
-- [路由与参数](../shared-core/src/commonMain/kotlin/com/github/zly2006/zhihu/navigation/NavDestination.kt)、[目的地分类](../shared-core/src/commonMain/kotlin/com/github/zly2006/zhihu/navigation/NavDestinationClassification.kt)。
+- [路由与参数](../shared-core/src/com/github/zly2006/zhihu/navigation/NavDestination.kt)、[目的地分类](../shared-core/src/com/github/zly2006/zhihu/navigation/NavDestinationClassification.kt)。
 - [访问导航](../shared-ui-components/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/navigation/)、[账号与访问状态](../shared-ui-components/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/state/)、[平台 UI 接线](../shared-ui-components/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/platform/) 属于应用组件层。只有 `AppNavEntry` 是框架栈键；业务目标不依赖导航框架。
 - [主壳](../shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/ZhihuMain.kt)：主栈、详情栈、主 pager 和分栏；导航偏好状态同属 `shared` 的 [ZhihuMainPreferences](../shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/ZhihuMainPreferences.kt)。各平台向主壳提供同一个 `ZhihuMainNavigationCoordinator` 处理路由提交，宿主接入窗口、通知和生命周期。布局和路由共用两栈事实读取；导航动作读取当前栈，沿用渲染时的窗口约束。
 - 功能模块注册业务路由：[搜索](../shared-feature-feed/src/commonMain/kotlin/com/github/zly2006/zhihu/navigation/FeedNavEntries.kt)、[内容与创作](../shared-feature-content/src/commonMain/kotlin/com/github/zly2006/zhihu/navigation/ContentNavEntries.kt)、[账号、设置与通知](../shared-feature-settings/src/commonMain/kotlin/com/github/zly2006/zhihu/navigation/SettingsNavEntries.kt)。

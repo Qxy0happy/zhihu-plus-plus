@@ -31,9 +31,12 @@ kotlin {
     configureAppleTargets()
     applyDefaultHierarchyTemplate()
     sourceSets {
-        commonMain.dependencies {
-            api(libs.kotlinx.coroutines.core)
-            implementation(libs.kotlinx.serialization.json)
+        commonMain {
+            kotlin.srcDir("src")
+            dependencies {
+                api(libs.kotlinx.coroutines.core)
+                implementation(libs.kotlinx.serialization.json)
+            }
         }
     }
 }

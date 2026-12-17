@@ -5,13 +5,13 @@ on:
   workflow_dispatch:
     inputs:
       checks:
-        description: '验收范围：all 完整检查，web 仅构建 Web，ios 仅验收 iOS 模拟器'
+        description: "验收范围：all 完整检查，web 仅构建 Web，ios 仅验收 iOS 模拟器"
         type: choice
         required: false
         default: all
         options: [all, web, ios]
       apple_release:
-        description: '验收 macOS Release 与隔离 iOS Simulator UI（仅 Actions artifacts，不发布）'
+        description: "验收 macOS Release 与隔离 iOS Simulator UI（仅 Actions artifacts，不发布）"
         type: boolean
         required: false
         default: false
@@ -119,6 +119,9 @@ jobs:
           printf 'scope=%s\ndesktop=%s\nmacos=%s\nrust=%s\nweb=%s\n' "$scope" "$desktop" "$macos" "$rust" "$web" >> "$GITHUB_OUTPUT"
           printf 'Required checks: %s; desktop=%s, macOS=%s, Rust/JNI=%s, Web=%s\n' "$scope" "$desktop" "$macos" "$rust" "$web" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Verify documentation links
+        run: python3 -I .github/scripts/verify-markdown-links.py
+
   build_pr:
     name: Build PR
     needs: changes
@@ -165,7 +168,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: "25"
       - uses: ./.github/actions/setup-build-inputs
       - name: Check browser bridge, cache and deletion boundaries
         run: node --test misc/zhihu-web-bridge/bridge.test.mjs webApp/src/test/js/app-cache.test.cjs webApp/src/test/js/app-deletion.test.cjs
@@ -514,7 +517,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.12'
+          python-version: "3.12"
       - name: Require the successful producer's immutable artifact ID and payload digest
         run: '[[ "$PRODUCTS_ID" =~ ^[1-9][0-9]*$ && "$PRODUCTS_SHA256" =~ ^[0-9a-f]{64}$ ]]'
       - uses: actions/download-artifact@v8

@@ -1,0 +1,33 @@
+product:
+  type: kmp/lib
+  platforms: [android, jvm, wasmJs, iosArm64, iosSimulatorArm64, macosArm64]
+
+apply:
+  - //templates/kmp-conventions.module-template.yaml
+
+aliases:
+  - nonAndroid: [jvm, wasmJs, iosArm64, iosSimulatorArm64, macosArm64]
+
+plugins:
+  zhihu-app-strings:
+    enabled: true
+    catalogs: localization
+    packageName: com.github.zly2006.zhihu.i18n
+
+settings:
+  kotlin:
+    serialization: enabled
+  android:
+    namespace: com.github.zly2006.zhihu.core
+
+dependencies:
+  - $libs.jb.compose.runtime
+  - $libs.ktor.client.core: exported
+  - $libs.atomicfu
+  - $libs.kotlinx.serialization.json: exported
+  - $libs.kotlinx.datetime: exported
+  - $libs.kotlinx.coroutines.core
+  - $libs.ktor.client.content.negotiation
+  - $libs.ktor.serialization.kotlinx.json
+  - $libs.ksoup
+  - $libs.kotlinx.io.core

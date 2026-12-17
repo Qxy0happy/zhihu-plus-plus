@@ -1,0 +1,11 @@
+tasks:
+  generateAppStrings:
+    action:
+      !com.github.zly2006.zhihu.toolchain.appstrings.tasks.generateAppStrings
+      catalogs: ${module.rootDir}/${pluginSettings.catalogs}
+      outputDir: ${taskOutputDir}
+      settings: ${pluginSettings}
+
+generated:
+  sources:
+    - directory: ${tasks.generateAppStrings.action.outputDir}
