@@ -41,15 +41,15 @@ Android 静态协议取证可用 [H.d 字符串解码器](../tools/decode_zhihu_
 - 详情内存缓存归请求客户端持有，关闭客户端时失效并释放；不会通过全局 Map 保留旧客户端或账号关系。只读缓存查询不伪装成返回空值的加载请求，过期按单调时钟计算。
 - 自己创建子 ViewModel 的业务所有者使用独立 `ViewModelStore` 完整清理；只取消 `viewModelScope` 不能替代 `onCleared` 和 closeable 释放。借入的访问状态不归账号子 store 销毁。
 - 内容详情通过 `ContentOpenEnvironment` 记录可回访历史及开阅事件。`LocalHistoryStorage` 显式接收文件与设置，runtime 装配默认实例，详情和历史页面复用同一来源；`LocalHistoryStorage.recordVisit` 在同一容错范围内取得存储并写入；初始化或保存失败不替换已加载正文，取消不吞掉。白名单、禁用记录与懒清理仍由历史存储负责，导航入口不代替详情成功时机。
-- 页面与导出环境绑定创建时的非空 client，游客也使用明确的 client，不用可空账号加裸 HTTP 后备路径。普通请求走账号请求入口，长流在所属 client 的操作范围内消费；切号取消旧任务，写请求不重放。文章导出由 `shared-export` 的 `rememberArticleExportEnvironment` 装配独立能力，收藏夹导出工厂和模板资源同属该模块；平台只借用 client，不复制账号或关闭借用客户端。可选 PDF/NLP 后端按现有平台源集隔离，独立替换或裁剪有实际消费者时再拆制品，不把依赖改为 `compileOnly` 转嫁缺失。
+- 页面与导出环境绑定创建时的非空 client，游客也使用明确的 client，不用可空账号加裸 HTTP 后备路径。普通请求走账号请求入口，长流在所属 client 的操作范围内消费；切号取消旧任务，写请求不重放。文章导出由 `shared-export` 的 `rememberArticleExportEnvironment` 装配独立能力，收藏夹导出工厂和模板资源同属该模块；平台只借用 client，不复制账号或关闭借用客户端。PDF/NLP 后端由当前平台实现提供，独立替换或裁剪有实际消费者时再拆制品，不把依赖改为 `compileOnly` 转嫁缺失。
 - `AppLog` 统一承担诊断输出的异常边界，平台只实现日志出口；普通输出失败不改变业务结果，致命错误不吞掉，也不递归记录日志自身的失败。业务调用方不再嵌套防御日志异常。
 - 回答切换状态与 AIGC 传输由 `shared-runtime` 按客户端共享，随旧客户端释放；账号子 store 在 UI 主线程清理，不再为失效客户端装配业务模型。回答切换提交前核对当前客户端、来源和访问条目。
 - Android 使用 Room 3 和 SQLite 2.7 的异步连接及迁移 API，保留原数据库路径，通过版本迁移保留 Room 2 数据，并使用系统 `AndroidSQLiteDriver`。本地内容数据库通过 `LocalDatabaseInitializationException` 区分初始化和业务读取失败，不匹配 Room 的错误文案。
 - 长连接响应在 Ktor `prepare…().execute {}` 范围内消费，不用普通请求先缓存全文再伪流式读取。显式 `Accept` 通过 `ContentTypeMergeStrategy.SkipIfPresent` 保留；摘要的内容与失败反馈均核对任务及账号归属，取消释放响应。
 - 收藏夹导出独立读取完整列表，自持游标、标题快照与条目，不驱动 UI 分页或修改刷新、随机浏览状态；循环游标或非终页缺失 next 时停止，不交付半份列表。同一页面只运行一个导出任务，取消后不接收旧进度，并复位自己的未完成状态。它不保证服务器并发增删下的强一致快照。
 - 图片保存／分享的接口、`expect/actual` 和 Compose 装配位于 `shared-ui-components/ui/platform`；入口显式传入 Client，独立图片窗口继续传递同一 Client，异步流程不重新读取 Store。Android WebView 图片菜单复用组合绑定的回调，不启动全局图片任务。文件获取、权限和交付属于原 Client 的操作范围；取消不显示成普通失败，系统交付前核对归属。
-- Android MediaStore/缓存交付由 `shared-runtime` 提供，普通图片与文章导出复用；`shared-export` 持有文章渲染与导出编排，不反向依赖 UI 组件。Android 的 HTML 资源读取、权限及文件交付，和 WebView 准备、位图捕获及清理，均由 `shared-export/androidMain` 实现；domain 只声明高层导出动作。模板水平内边距与图片视口用同一个值。图片站点的无凭据下载、文件类型/预算校验及文件保留策略不因模块迁移改变；账号操作只借用传输与共享引擎。
-- 图片与语音上传直接共用 `shared-editor/commonMain` 协议实现，整条申请、OSS 上传与轮询属于发起时的账号操作范围；平台差异只留在选图、录音和传输层。想法的话题推荐、远端草稿保存与发布由绑定原 Client 的 `ZhihuPinApi` 持有，wire DTO 与解析不向页面公开；页面只负责编辑快照、本地草稿、查询节流、反馈及导航，不增加写请求重试。
+- Android MediaStore/缓存交付由 `shared-runtime` 提供，普通图片与文章导出复用；`shared-export` 持有文章渲染与导出编排，不反向依赖 UI 组件。Android 的 HTML 资源读取、权限及文件交付，和 WebView 准备、位图捕获及清理，均由 `shared-export/src@android` 实现；domain 只声明高层导出动作。模板水平内边距与图片视口用同一个值。图片站点的无凭据下载、文件类型/预算校验及文件保留策略不因模块迁移改变；账号操作只借用传输与共享引擎。
+- 图片与语音上传直接共用 `shared-editor/src` 协议实现，整条申请、OSS 上传与轮询属于发起时的账号操作范围；平台差异只留在选图、录音和传输层。想法的话题推荐、远端草稿保存与发布由绑定原 Client 的 `ZhihuPinApi` 持有，wire DTO 与解析不向页面公开；页面只负责编辑快照、本地草稿、查询节流、反馈及导航，不增加写请求重试。
 - 剪贴板导出等待平台确认写入，再反馈成功与关闭弹层；失败保留原界面，取消不作为导出失败。朗读宿主和文章操作共用 `ReadingPlayerController`，不维护单篇朗读状态；首次播放才初始化引擎。播放器控制与回调仍串行执行。
 
 ### 账号域职责

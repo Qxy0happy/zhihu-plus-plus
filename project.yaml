@@ -3,8 +3,13 @@ modules:
   - shared-core
   - shared-design-system
   - shared-domain
+  - shared-editor
+  - shared-export
   - shared-local-db
+  - shared-reading
+  - shared-runtime
   - shared-storage-api
+  - shared-updater
 
 plugins:
   - ./plugins/app-strings

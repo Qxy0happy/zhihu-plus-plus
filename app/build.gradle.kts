@@ -48,7 +48,7 @@ android {
     sourceSets
         .getByName("main")
         .assets.directories
-        .add(rootProject.file("shared-export/src/commonMain/resources").path)
+        .add(rootProject.file("shared-export/resources").path)
 
     defaultConfig {
         applicationId = "com.github.zly2006.zhplus"
@@ -240,7 +240,13 @@ val prepareAndroidFullLicenseManifest =
         val sentenceLicense = rootProject.layout.projectDirectory.file("sentence_embeddings/LICENSE")
         val licenseSupplements = layout.projectDirectory.dir("third-party-licenses/android-full")
         val python = providers.environmentVariable("ZHIHU_PYTHON").orElse("python3")
-        inputs.files(script, tokenizer.file("Cargo.toml"), tokenizer.file("Cargo.lock"), tokenizer.file("LICENSE"), sentenceLicense)
+        inputs.files(
+            script,
+            tokenizer.file("Cargo.toml"),
+            tokenizer.file("Cargo.lock"),
+            tokenizer.file("LICENSE"),
+            sentenceLicense,
+        )
         inputs.dir(licenseSupplements)
         outputs.file(androidFullLicenseManifest)
         commandLine(
