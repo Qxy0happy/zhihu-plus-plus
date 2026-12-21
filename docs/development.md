@@ -99,7 +99,7 @@ Cookie 持久化和账号状态共用 `shared-core` 的 `AccountSessionLock`。�
 - F-Droid 用 `app/module.yaml` 的 `settings.android.versionName` / `versionCode` 与纯数字标签检查更新，改版本号的方式不要偏离这两项。
 - 当前 Toolchain 0.15 的签名 Release APK 会在 APK 签名块中写入依赖清单（`DependencyInfo`），尚无配置关闭；F-Droid 等第三方源复核时需注意该已知差异。
 - 扫描器会报 `misc/chrome-open-on-pc/` 下的扩展压缩包，可在元数据中 `scandelete`。
-- Android 默认关闭自动检查更新。正式版先向 `redenmc.com` 查询发布信息，失败时再查 GitHub Releases。Nightly 仅在手动检查时按设置查询 GitHub Releases。检查更新不会自动下载安装包。
+- Android 默认关闭自动检查更新，开启后在启动时最多每 3 小时检查一次 `Qxy0happy/zhihu-plus-plus` 的 GitHub Releases 正式版，只提示不自动下载。更新只接受 `zhihu++-full.apk`，并强制校验发布摘要 SHA-256、包名、versionName 与发布 tag 一致、versionCode 高于已安装版本以及 APK 签名证书与当前应用一致。
 
 ## 比较发布包体积
 

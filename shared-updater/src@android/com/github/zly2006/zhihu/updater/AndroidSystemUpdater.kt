@@ -48,10 +48,10 @@ actual fun rememberSystemUpdateVersionSkipper(): (String) -> Unit {
 }
 
 @Composable
-actual fun rememberSystemUpdateDownloader(openDownloadPage: (String) -> Unit): suspend () -> Unit {
+actual fun rememberSystemUpdateDownloader(): suspend () -> Unit {
     val context = LocalContext.current
     val accountStore = rememberZhihuAccountStore()
-    return { UpdateManager.downloadUpdate(context, accountStore.engine, openDownloadPage) }
+    return { UpdateManager.downloadUpdate(context, accountStore.engine) }
 }
 
 @Composable
@@ -60,11 +60,5 @@ actual fun rememberDownloadedSystemUpdateInstaller(): suspend () -> Unit {
     return { UpdateManager.installUpdate(context) }
 }
 
-actual fun resetSystemUpdateState() = UpdateManager.download.reset()
-
 @Composable
 actual fun rememberSystemUpdateCanceller(): () -> Unit = UpdateManager.download::cancel
-
-actual fun setSystemUpdateError(message: String, step: UpdateStep) = UpdateManager.download.reportFailure(message, step)
-
-actual val isApkUpdateInstallSupported: Boolean = true

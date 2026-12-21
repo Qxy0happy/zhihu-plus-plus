@@ -136,7 +136,7 @@
         <item quantity="one">%1$d unread update</item>
         <item quantity="other">%1$d unread updates</item>
     </plurals>
-    <string name="update_available">New version: %1$s%2$s</string>
+    <string name="update_available">New version: %1$s</string>
     <string name="update_description">See what’s new and how to install the update.</string>
     <plurals name="updates_count">
         <item quantity="one">%1$d update</item>

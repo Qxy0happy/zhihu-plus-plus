@@ -19,15 +19,19 @@ package com.github.zly2006.zhihu.updater
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import android.content.pm.Signature
+import android.os.Build
 import android.util.Log
 import androidx.core.content.FileProvider
+import androidx.core.content.pm.PackageInfoCompat
 import com.github.zly2006.zhihu.i18n.ReaderStrings
 import com.github.zly2006.zhihu.i18n.SettingsStrings
 import com.github.zly2006.zhihu.platform.androidSettingsStore
 import com.github.zly2006.zhihu.util.DisplayFailure
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -66,7 +70,7 @@ object UpdateManager {
 
     suspend fun autoCheckForUpdate(context: Context, engine: HttpClientEngine): Boolean {
         if (!androidSettingsStore(context).getBoolean(AUTO_CHECK_UPDATES_PREFERENCE_KEY, false)) return false
-        if (!shouldPerformAutoCheck(context) && getGitHubToken(context) == null) return false
+        if (!shouldPerformAutoCheck(context)) return false
         Log.i("UpdateManager", "Performing auto update check")
         runUpdateCheck(
             context,
@@ -89,10 +93,9 @@ object UpdateManager {
     ) {
         updateState.runUpdateCheck(auto) {
             val settings = androidSettingsStore(context)
-            val checkNightly = !auto && settings.getBoolean("checkNightlyUpdates", false)
             val skippedVersion = if (auto) settings.getStringOrNull(PREF_SKIPPED_VERSION) else null
             settings.putLong(PREF_LAST_UPDATE_CHECK, System.currentTimeMillis())
-            val update = withUpdateHttpClient(engine) { client -> findUpdate(context, client, checkNightly) }
+            val update = withUpdateHttpClient(engine) { client -> findUpdate(context, client) }
             when {
                 update == null -> SystemUpdateState.Latest
                 update.version == skippedVersion -> SystemUpdateState.NoUpdate
@@ -101,69 +104,38 @@ object UpdateManager {
         }
     }
 
-    private suspend fun findUpdate(context: Context, client: HttpClient, checkNightly: Boolean): SystemUpdateState.UpdateAvailable? {
+    private suspend fun findUpdate(context: Context, client: HttpClient): SystemUpdateState.UpdateAvailable? {
         val currentVersion = SemanticVersion.fromString(context.versionName())
         val token = getGitHubToken(context)
-        var release = fetchLatestZhihuRelease(client, token)
-        var version = release.tagName.takeIf { it.isNotBlank() }?.let(SemanticVersion::fromString)
-        var isNightly = false
-        var downloadInfo: AndroidReleaseDownloadInfo? = null
-        if (checkNightly) {
-            try {
-                val nightly = fetchNightlyZhihuRelease(client, token)
-                if (nightly.tagName == "nightly") {
-                    downloadInfo = nightly.extractAndroidDownloadInfo()
-                    release = nightly
-                    version = SemanticVersion(allComponents = listOf(999, 0, 0), preRelease = "nightly", build = "")
-                    isNightly = true
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                // Nightly 查不到或没有安装包时，整体沿用正式版的结果，不把 Nightly 版本号和正式版链接拼在一起。
-                Log.e("UpdateManager", "Failed to check nightly release", e)
-            }
-        }
-        if (version == null || version <= currentVersion) return null
-        val info = downloadInfo ?: release.extractAndroidDownloadInfo()
+        val release = fetchLatestZhihuRelease(client, token)
+        val version = release.tagName.takeIf { it.isNotBlank() }?.let(SemanticVersion::fromString) ?: return null
+        if (version <= currentVersion) return null
         return SystemUpdateState.UpdateAvailable(
             version = version.toString(),
-            isNightly = isNightly,
             releaseNotes = release.body?.let(::extractGithubReleaseNotes),
-            downloadUrl = info.browserDownloadUrl,
-            cnDownloadUrl = info.cnDownloadUrl,
-            opensExternally = info.opensExternally,
-            asset = info.asset,
+            asset = release.requireAndroidAsset(),
         )
     }
 
-    fun downloadUpdate(context: Context, engine: HttpClientEngine, openDownloadPage: (String) -> Unit) {
-        download.start(openDownloadPage) { update ->
+    fun downloadUpdate(context: Context, engine: HttpClientEngine) {
+        download.start { update ->
             val apkFile = context.updateApkFile()
             val tempFile = File(apkFile.parentFile, "${apkFile.name}.tmp")
             try {
-                val asset = checkNotNull(update.asset) { SettingsStrings.updateFileInvalid }
-                check(
-                    asset.name == "zhihu++-full.apk" &&
-                        asset.browserDownloadUrl == update.downloadUrl,
-                ) { SettingsStrings.updateFileInvalid }
                 val hash = MessageDigest.getInstance("SHA-256")
                 withUpdateHttpClient(engine) { client ->
                     tempFile.outputStream().use { output ->
-                        downloadReleaseAsset(client, asset) { bytes, count ->
+                        downloadReleaseAsset(client, update.asset) { bytes, count ->
                             output.write(bytes, 0, count)
                             hash.update(bytes, 0, count)
                         }
                     }
                 }
-                asset.verifySha256(hash.digest().toHexString())
+                update.asset.verifySha256(hash.digest().toHexString())
                 currentCoroutineContext().ensureActive()
-                check(context.packageManager.getPackageArchiveInfo(tempFile.absolutePath, 0)?.packageName == context.packageName) {
-                    SettingsStrings.updateFileInvalid
-                }
+                validateUpdateApk(context, tempFile, update.version)
                 currentCoroutineContext().ensureActive()
                 if (!tempFile.renameTo(apkFile)) throw DisplayFailure("无法保存安装包") { ReaderStrings.apkSaveFailed }
-                null
             } finally {
                 tempFile.delete()
             }
@@ -195,4 +167,63 @@ object UpdateManager {
             updateState.value = SystemUpdateState.Error({ describeUpdateFailure(e) }, UpdateStep.Install, update)
         }
     }
+
+    private fun validateUpdateApk(context: Context, apkFile: File, expectedVersion: String) {
+        val packageManager = context.packageManager
+        val (archive, archiveSigners) = packageManager.loadArchivePackage(apkFile.absolutePath)
+            ?: throw DisplayFailure("无法解析更新安装包") { SettingsStrings.updateFileInvalid }
+        check(archive.packageName == context.packageName) { SettingsStrings.updateFileInvalid }
+        val (installed, installedSigners) = packageManager.loadInstalledPackage(context.packageName)
+        check(archiveSigners.isNotEmpty() && installedSigners.isNotEmpty()) { SettingsStrings.updateFileInvalid }
+        if (archiveSigners != installedSigners) {
+            throw DisplayFailure("更新包签名证书与当前应用不一致") { SettingsStrings.updateSignatureMismatch }
+        }
+        val archiveVersion = archive.versionName?.let { runCatching { SemanticVersion.fromString(it) }.getOrNull() }
+        check(archiveVersion != null && archiveVersion.compareTo(expectedVersion) == 0) {
+            SettingsStrings.updateFileInvalid
+        }
+        check(PackageInfoCompat.getLongVersionCode(archive) > PackageInfoCompat.getLongVersionCode(installed)) {
+            SettingsStrings.updateFileInvalid
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun PackageManager.loadArchivePackage(apkPath: String): Pair<PackageInfo, Set<String>>? {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val info = getPackageArchiveInfo(apkPath, PackageManager.GET_SIGNING_CERTIFICATES)
+            if (info != null) {
+                val signers = info.collectSigners()
+                if (signers.isNotEmpty()) return info to signers
+            }
+        }
+        val legacy = getPackageArchiveInfo(apkPath, PackageManager.GET_SIGNATURES) ?: return null
+        return legacy to legacy.collectSigners()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun PackageManager.loadInstalledPackage(packageName: String): Pair<PackageInfo, Set<String>> {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val info = getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+            val signers = info.collectSigners()
+            if (signers.isNotEmpty()) return info to signers
+        }
+        val legacy = getPackageInfo(packageName, PackageManager.GET_SIGNATURES)
+        return legacy to legacy.collectSigners()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun PackageInfo.collectSigners(): Set<String> = buildSet {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            signingInfo?.apkContentsSigners?.toDigestSet()?.let(::addAll)
+        }
+        signatures?.toDigestSet()?.let(::addAll)
+    }
+
+    private fun Array<out Signature>?.toDigestSet(): Set<String> =
+        orEmpty().mapTo(mutableSetOf()) { certificate ->
+            MessageDigest
+                .getInstance("SHA-256")
+                .digest(certificate.toByteArray())
+                .toHexString()
+        }
 }

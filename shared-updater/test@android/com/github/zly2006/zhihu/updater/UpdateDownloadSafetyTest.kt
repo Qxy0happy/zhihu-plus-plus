@@ -33,14 +33,18 @@ class UpdateDownloadSafetyTest {
     private val officialAsset = GithubAsset(
         name = "zhihu++-full.apk",
         contentType = "application/octet-stream",
-        browserDownloadUrl = "https://github.com/zly2006/zhihu-plus-plus/releases/download/v2.0.0/zhihu%2B%2B-full.apk",
+        browserDownloadUrl = "https://github.com/Qxy0happy/zhihu-plus-plus/releases/download/v2.0.0/zhihu%2B%2B-full.apk",
         size = 8,
+        digest = "sha256:" + "0".repeat(64),
     )
 
     @Test
     fun assetFromAnotherRepositoryNeverStartsDownloading() = runTest {
-        val untrusted = officialAsset.copy(browserDownloadUrl = officialAsset.browserDownloadUrl.replace("/zly2006/", "/unrelated-owner/"))
-        assertFailsWith<DisplayFailure> { GithubRelease(assets = listOf(untrusted)).extractAndroidDownloadInfo() }
+        val untrusted = officialAsset.copy(browserDownloadUrl = officialAsset.browserDownloadUrl.replace("/Qxy0happy/", "/unrelated-owner/"))
+        assertFailsWith<DisplayFailure> { GithubRelease(assets = listOf(untrusted)).requireAndroidAsset() }
+
+        val upstream = officialAsset.copy(browserDownloadUrl = officialAsset.browserDownloadUrl.replace("/Qxy0happy/", "/zly2006/"))
+        assertFailsWith<DisplayFailure> { GithubRelease(assets = listOf(upstream)).requireAndroidAsset() }
 
         val client = HttpClient(MockEngine) {
             engine { addHandler { fail("Untrusted asset made an HTTP request") } }
@@ -55,12 +59,35 @@ class UpdateDownloadSafetyTest {
     }
 
     @Test
+    fun assetWithoutDigestNeverStartsDownloading() = runTest {
+        val unsigned = officialAsset.copy(digest = null)
+        assertFailsWith<DisplayFailure> { GithubRelease(assets = listOf(unsigned)).requireAndroidAsset() }
+
+        val client = HttpClient(MockEngine) {
+            engine { addHandler { fail("Digest-less asset made an HTTP request") } }
+        }
+        try {
+            assertFailsWith<IllegalArgumentException> {
+                downloadReleaseAsset(client, unsigned) { _, _ -> fail("Digest-less asset wrote bytes") }
+            }
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
     fun liteAssetCannotSatisfyFullUpdate() = runTest {
         val liteAsset = officialAsset.copy(
             name = "zhihu++-lite.apk",
-            browserDownloadUrl = "https://github.com/zly2006/zhihu-plus-plus/releases/download/v2.0.0/zhihu%2B%2B-lite.apk",
+            browserDownloadUrl = "https://github.com/Qxy0happy/zhihu-plus-plus/releases/download/v2.0.0/zhihu%2B%2B-lite.apk",
         )
-        assertFailsWith<DisplayFailure> { GithubRelease(assets = listOf(liteAsset)).extractAndroidDownloadInfo() }
+        assertFailsWith<DisplayFailure> { GithubRelease(assets = listOf(liteAsset)).requireAndroidAsset() }
+    }
+
+    @Test
+    fun quarkLinkInReleaseNotesCannotSatisfyUpdate() = runTest {
+        val release = GithubRelease(body = "下载：https://pan.quark.cn/s/abc123")
+        assertFailsWith<DisplayFailure> { release.requireAndroidAsset() }
     }
 
     @Test
@@ -80,5 +107,14 @@ class UpdateDownloadSafetyTest {
         } finally {
             client.close()
         }
+    }
+
+    @Test
+    fun sha256MustMatchReleaseDigest() {
+        val digestHex = "ab".repeat(32)
+        val asset = officialAsset.copy(digest = "sha256:$digestHex")
+        asset.verifySha256(digestHex)
+        assertFailsWith<IllegalStateException> { asset.verifySha256("cd".repeat(32)) }
+        assertFailsWith<IllegalStateException> { officialAsset.copy(digest = null).verifySha256(digestHex) }
     }
 }

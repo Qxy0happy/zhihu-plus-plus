@@ -62,7 +62,7 @@ fun describeUpdateFailure(error: Throwable): String = when (error) {
     }
 }
 
-/** 固定官方发布资产，流式写入独占临时文件；元数据缺长度时仍限制上限和响应声明长度。 */
+/** 固定官方发布资产，流式写入独占临时文件；缺少长度或字节数不符时拒绝完成。 */
 internal suspend fun downloadReleaseAsset(client: HttpClient, asset: GithubAsset, write: (ByteArray, Int) -> Unit) {
     require(asset.hasValidDownloadMetadata()) { SettingsStrings.updateFileInvalid }
     client.prepareGet(asset.browserDownloadUrl).execute { response ->
@@ -71,13 +71,9 @@ internal suspend fun downloadReleaseAsset(client: HttpClient, asset: GithubAsset
             response.status.value == 200 &&
                 !response.headers[HttpHeaders.ContentType].orEmpty().startsWith("text/", ignoreCase = true),
         ) { SettingsStrings.updateFileInvalid }
-        val responseBytes = response.headers[HttpHeaders.ContentLength]?.let { header ->
-            val length = header.toLongOrNull()
-            check(length != null && length in 1..MAX_UPDATE_DOWNLOAD_BYTES) { SettingsStrings.updateFileInvalid }
-            check(asset.size == 0L || length == asset.size) { SettingsStrings.updateFileInvalid }
-            length
+        response.headers[HttpHeaders.ContentLength]?.let { header ->
+            check(header.toLongOrNull() == asset.size) { SettingsStrings.updateFileInvalid }
         }
-        val limit = asset.size.takeIf { it > 0 } ?: responseBytes ?: MAX_UPDATE_DOWNLOAD_BYTES
         val channel = response.bodyAsChannel()
         val buffer = ByteArray(64 * 1024)
         var received = 0L
@@ -86,14 +82,10 @@ internal suspend fun downloadReleaseAsset(client: HttpClient, asset: GithubAsset
             val count = channel.readAvailable(buffer)
             if (count == -1) break
             received += count
-            check(received <= limit) { SettingsStrings.updateFileInvalid }
+            check(received <= asset.size) { SettingsStrings.updateFileInvalid }
             write(buffer, count)
         }
-        check(
-            received > 0 &&
-                (asset.size == 0L || received == asset.size) &&
-                (responseBytes == null || received == responseBytes),
-        ) { SettingsStrings.updateFileInvalid }
+        check(received == asset.size) { SettingsStrings.updateFileInvalid }
     }
 }
 

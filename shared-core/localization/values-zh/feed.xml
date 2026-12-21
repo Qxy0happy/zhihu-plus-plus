@@ -131,7 +131,7 @@
     <plurals name="unread_activity">
         <item quantity="other">%1$d 条未读动态</item>
     </plurals>
-    <string name="update_available">发现新版本：%1$s%2$s</string>
+    <string name="update_available">发现新版本：%1$s</string>
     <string name="update_description">查看更新内容和安装选项。</string>
     <plurals name="updates_count">
         <item quantity="other">%1$d 条</item>

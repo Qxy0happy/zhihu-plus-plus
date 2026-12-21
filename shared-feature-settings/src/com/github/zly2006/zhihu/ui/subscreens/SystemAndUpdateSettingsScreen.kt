@@ -74,8 +74,6 @@ import com.github.zly2006.zhihu.updater.AUTO_CHECK_UPDATES_PREFERENCE_KEY
 import com.github.zly2006.zhihu.updater.RELEASES_PAGE_URL
 import com.github.zly2006.zhihu.updater.SystemUpdateState
 import com.github.zly2006.zhihu.updater.UpdateStep
-import com.github.zly2006.zhihu.updater.describeUpdateFailure
-import com.github.zly2006.zhihu.updater.isApkUpdateInstallSupported
 import com.github.zly2006.zhihu.updater.pendingUpdate
 import com.github.zly2006.zhihu.updater.rememberDownloadedSystemUpdateInstaller
 import com.github.zly2006.zhihu.updater.rememberSystemUpdateCanceller
@@ -83,7 +81,6 @@ import com.github.zly2006.zhihu.updater.rememberSystemUpdateChecker
 import com.github.zly2006.zhihu.updater.rememberSystemUpdateDownloader
 import com.github.zly2006.zhihu.updater.rememberSystemUpdateState
 import com.github.zly2006.zhihu.updater.rememberSystemUpdateVersionSkipper
-import com.github.zly2006.zhihu.updater.setSystemUpdateError
 import com.github.zly2006.zhihu.util.ContinuousUsageReminderPolicy
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
@@ -107,7 +104,7 @@ fun SystemAndUpdateSettingsScreen(
     val updateState by rememberSystemUpdateState().collectAsState()
     val checkForUpdate = rememberSystemUpdateChecker()
     val skipUpdateVersion = rememberSystemUpdateVersionSkipper()
-    val downloadUpdate = rememberSystemUpdateDownloader(openWebUrl::invoke)
+    val downloadUpdate = rememberSystemUpdateDownloader()
     val installDownloadedUpdate = rememberDownloadedSystemUpdateInstaller()
     val cancelUpdateDownload = rememberSystemUpdateCanceller()
     val coroutineScope = rememberCoroutineScope()
@@ -143,7 +140,6 @@ fun SystemAndUpdateSettingsScreen(
         SystemUpdateStatusCard(
             state = updateState,
             currentVersion = "${rememberAppVersionInfo()} · $versionType",
-            installSupported = isApkUpdateInstallSupported,
             onCheck = {
                 saveEditedToken()
                 coroutineScope.launch { checkForUpdate() }
@@ -158,21 +154,10 @@ fun SystemAndUpdateSettingsScreen(
             },
             onCancel = cancelUpdateDownload,
             onSkip = skipUpdateVersion,
-            onOpenCnDownload = { url ->
-                try {
-                    openWebUrl(url)
-                } catch (error: Exception) {
-                    setSystemUpdateError(
-                        SettingsStrings.openMirrorFailed(describeUpdateFailure(error)),
-                        UpdateStep.Download,
-                    )
-                }
-            },
             onOpenUrl = { openWebUrl(it) },
         )
 
         var autoCheckUpdates by rememberSetting(settings, AUTO_CHECK_UPDATES_PREFERENCE_KEY, false)
-        var checkNightlyUpdates by rememberSetting(settings, "checkNightlyUpdates", false)
         SettingItemGroup(title = SettingsStrings.updateChannel) {
             SettingItemWithSwitch(
                 title = { Text(SettingsStrings.autoCheckUpdates) },
@@ -180,13 +165,6 @@ fun SystemAndUpdateSettingsScreen(
                 checked = autoCheckUpdates,
                 onCheckedChange = { autoCheckUpdates = it },
                 settingKey = AUTO_CHECK_UPDATES_PREFERENCE_KEY,
-            )
-            SettingItemWithSwitch(
-                title = { Text(SettingsStrings.checkNightlyUpdates) },
-                description = { Text(SettingsStrings.checkNightlyUpdatesDescription) },
-                checked = checkNightlyUpdates,
-                onCheckedChange = { checkNightlyUpdates = it },
-                settingKey = "checkNightlyUpdates",
             )
             SettingItem(
                 title = { Text("GitHub Token") },
@@ -282,21 +260,15 @@ fun SystemAndUpdateSettingsScreen(
 internal fun SystemUpdateStatusCard(
     state: SystemUpdateState,
     currentVersion: String,
-    installSupported: Boolean,
     onCheck: () -> Unit,
     onDownload: () -> Unit,
     onInstall: () -> Unit,
     onSkip: (version: String) -> Unit,
-    onOpenCnDownload: (url: String) -> Unit,
     onOpenUrl: (url: String) -> Unit,
     onCancel: () -> Unit,
 ) {
     val pending = state.pendingUpdate
-    val pendingName = pending?.let {
-        if (it.isNightly) SettingsStrings.nightlyVersion(it.version) else SettingsStrings.stableVersion(it.version)
-    }
-    val downloadLabel =
-        if (pending?.opensExternally == true) SettingsStrings.openDownloadPage else SettingsStrings.downloadUpdate
+    val pendingName = pending?.let { SettingsStrings.stableVersion(it.version) }
     val (title, status) = when (state) {
         SystemUpdateState.NoUpdate -> {
             SettingsStrings.appName to null
@@ -319,31 +291,14 @@ internal fun SystemUpdateStatusCard(
         }
 
         is SystemUpdateState.Downloaded -> {
-            SettingsStrings.downloaded to when {
-                installSupported -> {
-                    SettingsStrings.updateReady(pendingName)
-                }
-
-                state.delivered -> {
-                    SettingsStrings.updateFileDelivered
-                }
-
-                else -> {
-                    SettingsStrings.updateFileReady(
-                        state.update.asset
-                            ?.name
-                            .orEmpty(),
-                    )
-                }
-            }
+            SettingsStrings.downloaded to SettingsStrings.updateReady(pendingName)
         }
 
         is SystemUpdateState.Error -> {
             val failedStep = when (state.step) {
                 UpdateStep.Check -> SettingsStrings.updateCheckFailed
-                UpdateStep.Download if pending?.opensExternally == true -> SettingsStrings.openDownloadFailed
                 UpdateStep.Download -> SettingsStrings.downloadFailed
-                UpdateStep.Install -> if (installSupported) SettingsStrings.installFailed else SettingsStrings.updateDeliveryFailed
+                UpdateStep.Install -> SettingsStrings.installFailed
             }
             failedStep to state.message
         }
@@ -358,19 +313,15 @@ internal fun SystemUpdateStatusCard(
         }
 
         is SystemUpdateState.UpdateAvailable -> {
-            downloadLabel to onDownload
+            SettingsStrings.downloadUpdate to onDownload
         }
 
         is SystemUpdateState.Downloading -> {
             SettingsStrings.downloadInProgress to null
         }
 
-        is SystemUpdateState.Downloaded if installSupported -> {
-            SettingsStrings.installUpdate to onInstall
-        }
-
         is SystemUpdateState.Downloaded -> {
-            SettingsStrings.saveUpdateFile to onInstall
+            SettingsStrings.installUpdate to onInstall
         }
 
         is SystemUpdateState.Error -> {
@@ -384,8 +335,6 @@ internal fun SystemUpdateStatusCard(
     }
     val (actionLabel, action) = primaryAction
     val skippableVersion = (state as? SystemUpdateState.UpdateAvailable)?.version
-    val cnDownloadUrl =
-        pending?.cnDownloadUrl?.takeIf { it.isNotBlank() && (state is SystemUpdateState.UpdateAvailable || state is SystemUpdateState.Error) }
 
     SettingItemGroup {
         SettingItem(
@@ -421,22 +370,16 @@ internal fun SystemUpdateStatusCard(
                         if (state is SystemUpdateState.Downloading) {
                             AppOutlinedButton(text = SettingsStrings.cancel, onClick = onCancel)
                         }
-                        if (pending != null && !pending.opensExternally) {
+                        if (pending != null) {
                             AppTextButton(
                                 text = SettingsStrings.openReleasePage,
-                                onClick = { onOpenUrl(pending.releasePageUrl) },
+                                onClick = { onOpenUrl(RELEASES_PAGE_URL) },
                             )
                         }
                         if (skippableVersion != null) {
                             AppOutlinedButton(
                                 text = SettingsStrings.skipVersion,
                                 onClick = { onSkip(skippableVersion) },
-                            )
-                        }
-                        if (cnDownloadUrl != null) {
-                            AppOutlinedButton(
-                                text = SettingsStrings.chinaDownloadMirror,
-                                onClick = { onOpenCnDownload(cnDownloadUrl) },
                             )
                         }
                     }

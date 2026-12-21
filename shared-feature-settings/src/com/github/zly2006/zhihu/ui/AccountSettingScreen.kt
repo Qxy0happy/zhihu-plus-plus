@@ -273,8 +273,7 @@ private fun AccountSettingContent(
         if (accountStore.isBrowserPlatform) return@LaunchedEffect
         when (val state = updateState) {
             is SystemUpdateState.UpdateAvailable -> {
-                val versionType = if (state.isNightly) ReaderStrings.nightlyRelease else ReaderStrings.stableRelease
-                userMessages.showShortMessage(ReaderStrings.newReleaseAvailable(versionType, state.version))
+                userMessages.showShortMessage(ReaderStrings.newReleaseAvailable(ReaderStrings.stableRelease, state.version))
             }
 
             is SystemUpdateState.Error -> {

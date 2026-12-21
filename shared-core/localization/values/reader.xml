@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nightly_release">nightly release</string>
     <string name="stable_release">stable release</string>
     <string name="version_copied">Version copied</string>
     <string name="about">About</string>
@@ -69,7 +68,7 @@
     <string name="notifications_description">Unread badges, system notifications, and in-app display</string>
     <string name="system">System</string>
     <string name="system_updates">System and updates</string>
-    <string name="system_updates_description">App updates, release channel, and privacy</string>
+    <string name="system_updates_description">App updates, update checks, and privacy</string>
     <string name="sign_out_remove_confirmation">Sign out and remove the current account? Another saved account will be selected automatically.</string>
     <string name="sign_out_confirmation">Are you sure you want to sign out?</string>
     <string name="confirm_sign_out">Sign out</string>
@@ -142,7 +141,7 @@
     <string name="server_http_error">The server returned HTTP %1$d %2$s</string>
     <string name="apk_save_failed">Could not save the installation package</string>
     <string name="apk_missing">The installation package was removed. Download it again.</string>
-    <string name="release_download_missing">No APK or Quark Drive download link was found in this release</string>
+    <string name="release_download_missing">No zhihu++-full.apk package was found in this release</string>
     <string name="version_metadata_missing">The generated version information zhihu-version.txt is missing</string>
     <string name="license_manifest_missing">The generated license manifest aboutlibraries.json is missing</string>
     <string name="license_manifest_invalid">The license manifest format is invalid</string>

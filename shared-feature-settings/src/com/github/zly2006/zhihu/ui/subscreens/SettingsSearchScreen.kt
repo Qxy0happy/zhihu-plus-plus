@@ -929,16 +929,6 @@ private fun buildSettingsSearchEntries(sharedMainNavigationBarAvailable: Boolean
     )
     add(
         SettingsSearchEntry(
-            "system.checkNightlyUpdates",
-            SettingsStrings.checkNightlyUpdates,
-            SettingsSearchSection.System,
-            SettingsStrings.searchNightlyDescription,
-            Account.SystemAndUpdateSettings(setting = "checkNightlyUpdates"),
-            searchAliases(SettingsSearchStrings::systemCheckNightlyUpdates),
-        ),
-    )
-    add(
-        SettingsSearchEntry(
             "system.allowTelemetry",
             SettingsStrings.allowTelemetry,
             SettingsSearchSection.System,

@@ -31,13 +31,8 @@ sealed interface SystemUpdateState {
 
     data class UpdateAvailable(
         val version: String,
-        val isNightly: Boolean,
         val releaseNotes: String?,
-        val downloadUrl: String,
-        val cnDownloadUrl: String?,
-        val opensExternally: Boolean,
-        val asset: GithubAsset? = null,
-        val releasePageUrl: String = RELEASES_PAGE_URL,
+        val asset: GithubAsset,
     ) : SystemUpdateState
 
     data class Downloading(
@@ -46,8 +41,6 @@ sealed interface SystemUpdateState {
 
     data class Downloaded(
         val update: UpdateAvailable,
-        val filePath: String? = null,
-        val delivered: Boolean = false,
     ) : SystemUpdateState
 
     data class Error(
@@ -86,18 +79,12 @@ expect fun rememberSystemUpdateChecker(auto: Boolean = false): suspend () -> Uni
 expect fun rememberSystemUpdateVersionSkipper(): (String) -> Unit
 
 @Composable
-expect fun rememberSystemUpdateDownloader(openDownloadPage: (String) -> Unit): suspend () -> Unit
+expect fun rememberSystemUpdateDownloader(): suspend () -> Unit
 
 @Composable
 expect fun rememberDownloadedSystemUpdateInstaller(): suspend () -> Unit
 
-expect fun resetSystemUpdateState()
-
-expect fun setSystemUpdateError(message: String, step: UpdateStep)
-
-expect val isApkUpdateInstallSupported: Boolean
-
-const val RELEASES_PAGE_URL = "https://github.com/zly2006/zhihu-plus-plus/releases"
+const val RELEASES_PAGE_URL = "https://github.com/$UPDATE_REPOSITORY_OWNER/$UPDATE_REPOSITORY_NAME/releases"
 
 internal suspend fun MutableStateFlow<SystemUpdateState>.runUpdateCheck(
     auto: Boolean,

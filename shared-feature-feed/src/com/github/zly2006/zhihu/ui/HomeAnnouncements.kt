@@ -150,7 +150,7 @@ internal fun buildHomeTransactions(
             add(
                 HomeTransaction(
                     key = "update:${update.version}",
-                    title = FeedStrings.updateAvailable(update.version, if (update.isNightly) " (Nightly)" else ""),
+                    title = FeedStrings.updateAvailable(update.version),
                     content = FeedStrings.updateDescription,
                     icon = Icons.Default.ArrowCircleUp,
                     acceptText = FeedStrings.viewUpdate,

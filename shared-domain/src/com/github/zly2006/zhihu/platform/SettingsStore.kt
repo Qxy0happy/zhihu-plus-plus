@@ -164,7 +164,6 @@ private val legacySettingTypes: Map<String, SettingType> = buildMap {
         "blockZhihuSchool",
         "bottomBarTapScrollToTop",
         "buttonSkipAnswer",
-        "checkNightlyUpdates",
         "commentSyncToPinDefault",
         "enableAigcMarking",
         "enableContentFilter",
@@ -220,7 +219,12 @@ private val legacySettingTypes: Map<String, SettingType> = buildMap {
         "videoVoteThreshold",
     ).forEach { put(it, SettingType.Int) }
     listOf("lastRemoteHistorySync", "remoteHistoryReadTime").forEach { put(it, SettingType.Long) }
-    listOf("answerSwitchSensitivity", "continuousReadingPlaybackSpeed", "landscape_list_pane_ratio", "nlpSimilarityThreshold").forEach { put(it, SettingType.Float) }
+    listOf("answerSwitchSensitivity", "continuousReadingPlaybackSpeed", "landscape_list_pane_ratio", "nlpSimilarityThreshold").forEach {
+        put(
+            it,
+            SettingType.Float,
+        )
+    }
     listOf("bottom_bar_items", "onlineHomeNotificationReadUuids").forEach { put(it, SettingType.StringSet) }
 }
 
@@ -229,8 +233,16 @@ private fun legacySettingType(key: String): SettingType? = legacySettingTypes[ke
 
     key.startsWith("creation.") && (key.endsWith(".rich") || key.endsWith(".toc")) -> SettingType.Boolean
 
-    listOf("buttonSkipAnswer", "collectionRandomRefresh", "homeUtilityFabs", "hotListRefresh", "searchRefresh", "fabPageTurn", "fabPageTurnComment", "readingPlayerCompact")
-        .any { key.startsWith("$it-") } &&
+    listOf(
+        "buttonSkipAnswer",
+        "collectionRandomRefresh",
+        "homeUtilityFabs",
+        "hotListRefresh",
+        "searchRefresh",
+        "fabPageTurn",
+        "fabPageTurnComment",
+        "readingPlayerCompact",
+    ).any { key.startsWith("$it-") } &&
         (key.endsWith("-x") || key.endsWith("-y") || key.endsWith("-yFraction")) -> SettingType.Float
 
     else -> null
