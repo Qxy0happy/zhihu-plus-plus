@@ -21,6 +21,6 @@ import org.jetbrains.amper.plugins.Configurable
 
 @Configurable
 interface Settings {
-    /** Android NDK 版本，与 Gradle 的 `sentence_embeddings` 模块固定版本一致。 */
+    /** Android NDK 版本，与 `sentence_embeddings` 及 CI 固定版本一致。 */
     val ndkVersion: String get() = "29.0.14206865"
 }

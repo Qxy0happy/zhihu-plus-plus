@@ -31,6 +31,8 @@
 | `shared-feature-*`、`shared` | 功能页面与应用装配 |
 | `sentence_embeddings` | Android 的 tokenizer 与句向量推理 |
 | `rs-zse-sign` | zse96 签名的历史 Rust 实现，仅留档，不参与构建与打包 |
+| `plugins` | 本地 Toolchain 插件：应用文案、Android 资源与 Rust/JNI 打包、ktlint 检查 |
+| `tools` | 许可清单生成、仪器测试与静态扫描脚本 |
 
 ## 代码约定
 
@@ -58,7 +60,7 @@
 
 - 修改后 review 行为、默认值、调用方、平台实现、重复代码、测试价值及异常产物；未经本次明确指示不提交或合并。
 - 小任务直接完成。确需分工时先划定文件、交付物和验证范围，工具与模型沿用会话配置。主代理协调资源和验收，不接管用户已明确交给负责人的实现或发布。
-- 新建 worktree 前核实目标仓库的最新默认分支，不把 fork 的个人远端当上游；放在 `.worktrees/` 下。指定当前工作树时不搬动或回退；不提交个人 SDK 路径，不默认改 Gradle 缓存或编译策略。
+- 新建 worktree 前核实目标仓库的最新默认分支，不把 fork 的个人远端当上游；放在 `.worktrees/` 下。指定当前工作树时不搬动或回退；不提交个人 SDK 路径，不默认改 Toolchain/Kotlin 缓存或编译策略。
 - 仅清理能以会话、PID/父进程、worktree 或唯一命令确认属于本任务的进程，并确认终态；不按进程名批量停止，不运行影响其他构建的全局 daemon 停止命令。
 - 提交按可独立审阅和回退的完整改动拆分，不混无关内容，也不拆成无法编译的跨模块半套实现；共享提交用后续提交修正，不擅改历史。
 - PR 基于目标仓库确认的基线；中文标题和正文，前缀按变化选 `feat:`、`fix:` 或 `refactor:`，解决指定 issue 写 `Resolves #<编号>`。按 [PR 模板](.github/PULL_REQUEST_TEMPLATE.md)披露 AI 与实际验证，UI 证据按 [PR 截图](.agents/skills/github-pr-assets/SKILL.md)处理，提交后读回语言、分支、关联与资产。

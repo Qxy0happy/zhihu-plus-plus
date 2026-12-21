@@ -37,11 +37,11 @@ if [[ $(adb -s "$serial" get-state | tr -d '\r') != device ]]; then
 fi
 
 printf '构建 debug APK。\n'
-./gradlew :app:assembleDebug --quiet
-apk=app/build/outputs/apk/debug/app-debug.apk
+./kotlin build -m app -v debug
+apk=$(find build/tasks/_app_buildAndroidDebug -type f -name '*-debug.apk' | sort | head -n 1)
 package=com.github.zly2006.zhplus
-if [[ ! -f "$apk" ]]; then
-    printf '找不到 APK：%s\n' "$apk" >&2
+if [[ -z "$apk" || ! -s "$apk" ]]; then
+    printf '找不到 APK：build/tasks/_app_buildAndroidDebug 下的 debug APK\n' >&2
     exit 1
 fi
 

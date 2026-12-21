@@ -1,6 +1,6 @@
 # Markdown 依赖
 
-各库的 Maven 坐标与直接请求版本见[版本目录](../gradle/libs.versions.toml)。
+各库的 Maven 坐标与直接请求版本见[版本目录](../libs.versions.toml)。
 
 - HRM Markdown：官方 Maven 的 `io.github.huarangmeng:markdown-parser`、`markdown-renderer`，包名 `com.hrm.markdown.*`；编译和打包均不替换为本地源码项目。图片通过 `MarkdownRenderKeys.Image` 注册应用渲染器，与视频指令插件同时保留；页头、页尾和选区工具栏使用 `MarkdownComponents`。
 - Android 将 Mermaid 围栏作为代码块显示，保留普通正文所需的 `diagram-core` 默认主题，省去图表的解析、布局和绘制模块。

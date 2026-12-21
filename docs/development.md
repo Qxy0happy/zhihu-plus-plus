@@ -2,27 +2,27 @@
 
 ## 构建环境
 
-- 使用正式版 Eclipse Temurin JDK 25，`JAVA_HOME` 与 IDE 的 Gradle JDK 指向同一完整安装。
-  [Daemon 配置](../gradle/gradle-daemon-jvm.properties)固定主版本 25，不自动下载；Java/Kotlin 工具链及 JVM 字节码目标由[版本目录](../gradle/libs.versions.toml)的 `jvm` 统一为 25。
-- Android 仍由 D8/R8 转为 DEX，JDK 升级不改变 `minSdk`，也不表示 Android 提供全部 Java 25 API。
-  JNI 编译和 Compose 打包使用 daemon 所在 JDK。
-- 打包另需 Python 3.11+ 和 Git。Android 需项目指定 SDK，另需 NDK 与 Rust。
-- Kotlin 固定正式版 2.5.0；主工程、`build-logic`、Compose 编译插件及 serialization 编译插件共用版本目录。
-  当前使用 Compose Multiplatform 1.13.0、KSP 2.3.15、kotlinx.serialization 1.13.0；[Compose 兼容规则](https://kotlinlang.org/docs/multiplatform/compose-compatibility-and-versioning.html#kotlin-compatibility)要求编译插件与 Kotlin 同版，不要求运行库跟随编号。
-  KSP 2 使用独立分析实现，不能按编号推断兼容；升级仍须实际编译 Room 生成代码及相关 serialization 消费者。
-- [Kotlin 2.5.0 官方兼容表](https://kotlinlang.org/docs/multiplatform/multiplatform-compatibility-guide.html#version-compatibility)列 Gradle 8.14–9.8.1、AGP 8.8.2–9.4.1。
-  仓库使用的 Gradle 和 AGP 版本以版本目录与工作流为准；与官方兼容表不一致时仍需实际构建验证，不视为官方已保证，也不隐式降级。
-- Maven 依赖版本只固定在版本目录，构建脚本引用别名，不写版本字面量；最终解析用目标变体的 `dependencyInsight` 核对，不互换 JetBrains 与 AndroidX 版本号。
-  应用版本、独立脚本和平台目标不是依赖，版本留在各自所有者；settings 的工具链解析插件在目录装载前解析，版本写在 `settings.gradle.kts`。
-  具体工具版本和 CI 参数以[构建工作流](../.github/workflows/other-branches-test.yml)为准。
+- 使用正式版 Eclipse Temurin JDK 25；Java/Kotlin 工具链及 JVM 字节码目标由[版本目录](../libs.versions.toml)的 `jvm` 与模块/模板 `jdk`/`release` 统一为 25。`JAVA_HOME` 可指向本地完整安装，本地 Android SDK 通过 `ANDROID_HOME` 配置；Toolchain 自动下载 JDK 或 SDK 时需要网络与代理。
+- Android 仍由 D8/R8 转为 DEX，JDK 升级不改变 `minSdk`，也不表示 Android 提供全部 Java 25 API。JNI 编译和 Compose 打包使用 Toolchain 所在 JDK。
+- 构建另需 Python 3.11+、Git、Android SDK（API 37.2、Build-Tools 37.0.0）、NDK `29.0.14206865`，以及 Rust 工具链与 `cargo-ndk`（含 `aarch64-linux-android`、`x86_64-linux-android` 目标）。
+- Kotlin 固定正式版 2.5.0；`app`、共享模块、模板和本地插件共用根目录版本目录中的 Kotlin/Compose 版本。当前使用 Compose Multiplatform 1.13.0、KSP 2.3.15、kotlinx.serialization 1.13.0；[Compose 兼容规则](https://kotlinlang.org/docs/multiplatform/compose-compatibility-and-versioning.html#kotlin-compatibility)要求编译插件与 Kotlin 同版，不要求运行库跟随编号。KSP 2 使用独立分析实现，不能按编号推断兼容；升级仍须实际编译 Room 生成代码及相关 serialization 消费者。
+- Maven 依赖版本只固定在根目录[版本目录](../libs.versions.toml)，`module.yaml` 以 `$libs.*` 引用别名；最终解析用 `./kotlin show dependencies -m app --exclude-tests` 核对，不互换 JetBrains 与 AndroidX 版本号。
+  `module.yaml` 与共享模板不支持 `${...}` 插值，JDK、Kotlin、compileSdk、KSP、ktlint 等版本字面量需与版本目录保持同步，修改版本时两边一起更新。应用版本、独立脚本和平台目标不是依赖，版本留在各自所有者；具体工具版本和 CI 参数以[构建工作流](../.github/workflows/other-branches-test.yml)为准。
 
 ## 本地入口
 
-在仓库根目录执行；Windows 将 `./gradlew` 换为 `gradlew.bat`。
+在仓库根目录执行；固定 Toolchain 0.15.0 wrapper 为 `./kotlin`（Windows 使用 `kotlin.bat`）。
 
 | 目标 | 入口 |
 | --- | --- |
-| Android | `./gradlew :app:assembleDebug` |
+| Android Debug | `./kotlin build -m app -v debug` |
+| Android Release | `./kotlin build -m app -v release` |
+| 共享测试 | `./kotlin test` |
+| 格式检查 | `./kotlin check ktlintCheck` |
+| 格式化 | `./kotlin do ktlintFormat` |
+| 许可清单校验 | `python3 -I tools/generate_android_licenses.py --check` |
+| 仪器测试 | `python3 -I tools/run_android_instrumentation.py` |
+| 文档链接 | `python3 -I .github/scripts/verify-markdown-links.py` |
 
 Android 静态协议取证可用 [H.d 字符串解码器](../tools/decode_zhihu_strings.py)：`python -I tools/decode_zhihu_strings.py <完整字面量>`，`--self-test` 运行离线自检；不执行 APK、不读取登录数据，适用版本见脚本。
 
@@ -54,7 +54,7 @@ Android 静态协议取证可用 [H.d 字符串解码器](../tools/decode_zhihu_
 
 ### 账号域职责
 
-账号业务在 `shared-domain/account` 内按状态不变量和生命周期分工；账号 Compose 注入归 `shared-runtime`，业务对象不读取组合树。不为文件拆分新增 Gradle 模块或通用服务层。
+账号业务在 `shared-domain/account` 内按状态不变量和生命周期分工；账号 Compose 注入归 `shared-runtime`，业务对象不读取组合树。不为文件拆分新增 Toolchain 模块或通用服务层。
 
 | 所有者 / 边界 | 职责 |
 | --- | --- |
@@ -82,16 +82,20 @@ Cookie 持久化和账号状态共用 `shared-core` 的 `AccountSessionLock`。�
 
 ## Android 构建
 
-`app` 为单一 Full 构建，最低 API 27，编译 SDK 从共享约定继承，以 [app 构建脚本](../app/build.gradle.kts)及共享约定为准；它不改变 targetSdk 或最低系统版本。
-Debug APK 在 `app/build/outputs/apk/debug/`，Release 使用 `./gradlew :app:assembleRelease`；Toolchain 模块的共享代码放 `src/`，平台实现放 `src@android/`，设计系统的换肤实现随 Android 源集提供。
+- `app` 为单一 Full 构建，采用 Toolchain `android/app`，最低 API 27、targetSdk 35、编译 SDK 37.2，配置以 [app/module.yaml](../app/module.yaml) 与[共享模块模板](../templates/kmp-conventions.module-template.yaml)为准；`versionName` / `versionCode` 只保存在 `app/module.yaml`。
+- 共享模块均为 Android-only `kmp/lib`（`platforms: [android]`），共享代码放 `src/`，平台实现放 `src@android/`，设计系统的换肤实现随 Android 源集提供；`sentence_embeddings` 保留原包名与 JNI API。
+- `./kotlin build -m app -v debug` 输出 `build/tasks/_app_buildAndroidDebug/gradle-project-debug.apk`；`./kotlin build -m app -v release` 未提供签名材料时输出 `build/tasks/_app_buildAndroidRelease/gradle-project-release-unsigned.apk`，由 `.github/scripts/ci-signing.sh` 写入 `build/signing/keystore.jks` 与 `keystore.properties` 后输出 `gradle-project-release.apk`，R8 映射在 `build/tasks/_app_buildAndroidRelease/gradle-project/build/_app/outputs/mapping/release/mapping.txt`。
+- 本地插件 `zhihu-android-glue` 用 `cargo-ndk` 构建 `rs-hf-tokenizer` 到 `app/jniLibs/`（`arm64-v8a`、`x86_64`），生成 `assets/zhihu-build-info.properties` 并复制 `shared-export/resources` 到 `assets/`；`zhihu-app-strings` 生成应用文案。
+- 许可清单 `assets/aboutlibraries.json` 由 `python3 -I tools/generate_android_licenses.py` 从 `./kotlin show dependencies -m app --exclude-tests` 与 Toolchain Maven 缓存生成，并合入 `app/tools/android_full_licenses.py` 的 Full/Rust 许可；生成结果提交仓库，CI 用 `--check` 校验同步。
+- `app` 使用 `app/proguard-rules.pro` 与 `resourcePackaging.excludes/merges`；Release 默认启用 R8 与资源收缩，行为差异见 [ADR 0007](adr/0007-toolchain-android-app-alternatives.md)。
 
 需要更小的分发包时，用 Android SDK Build Tools 的 `zipalign -z -P 16 4 <未签名.apk> <压缩.apk>` 生成副本。用 `zipalign -c -P 16 4 <压缩.apk>` 检查对齐，正式签名放在压缩之后。
 
 ### F-Droid
 
-- 商店信息放在 `fastlane/metadata/android/<语言>/`，`en-US` 必须存在，缺图的语言回落到 `en-US`。每次发版按新的 `app.versionCode` 补 `changelogs/<versionCode>.txt`（每种语言 500 字以内）。
-- F-Droid 用 `gradle.properties` 的 `app.versionName` / `app.versionCode` 与纯数字标签检查更新，改版本号的方式不要偏离这两行。
-- Release APK 不写入签名块里的依赖清单（`dependenciesInfo`），否则第三方源无法复核。
+- 商店信息放在 `fastlane/metadata/android/<语言>/`，`en-US` 必须存在，缺图的语言回落到 `en-US`。每次发版按新的 `versionCode` 补 `changelogs/<versionCode>.txt`（每种语言 500 字以内）。
+- F-Droid 用 `app/module.yaml` 的 `settings.android.versionName` / `versionCode` 与纯数字标签检查更新，改版本号的方式不要偏离这两项。
+- 当前 Toolchain 0.15 的签名 Release APK 会在 APK 签名块中写入依赖清单（`DependencyInfo`），尚无配置关闭；F-Droid 等第三方源复核时需注意该已知差异。
 - 扫描器会报 `misc/chrome-open-on-pc/` 下的扩展压缩包，可在元数据中 `scandelete`。
 - Android 默认关闭自动检查更新。正式版先向 `redenmc.com` 查询发布信息，失败时再查 GitHub Releases。Nightly 仅在手动检查时按设置查询 GitHub Releases。检查更新不会自动下载安装包。
 
@@ -103,8 +107,7 @@ Debug APK 在 `app/build/outputs/apk/debug/`，Release 使用 `./gradlew :app:as
 ## 依赖维护
 
 - 优先官方 Maven 和公开 API；HRM 使用官方发布构件，不依赖私有 Maven。
-- Toolchain 的 `module.yaml` 与共享模块模板不支持 `${...}` 插值，其中写的 JDK、Kotlin、compileSdk、KSP 等版本需与 `gradle/libs.versions.toml` 保持相同字面值，修改版本时同步。
-- MIUIX 图标的二进制及元数据校验见 [verification-metadata.xml](../gradle/verification-metadata.xml)，依赖报告不代替制品校验。
+- Toolchain 的 `module.yaml` 与共享模块模板不支持 `${...}` 插值，其中写的 JDK、Kotlin、compileSdk、KSP 等版本需与根目录 `libs.versions.toml` 保持相同字面值，修改版本时同步。
 - Skiko 必须与所选 Compose 官方制品匹配，不单独强制版本或关闭兼容检查；宿主编译图和运行图分别核对。
 - ONNX Runtime 的 Android 依赖统一版本；按官方方式关闭运行库遥测。升级时同步更新许可声明。
 - Android 音视频与朗读通知使用平台 `MediaPlayer` / `MediaSession` / `MediaStyle`。
@@ -130,20 +133,22 @@ Debug APK 在 `app/build/outputs/apk/debug/`，Release 使用 `./gradlew :app:as
 ### 执行与门禁
 
 - 触发规则、平台版本及任务以 [PR 工作流](../.github/workflows/pr.yml)为准。聚合门禁保留 `android-instrument-tests` / `Mock Instrumented Tests` 名称以兼容分支保护，汇总所选检查，不运行应用设备测试。
-- 仅改工作流列为文档的路径时跳过重检查，只运行文档引用检查；Rust/JNI 相关改动额外运行对应检查，其他路径按完整应用检查处理。格式检查与 APK 构建复用任务环境，无测试模块不启动空任务。
+- 仅改工作流列为文档的路径时跳过重检查，只运行文档引用检查；Rust/JNI 相关改动额外运行对应检查，其他路径按完整应用检查处理。格式检查与 APK 构建复用任务环境。
+- 共享模块测试通过 `./kotlin test` 执行，报告位于 `build/reports/shared-core/android`、`build/reports/shared-domain/android`、`build/reports/shared-updater/android`、`build/reports/shared-feature-settings/android`，由 `.github/scripts/verify-test-results.py` 校验通过数、零跳过与零失败。
+- HFTokenizer 仪器测试由 `python3 -I tools/run_android_instrumentation.py` 打包测试 APK，在模拟器通过 `adb shell am instrument` 执行，再用 `python3 -I .github/scripts/verify-test-results.py build/reports/instrumentation --class-name com.ml.shubham0204.sentence_embeddings.HFTokenizerInstrumentedTest` 校验 XML。
 - 门禁只接受选定任务成功、未选任务跳过；分类失败、缺报告、零用例或实际失败不能放行。系统故障与产品失败分别报告，不用自动关窗、忽略失败或重试掩盖。
 - 消费者及来源校验不覆盖上游全部模块；普通 PR 不覆盖仅在 Release 打包或优化时出现的问题，未纳入回归的行为需定向验收。
 
 ### Kotlin 格式检查
 
-修改 Kotlin 源码或 Gradle Kotlin DSL 后，在仓库根目录运行与 PR 相同的 `ktlintCheck`。发现格式问题时，只对报告指出的模块运行 `ktlintFormat`，检查差异并复跑 `ktlintCheck` 再推送。格式化未能修正的规则按报告位置手动处理，不关闭规则或跳过检查。
+修改 Kotlin 源码（含 `.kts`）后，在仓库根目录运行与 PR 相同的 `ktlintCheck`。发现格式问题时运行 `ktlintFormat`，检查差异并复跑 `ktlintCheck` 再推送。格式化未能修正的规则按报告位置手动处理，不关闭规则或跳过检查。
 
 ```bash
-./gradlew ktlintCheck
-./gradlew :shared-ui-base:ktlintFormat  # 示例：只格式化报错的模块
+./kotlin check ktlintCheck
+./kotlin do ktlintFormat
 ```
 
-Windows 可用 `gradlew.bat`。模块统一应用 `zhihu.formatting`，根任务聚合手写源码、构建脚本与 `plugins/` 源码；未注册的源集目录仍受检查。格式输入不关联 KSP 或 Compose 资源生成任务，也不检查生成文件。格式通过不等于编译或行为验收通过。
+Windows 使用 `kotlin.bat`。`zhihu-quality` 插件调用 ktlint CLI 2.0.0，在 `.editorconfig` 规则下检查仓库内手写的 `.kt`/`.kts`（包含 `plugins/` 等目录），跳过 `.git`、`.jj`、`.kotlin`、`build` 等目录。格式通过不等于编译或行为验收通过。
 
 ### 文档引用检查
 
@@ -157,12 +162,12 @@ python3 -I .github/scripts/verify-markdown-links.py
 
 ### 手动构建与打包
 
-Actions → **Build Check** → **Run workflow** 默认构建 Android Debug APK；仅构建、检查归档并上传 Actions 制品，不执行回归、启动应用或部署服务。完整选项、命令及工具参数见[工作流](../.github/workflows/other-branches-test.yml)。
+Actions → **Build Check** → **Run workflow** 默认构建 Android Debug APK（`./kotlin build -m app -v debug`，收集 `build/tasks/_app_buildAndroidDebug` 下的 APK 为 `zhihu++-debug.apk`）；仅构建、检查归档并上传 Actions 制品，不执行回归、启动应用或部署服务。完整选项、命令及工具参数见[工作流](../.github/workflows/other-branches-test.yml)。
 
 | 目标族 | 选择与区别 |
 | --- | --- |
 | 全部 | `all` 覆盖 Android Debug APK 及 AIGC 源码检查 |
-| Android | `android`：Debug APK |
+| Android | `android`：Debug APK（`zhihu++-debug.apk`） |
 | 服务 | `aigc-server`：锁定依赖的 `cargo check`，不测试或部署 |
 
 这些入口不发布 Release 或后端，也不取消 PR 已选行为检查。用户明确要求不回归时只选纯构建入口，记录“未执行回归”，不修改门禁或将未执行记为通过。

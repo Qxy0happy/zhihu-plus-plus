@@ -1,7 +1,6 @@
 [versions]
 jvm = "25"
 kotlin = "2.5.0"
-agp = "9.5.3"
 compileSdk = "37"
 compileSdkMinor = "2"
 composeMultiplatform = "1.13.0"
@@ -9,7 +8,6 @@ material3 = "1.13.0"
 composeBom = "2026.12.00"
 materialIconsExtended = "1.7.3"
 ksp = "2.3.15"
-ktlint = "15.0.1"
 ktlintCli = "2.0.0"
 aboutlibraries = "15.3.0"
 miuix = "0.9.5-rc06"
@@ -71,7 +69,6 @@ miuix-nav = { group = "top.yukonga.miuix.kmp", name = "miuix-nav", version.ref =
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
 atomicfu = { group = "org.jetbrains.kotlinx", name = "atomicfu", version.ref = "atomicfu" }
-android-gradle-api = { module = "com.android.tools.build:gradle-api", version.ref = "agp" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "kotlinxDatetime" }
 kotlinx-io-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-io-core", version.ref = "kotlinxIo" }
@@ -112,8 +109,6 @@ onnxruntime-android = { group = "com.microsoft.onnxruntime", name = "onnxruntime
 androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestJunit" }
 androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTestRunner" }
 hanlp = { group = "com.hankcs", name = "hanlp", version.ref = "hanlp" }
-kotlin-gradle-plugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
-ktlint-gradle-plugin = { group = "org.jlleitschuh.gradle", name = "ktlint-gradle", version.ref = "ktlint" }
 
 latex-renderer = { group = "io.github.huarangmeng", name = "latex-renderer", version.ref = "huarangmeng-latex" }
 latex-parser = { group = "io.github.huarangmeng", name = "latex-parser", version.ref = "huarangmeng-latex" }
@@ -122,16 +117,3 @@ markdown-renderer = { group = "io.github.huarangmeng", name = "markdown-renderer
 diagram-core = { group = "io.github.huarangmeng", name = "diagram-core", version.ref = "diagramCore" }
 
 androidx-navigationevent-compose = { group = "androidx.navigationevent", name = "navigationevent-compose", version.ref = "navigationevent" }
-
-[plugins]
-kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
-kotlin-plugin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
-kotlin-plugin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
-android-application = { id = "com.android.application", version.ref = "agp" }
-android-library = { id = "com.android.library", version.ref = "agp" }
-android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
-compose = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
-ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
-aboutlibraries = { id = "com.mikepenz.aboutlibraries.plugin.android", version.ref = "aboutlibraries" }

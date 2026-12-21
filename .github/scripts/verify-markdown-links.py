@@ -24,7 +24,6 @@ ROOT = Path(__file__).resolve().parents[2]
 EXCLUDED_DIRS = {
     ".claude",
     ".git",
-    ".gradle",
     ".idea",
     ".jj",
     ".kotlin",

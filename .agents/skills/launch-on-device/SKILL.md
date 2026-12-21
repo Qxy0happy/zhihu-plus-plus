@@ -20,9 +20,9 @@ bash .agents/skills/launch-on-device/deploy.sh
 
 | 包名 | Debug APK |
 | --- | --- |
-| `com.github.zly2006.zhplus` | `app/build/outputs/apk/debug/app-debug.apk` |
+| `com.github.zly2006.zhplus` | `build/tasks/_app_buildAndroidDebug/gradle-project-debug.apk` |
 
-使用 `:app:assembleDebug` 构建。手动安装和启动时，每条 ADB 命令都明确 `-s "$ANDROID_SERIAL"`。
+脚本使用 `./kotlin build -m app -v debug` 构建。手动安装和启动时，每条 ADB 命令都明确 `-s "$ANDROID_SERIAL"`。
 
 Launcher 的 `SplashActivity` 是指向 `MainActivity` 的别名。Android 12 及以上的开场由系统 `SplashScreen` 播放，应用内不重播。通过 `cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p <包名>` 获取组件，再以相同的 action/category 验收冷启动和重入；热重入不重播。
 
@@ -36,7 +36,7 @@ Launcher 的 `SplashActivity` 是指向 `MainActivity` 的别名。Android 12 �
 
 ## 登录数据
 
-账号 JSON 是运行时私密数据，不是构建输入，不加入 Gradle 任务、测试资源或 APK。真实登录缺失时先报告；只在用户明确授权并提供备份来源后恢复，不默认读取仓库密钥目录或用户账号。
+账号 JSON 是运行时私密数据，不是构建输入，不加入构建任务、测试资源或 APK。真实登录缺失时先报告；只在用户明确授权并提供备份来源后恢复，不默认读取仓库密钥目录或用户账号。
 
 获准恢复时，先备份目标数据，停止应用，再经 `adb push` 和 `run-as` 写入目标包的 `files/account.json`，权限设为 600，删除设备临时副本后启动。操作中不打印 Cookie、Token 或文件正文。验证默认使用合成数据；操作真实登录数据须另有明确授权。
 

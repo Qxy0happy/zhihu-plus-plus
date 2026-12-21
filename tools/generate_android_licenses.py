@@ -14,11 +14,10 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""Generate the Android AboutLibraries manifest without Gradle.
+"""Generate the Android AboutLibraries manifest from Toolchain dependency data.
 
 The dependency graph comes from `kotlin show dependencies`, Maven metadata from
-the Toolchain Maven cache (with an optional Gradle cache fallback for local
-compatibility), and the Full native notices from `android_full_licenses.py`.
+the Toolchain Maven cache, and the Full native notices from `android_full_licenses.py`.
 """
 
 import argparse
@@ -35,7 +34,6 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = REPO_ROOT / "app/assets/aboutlibraries.json"
 SPDX_DIR = REPO_ROOT / "app/tools/spdx"
 NATIVE_SCRIPT = REPO_ROOT / "app/tools/android_full_licenses.py"
-DEFAULT_GRADLE_CACHE = Path.home() / ".gradle/caches/modules-2/files-2.1"
 SKIPPED_UNIQUE_IDS = {
     "com.mikepenz:aboutlibraries",
     "com.mikepenz:aboutlibraries-definitions",
@@ -306,9 +304,8 @@ def clean_value(value: str | None) -> str | None:
 
 
 class PomResolver:
-    def __init__(self, m2_cache: Path, fallback_gradle_cache: bool):
+    def __init__(self, m2_cache: Path):
         self.m2_cache = m2_cache
-        self.fallback_gradle_cache = fallback_gradle_cache
         self.raw_cache: dict[Path, dict] = {}
         self.effective_cache: dict[tuple[str, str, str], dict | None] = {}
         self.loading: set[tuple[str, str, str]] = set()
@@ -325,11 +322,6 @@ class PomResolver:
         )
         if toolchain_path.is_file():
             return toolchain_path
-        if self.fallback_gradle_cache:
-            version_dir = DEFAULT_GRADLE_CACHE / group / artifact / version
-            matches = sorted(version_dir.glob(f"*/{artifact}-{version}.pom"))
-            if matches:
-                return matches[0]
         return None
 
     def raw_pom(self, path: Path) -> dict:
@@ -747,15 +739,14 @@ def generate_manifest(args: argparse.Namespace) -> str:
     m2_cache = args.m2_cache.expanduser() if args.m2_cache is not None else default_m2_cache()
     if not m2_cache.is_dir():
         raise ValueError(f"Toolchain Maven 缓存目录不存在: {m2_cache}")
-    pom_resolver = PomResolver(m2_cache, args.fallback_gradle_cache)
+    pom_resolver = PomResolver(m2_cache)
     missing = [
         f"{group}:{artifact}:{version}"
         for group, artifact, version in coordinates
         if pom_resolver.find_pom(group, artifact, version) is None
     ]
     if missing:
-        hint = "" if args.fallback_gradle_cache else "（可使用 --fallback-gradle-cache 回退到本地 Gradle 缓存）"
-        raise ValueError("缺少以下坐标的 POM 文件" + hint + ":\n" + "\n".join(f"  {item}" for item in missing))
+        raise ValueError("缺少以下坐标的 POM 文件:\n" + "\n".join(f"  {item}" for item in missing))
     warnings: set[str] = set()
     libraries_by_id: dict[str, dict] = {}
     for group, artifact, version in coordinates:
@@ -808,8 +799,6 @@ def main() -> int:
     parser.add_argument("--m2-cache", type=Path,
                         help="Toolchain Maven 缓存目录（默认 ~/.cache/JetBrains/Kotlin/.m2.cache，"
                              "支持 KOTLIN_CLI_SHARED_CACHE_DIR/KOTLIN_SHARED_CACHE_DIR）")
-    parser.add_argument("--fallback-gradle-cache", action="store_true",
-                        help="缺少 Toolchain POM 时回退到 ~/.gradle/caches/modules-2/files-2.1（默认关闭）")
     dependencies_group = parser.add_mutually_exclusive_group()
     dependencies_group.add_argument("--dependencies-file", type=Path,
                                     help="从文件读取 `kotlin show dependencies` 输出，不执行 Toolchain")

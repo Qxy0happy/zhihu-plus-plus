@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""Build, install and run the HFTokenizer Android instrumentation test without Gradle."""
+"""Build, install and run the HFTokenizer Android instrumentation test with Android SDK build tools."""
 
 from __future__ import annotations
 

@@ -145,8 +145,15 @@ Zhihu++ 独创的本地推荐算法把内容推荐完全放在本地进行，独
 ## 开发
 
 - 协作约定与构建、验证边界见 [CLAUDE.md](CLAUDE.md)
-- 构建环境、变体与测试职责见 [开发说明](docs/development.md)
+- 构建环境、本地入口与测试职责见 [开发说明](docs/development.md)
 - 平台能力与验收边界见 [平台能力](docs/platform-capabilities.md)
+
+本地构建使用仓库根目录的 Kotlin Toolchain wrapper：
+
+```bash
+./kotlin build -m app -v debug
+./kotlin test
+```
 
 ## 其他客户端
 

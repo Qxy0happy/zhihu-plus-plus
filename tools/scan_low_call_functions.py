@@ -43,7 +43,7 @@ from kotlin_scan_common import (
 
 DEFAULT_SOURCE_ROOTS = ("*/src/*/java", "*/src/*/kotlin")
 TEST_SOURCE_SET_RE = re.compile(r"/src/(?:test[A-Za-z0-9_]*|[A-Za-z0-9_]*Test[A-Za-z0-9_]*)/")
-SKIP_DIRS = {".git", ".gradle", ".idea", ".worktrees", "build", ".kotlin"}
+SKIP_DIRS = {".git", ".idea", ".worktrees", "build", ".kotlin"}
 
 ANNOTATION_RE = re.compile(r"@(?:[A-Za-z_][\w]*:)?(?P<name>[A-Za-z_][\w.]*)")
 

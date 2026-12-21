@@ -28,7 +28,6 @@ private val excludedDirectories =
     setOf(
         ".cache",
         ".git",
-        ".gradle",
         ".idea",
         ".jj",
         ".kotlin",
@@ -96,10 +95,7 @@ fun ktlintTask(
             }
             files.forEach { add(relativePath(root, it)) }
         }
-    println(
-        "Running ktlint ${if (format) "format" else "check"} on ${files.size} Kotlin files " +
-            "with ${classpath.resolvedFiles.size} classpath entries",
-    )
+    println("Running ktlint ${if (format) "format" else "check"} on ${files.size} Kotlin files with ${classpath.resolvedFiles.size} classpath entries")
     val process =
         ProcessBuilder(command)
             .directory(root.toFile())
