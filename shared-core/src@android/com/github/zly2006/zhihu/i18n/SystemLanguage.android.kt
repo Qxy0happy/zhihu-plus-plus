@@ -18,7 +18,14 @@
 package com.github.zly2006.zhihu.i18n
 
 import android.content.res.Resources
+import java.util.Locale
 
-internal actual fun systemPreferredLanguages(): List<String> = Resources.getSystem().configuration.locales.let { locales ->
-    List(locales.size()) { locales[it].toLanguageTag() }
-}
+internal actual fun systemPreferredLanguages(): List<String> =
+    runCatching {
+        Resources.getSystem().configuration.locales.let { locales ->
+            List(locales.size()) { locales[it].toLanguageTag() }
+        }
+    }.getOrElse {
+        // 主机 JVM 测试没有 Android 资源服务；设备正常路径不经过该回退。
+        listOf(Locale.getDefault().toLanguageTag())
+    }

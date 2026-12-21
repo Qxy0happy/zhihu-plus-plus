@@ -68,6 +68,10 @@ gradlePlugin {
             id = "zhihu.kmp-conventions"
             implementationClass = "buildlogic.ZhihuKmpConventionPlugin"
         }
+        create("zhihuAndroidKmpLibrary") {
+            id = "zhihu.android-kmp-library"
+            implementationClass = "buildlogic.ZhihuAndroidKmpLibraryConventionPlugin"
+        }
         create("zhihuJavaFx") {
             id = "zhihu.javafx"
             implementationClass = "buildlogic.JavaFxConventionPlugin"

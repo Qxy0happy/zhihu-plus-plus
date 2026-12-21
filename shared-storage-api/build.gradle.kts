@@ -15,11 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import buildlogic.configureAppleTargets
-
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    id("zhihu.kmp-conventions")
+    id("zhihu.android-kmp-library")
     alias(libs.plugins.kotlin.plugin.serialization)
     alias(libs.plugins.android.kmp.library)
     id("zhihu.formatting")
@@ -27,12 +25,8 @@ plugins {
 
 kotlin {
     android { namespace = "com.github.zly2006.zhihu.storage.api" }
-    jvm()
-    configureAppleTargets()
-    applyDefaultHierarchyTemplate()
     sourceSets {
         commonMain {
-            kotlin.srcDir("src")
             dependencies {
                 api(libs.kotlinx.coroutines.core)
                 implementation(libs.kotlinx.serialization.json)

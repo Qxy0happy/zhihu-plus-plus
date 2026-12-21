@@ -1,12 +1,9 @@
 product:
   type: kmp/lib
-  platforms: [android, jvm, wasmJs, iosArm64, iosSimulatorArm64, macosArm64]
+  platforms: [android]
 
 apply:
   - //templates/kmp-conventions.module-template.yaml
-
-aliases:
-  - nonAndroid: [jvm, wasmJs, iosArm64, iosSimulatorArm64, macosArm64]
 
 plugins:
   zhihu-app-strings:

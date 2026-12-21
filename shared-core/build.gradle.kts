@@ -16,11 +16,10 @@
  */
 
 import buildlogic.GenerateAppStrings
-import buildlogic.configureAppleTargets
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    id("zhihu.kmp-conventions")
+    id("zhihu.android-kmp-library")
     alias(libs.plugins.kotlin.plugin.serialization)
     alias(libs.plugins.android.kmp.library)
     id("zhihu.formatting")
@@ -39,47 +38,28 @@ kotlin {
             enable = false
         }
     }
-    jvm {
-    }
-
-    configureAppleTargets("SharedCore")
-
-    applyDefaultHierarchyTemplate()
 
     sourceSets {
-        val nonAndroidMain = create("nonAndroidMain") { dependsOn(commonMain.get()) }
-        jvmMain.get().dependsOn(nonAndroidMain)
-        wasmJsMain.get().dependsOn(nonAndroidMain)
-        findByName("nativeMain")?.dependsOn(nonAndroidMain)
-        commonMain { kotlin.srcDir(generateAppStrings.flatMap { it.outputDirectory }) }
-        commonMain.dependencies {
-            implementation(libs.jb.compose.runtime)
-            api(libs.ktor.client.core)
-            implementation(libs.atomicfu)
-            api(libs.kotlinx.serialization.json)
-            api(libs.kotlinx.datetime)
-            implementation(libs.kotlinx.coroutines.core)
-            implementation(libs.ktor.client.content.negotiation)
-            implementation(libs.ktor.serialization.kotlinx.json)
-            implementation(libs.ksoup)
-            implementation(libs.kotlinx.io.core)
+        commonMain {
+            kotlin.srcDir(generateAppStrings.flatMap { it.outputDirectory })
+            dependencies {
+                implementation(libs.jb.compose.runtime)
+                api(libs.ktor.client.core)
+                implementation(libs.atomicfu)
+                api(libs.kotlinx.serialization.json)
+                api(libs.kotlinx.datetime)
+                implementation(libs.kotlinx.coroutines.core)
+                implementation(libs.ktor.client.content.negotiation)
+                implementation(libs.ktor.serialization.kotlinx.json)
+                implementation(libs.ksoup)
+                implementation(libs.kotlinx.io.core)
+            }
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
-        mapOf(
-            "commonMain" to "src",
-            "nonAndroidMain" to "src@nonAndroid",
-            "androidMain" to "src@android",
-            "jvmMain" to "src@jvm",
-            "wasmJsMain" to "src@wasmJs",
-            "appleMain" to "src@apple",
-            "macosMain" to "src@macos",
-            "nativeMain" to "src@native",
-            "commonTest" to "test",
-            "jvmTest" to "test@jvm",
-        ).forEach { (sourceSetName, directory) ->
-            findByName(sourceSetName)?.kotlin?.srcDir(directory)
+        findByName("androidHostTest")?.dependencies {
+            implementation(kotlin("test"))
         }
     }
 }

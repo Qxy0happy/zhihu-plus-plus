@@ -135,19 +135,32 @@ jobs:
       - name: Run application regressions
         run: |
           set -euo pipefail
+          toolchain_args=()
           tasks=()
           reports=()
           for build_script in shared/build.gradle.kts shared-*/build.gradle.kts; do
             [[ -f "$build_script" ]] || continue
             module="${build_script%%/*}"
-            if [[ -n "$(find "$module/src" -type f \( -path '*/commonTest/*' -o -path '*/jvmTest/*' \) \( -name '*.kt' -o -name '*.java' \) -print -quit)" ]]; then
+            if [[ -f "$module/module.yaml" ]]; then
+              if [[ -n "$(find "$module/test" "$module/test@android" -type f \( -name '*.kt' -o -name '*.java' \) -print -quit 2>/dev/null)" ]]; then
+                toolchain_args+=(-m "$module")
+                reports+=("build/reports/$module/android")
+              else
+                printf '%s\n' "$module:Toolchain test: NO-SOURCE，不计为测试通过" >> "$GITHUB_STEP_SUMMARY"
+              fi
+            elif [[ -n "$(find "$module/src" -type f \( -path '*/commonTest/*' -o -path '*/jvmTest/*' \) \( -name '*.kt' -o -name '*.java' \) -print -quit)" ]]; then
               tasks+=(":$module:jvmTest")
               reports+=("$module/build/test-results/jvmTest")
             else
               printf '%s\n' "$module:jvmTest: NO-SOURCE，不计为测试通过" >> "$GITHUB_STEP_SUMMARY"
             fi
           done
-          ./gradlew "${tasks[@]}" --continue --max-workers=2 --no-configuration-cache
+          if (( ${#toolchain_args[@]} > 0 )); then
+            ./kotlin test "${toolchain_args[@]}"
+          fi
+          if (( ${#tasks[@]} > 0 )); then
+            ./gradlew "${tasks[@]}" --continue --max-workers=2 --no-configuration-cache
+          fi
           python3 -I .github/scripts/verify-test-results.py "${reports[@]}"
 
       - name: Upload test reports
@@ -158,6 +171,7 @@ jobs:
           path: |
             shared*/build/reports
             shared*/build/test-results
+            build/reports/shared*
           if-no-files-found: error
 
   rust-verification:
