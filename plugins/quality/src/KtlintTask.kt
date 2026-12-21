@@ -87,6 +87,8 @@ fun ktlintTask(
     val command =
         buildList {
             add(javaExecutable)
+            add("--enable-native-access=ALL-UNNAMED")
+            add("--sun-misc-unsafe-memory-access=allow")
             add("-cp")
             add(classpathValue)
             add("io.github.ktlint.core.Main")

@@ -25,8 +25,6 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
-import kotlin.io.path.ExperimentalPathApi
-import kotlin.io.path.deleteRecursively
 
 private fun gitHash(projectRoot: String): String {
     System
@@ -53,12 +51,36 @@ private fun gitHash(projectRoot: String): String {
     }
 }
 
-private fun copyExternalResources(source: Path, target: Path) {
+private fun copyIfChanged(source: Path, target: Path) {
+    if (Files.isRegularFile(target) &&
+        Files.size(source) == Files.size(target) &&
+        Files.mismatch(source, target) == -1L
+    ) {
+        return
+    }
+    Files.createDirectories(target.parent)
+    Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING)
+}
+
+private fun writeIfChanged(target: Path, content: String) {
+    val bytes = content.toByteArray(Charsets.UTF_8)
+    if (Files.isRegularFile(target) &&
+        Files.size(target) == bytes.size.toLong() &&
+        Files.readAllBytes(target).contentEquals(bytes)
+    ) {
+        return
+    }
+    Files.write(target, bytes)
+}
+
+private fun syncExternalResources(source: Path, target: Path) {
     require(Files.isDirectory(source)) { "External resources directory does not exist: $source" }
+    Files.createDirectories(target)
+    val expected = mutableSetOf<String>()
     Files.walk(source).use { stream ->
         stream.forEach { path ->
             val relative = source.relativize(path)
-            if (relative.map { it.toString() }.any { it.startsWith(".") }) return@forEach
+            if (relative.nameCount == 0 || relative.any { it.toString().startsWith(".") }) return@forEach
             val destination = target.resolve(relative.toString())
             when {
                 Files.isDirectory(path) -> {
@@ -66,16 +88,24 @@ private fun copyExternalResources(source: Path, target: Path) {
                 }
 
                 Files.isRegularFile(path) -> {
-                    Files.createDirectories(destination.parent)
-                    Files.copy(path, destination, StandardCopyOption.REPLACE_EXISTING)
+                    expected.add(relative.joinToString("/") { it.toString() })
+                    copyIfChanged(path, destination)
                 }
             }
         }
     }
+    val stale =
+        Files.walk(target).use { stream ->
+            stream
+                .filter { Files.isRegularFile(it) }
+                .map { target.relativize(it).joinToString("/") { part -> part.toString() } }
+                .filter { it != "zhihu-build-info.properties" && it !in expected }
+                .toList()
+        }
+    stale.forEach { Files.delete(target.resolve(it)) }
 }
 
 /** 生成构建元信息与外部共享资源，供 Android APK 的 `assets/` 使用。 */
-@OptIn(ExperimentalPathApi::class)
 @TaskAction(executionAvoidance = ExecutionAvoidance.Disabled)
 fun generateAppResources(
     versionName: String,
@@ -85,15 +115,14 @@ fun generateAppResources(
     @Output outputDir: Path,
 ) {
     val assetsDir = outputDir.resolve("assets")
-    if (Files.exists(assetsDir)) assetsDir.deleteRecursively()
     Files.createDirectories(assetsDir)
 
     val hash = gitHash(projectRoot)
-    Files.writeString(
+    writeIfChanged(
         assetsDir.resolve("zhihu-build-info.properties"),
         "versionName=$versionName\nversionCode=$versionCode\ngitHash=$hash\n",
     )
-    copyExternalResources(externalResourcesDir, assetsDir)
+    syncExternalResources(externalResourcesDir, assetsDir)
 
     println("Generated app resources in $outputDir: versionName=$versionName versionCode=$versionCode gitHash=$hash")
 }

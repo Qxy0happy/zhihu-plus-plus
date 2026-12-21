@@ -17,7 +17,6 @@
 
 package com.github.zly2006.zhihu.toolchain.androidglue.tasks
 
-import org.jetbrains.amper.plugins.ExecutionAvoidance
 import org.jetbrains.amper.plugins.Input
 import org.jetbrains.amper.plugins.Output
 import org.jetbrains.amper.plugins.TaskAction
@@ -77,17 +76,23 @@ private fun buildEnvironment(ndkVersion: String): Map<String, String> {
 }
 
 /** 构建 `rs-hf-tokenizer` 的两个 Android ABI 原生库并复制到模块 `jniLibs/`。 */
-@TaskAction(executionAvoidance = ExecutionAvoidance.Disabled)
+@TaskAction
 fun buildRustJni(
-    @Input rustProjectDir: Path,
-    projectRoot: String,
+    @Input rustSrcDir: Path,
+    @Input cargoToml: Path,
+    @Input cargoLock: Path,
+    rustProjectDir: String,
     ndkVersion: String,
     @Output jniLibsDir: Path,
     @Output markerDir: Path,
 ) {
+    require(Files.isDirectory(rustSrcDir)) { "Rust source directory does not exist: $rustSrcDir" }
+    require(Files.isRegularFile(cargoToml)) { "Rust manifest does not exist: $cargoToml" }
+    require(Files.isRegularFile(cargoLock)) { "Rust lockfile does not exist: $cargoLock" }
     val environment = buildEnvironment(ndkVersion)
-    val projectDir = rustProjectDir.toFile()
-    require(projectDir.isDirectory) { "Rust project directory does not exist: $rustProjectDir (projectRoot=$projectRoot)" }
+    val projectDir = File(rustProjectDir)
+    require(projectDir.isDirectory) { "Rust project directory does not exist: $rustProjectDir" }
+    val rustRoot = projectDir.toPath()
 
     for ((target, abi) in androidTargets) {
         val command =
@@ -115,7 +120,7 @@ fun buildRustJni(
         if (exitCode != 0) {
             error("${command.joinToString(" ")} failed with exit code $exitCode:\n$output")
         }
-        val source = rustProjectDir.resolve("target/$target/release/libhftokenizer.so")
+        val source = rustRoot.resolve("target/$target/release/libhftokenizer.so")
         require(Files.isRegularFile(source) && Files.size(source) > 0) {
             "Native library missing or empty: $source"
         }

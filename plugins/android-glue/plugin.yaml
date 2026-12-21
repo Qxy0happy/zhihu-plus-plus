@@ -9,8 +9,10 @@ tasks:
       outputDir: ${taskOutputDir}
   buildRustJni:
     action: !com.github.zly2006.zhihu.toolchain.androidglue.tasks.buildRustJni
+      rustSrcDir: ${project.rootDir}/rs-hf-tokenizer/src
+      cargoToml: ${project.rootDir}/rs-hf-tokenizer/Cargo.toml
+      cargoLock: ${project.rootDir}/rs-hf-tokenizer/Cargo.lock
       rustProjectDir: ${project.rootDir}/rs-hf-tokenizer
-      projectRoot: ${project.rootDir}
       ndkVersion: ${pluginSettings.ndkVersion}
       jniLibsDir: ${module.rootDir}/jniLibs
       markerDir: ${taskOutputDir}
