@@ -15,12 +15,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-@file:OptIn(org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi::class, org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
+@file:OptIn(
+    org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi::class,
+    org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class,
+)
 
 import buildlogic.configureAndroidVariant
 import buildlogic.configureAppleTargets
-import groovy.json.JsonOutput
-import org.gradle.language.jvm.tasks.ProcessResources
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 
 plugins {
@@ -31,29 +32,6 @@ plugins {
     alias(libs.plugins.compose)
     id("zhihu.formatting")
 }
-
-val miscResources = rootProject.layout.projectDirectory.dir("misc")
-val prepareWasmEmojiDrawables =
-    tasks.register<Sync>("prepareWasmEmojiDrawables") {
-        from(miscResources.dir("emojis")) {
-            include("*.png")
-            into("drawable")
-        }
-        into(layout.buildDirectory.dir("generated/wasmEmojiResources"))
-    }
-val generateWasmUiMetadata =
-    tasks.register<Sync>("generateWasmUiMetadata") {
-        val mapping = providers.fileContents(miscResources.file("emoji_mapping.json")).asText
-        inputs.property("emojiMapping", mapping)
-        filteringCharset = "UTF-8"
-        from(layout.projectDirectory.file("src/wasmJsMain/templates/WasmUiMetadata.kt.template")) {
-            eachFile {
-                name = name.removeSuffix(".template")
-                expand("emojiMapping" to JsonOutput.toJson(mapping.get()).replace("$", "\\$"))
-            }
-        }
-        into(layout.buildDirectory.dir("generated/wasmUiMetadata"))
-    }
 
 kotlin {
     android {
@@ -76,7 +54,6 @@ kotlin {
         val jvmAndAndroidMain = create("jvmAndAndroidMain") { dependsOn(commonMain.get()) }
         wasmJsMain {
             dependsOn(nativeAndWebMain)
-            generatedKotlin.srcDir(generateWasmUiMetadata)
         }
         if (targets.withType<KotlinNativeTarget>().isNotEmpty()) {
             nativeMain { dependsOn(nativeAndWebMain) }
@@ -117,17 +94,5 @@ kotlin {
         jvmMain.dependencies {
             implementation(libs.coil.network.ktor3)
         }
-    }
-}
-
-compose.resources {
-    customDirectory(kotlin.run { sourceSets.wasmJsMain.name }, prepareWasmEmojiDrawables.flatMap { it.destinationDirectory })
-}
-
-// 打包应用不依赖源码目录，表情资源必须进入类路径。
-tasks.named<ProcessResources>("jvmProcessResources") {
-    from(rootProject.file("misc")) {
-        include("emoji_mapping.json", "emojis/*.png")
-        into("misc")
     }
 }

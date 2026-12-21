@@ -35,8 +35,7 @@ class ZhihuFormattingConventionPlugin : Plugin<Project> {
         val ktlint = project.extensions.getByType(KtlintExtension::class.java)
         ktlint.version.set(versions.findVersion("ktlintCli").get().requiredVersion)
         ktlint.outputToConsole.set(true)
-        // Web 沿用原先的默认规则；其余模块保留已有的 experimental 设置。
-        ktlint.enableExperimentalRules.set(project.name != "webApp")
+        ktlint.enableExperimentalRules.set(true)
         ktlint.filter {
             it.exclude("**/generated/**", "**/build/**")
             it.exclude { element -> element.file.invariantSeparatorsPath.contains("/build/generated/") }
@@ -83,7 +82,7 @@ class ZhihuFormattingConventionPlugin : Plugin<Project> {
     ) {
         val sources =
             if (sourceSetName == fallbackSourceSet) {
-                // 未注册的 Apple、Full/Lite 等目录仍归主源集检查，已注册目录各检查一次。
+                // 未注册的 Full/Lite 等目录仍归主源集检查，已注册目录各检查一次。
                 remainingSources
             } else {
                 remainingSources.exclude("$sourceSetName/**")
@@ -101,15 +100,9 @@ class ZhihuFormattingConventionPlugin : Plugin<Project> {
         val sources = project.fileTree(project.projectDir)
         sources.include("*.kts", "src/**/*.kt", "src/**/*.kts", "gradle/**/*.kts")
         sources.include("build-logic/*.kts", "build-logic/src/**/*.kt", "build-logic/src/**/*.kts")
-        // 非 Mac 不注册原生宿主项目，但手写源码和构建脚本仍必须检查。
-        for (host in listOf("macosApp", "macosUiDebug")) {
-            if (project.findProject(":$host") == null) {
-                sources.include("$host/*.kts", "$host/src/**/*.kt", "$host/src/**/*.kts")
-            }
-        }
         project.tasks.withType(BaseKtLintCheckTask::class.java).configureEach {
             it.setSource(sources)
-            it.description = "Checks or formats handwritten root/build-logic sources, scripts and unregistered native hosts."
+            it.description = "Checks or formats handwritten root/build-logic sources and scripts."
         }
     }
 }

@@ -27,161 +27,6 @@ permissions:
   contents: write
 
 jobs:
-  build-desktop:
-    name: Build Desktop App (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, xcode-27, windows-latest]
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Set up JDK 25
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '25'
-          java-package: ${{ runner.os != 'macOS' && 'jdk+jmods' || 'jdk' }}
-          problem-matcher: true
-
-      - name: Prepare build inputs
-        id: desktop_inputs
-        uses: ./.github/actions/setup-build-inputs
-        with:
-          native-cache-scope: release
-
-      - name: Change wrapper permissions
-        shell: bash
-        run: chmod +x ./gradlew
-
-      - name: Set desktop artifact suffix
-        id: desktop_suffix
-        shell: bash
-        run: |
-          if [[ "$RUNNER_OS" == "macOS" ]]; then
-            echo "suffix=macos-arm64" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          arch="$(uname -m)"
-          case "$arch" in
-            x86_64|amd64) arch="x64" ;;
-            aarch64|arm64) arch="arm64" ;;
-          esac
-          case "$RUNNER_OS" in
-            Linux) os="linux" ;;
-            Windows) os="windows" ;;
-            *) os="$(echo "$RUNNER_OS" | tr '[:upper:]' '[:lower:]')" ;;
-          esac
-          echo "suffix=$os-$arch" >> "$GITHUB_OUTPUT"
-
-      - name: Install Linux reading and AppImage build dependencies
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake pkg-config libspeechd-dev libglib2.0-dev libjson-glib-dev \
-            speech-dispatcher speech-dispatcher-espeak-ng patchelf pax-utils
-
-      - name: Build desktop release app-image
-        if: runner.os != 'macOS'
-        shell: bash
-        run: ./gradlew ${{ inputs.args }} :desktopApp:createReleaseDistributable --no-configuration-cache
-
-      - name: Package Windows MSI with installer-owned notification registration
-        if: runner.os == 'Windows'
-        shell: pwsh
-        env:
-          ARTIFACT_SUFFIX: ${{ steps.desktop_suffix.outputs.suffix }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $output = Join-Path $env:RUNNER_TEMP 'zhihu-release-msi'
-          & ./.github/scripts/package-windows-msi.ps1 `
-            -AppImage 'desktopApp/build/compose/binaries/main-release/app/Zhihu++' `
-            -OutputDirectory $output
-          New-Item -ItemType Directory -Path desktopApp/build/upload -Force | Out-Null
-          Copy-Item -Path (Join-Path $output '*.msi') -Destination "desktopApp/build/upload/zhihu++-desktop-$env:ARTIFACT_SUFFIX.msi"
-
-      - name: Package Linux AppImage with private reading libraries
-        if: runner.os == 'Linux'
-        shell: bash
-        env:
-          ARTIFACT_SUFFIX: ${{ steps.desktop_suffix.outputs.suffix }}
-        run: |
-          python -I .github/scripts/package-linux-appimage.py \
-            --app-image 'desktopApp/build/compose/binaries/main-release/app/Zhihu++' \
-            --icon desktopApp/src/main/composeResources/drawable/desktop_icon.png \
-            --output "desktopApp/build/upload/zhihu++-desktop-$ARTIFACT_SUFFIX.AppImage"
-
-      - name: Upload desktop package
-        if: runner.os != 'macOS'
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ inputs.name }}-desktop-${{ steps.desktop_suffix.outputs.suffix }}
-          path: desktopApp/build/upload/*
-          if-no-files-found: error
-
-      - name: Build and package macOS Kotlin/Native app
-        id: macos_package
-        if: runner.os == 'macOS'
-        shell: bash
-        env:
-          GRADLE_OPTS: -Dorg.gradle.project.kotlin.compiler.execution.strategy=in-process
-        run: |
-          set -euo pipefail
-          test "$(uname -m)" = arm64
-          /usr/bin/time -lp ./gradlew ${{ inputs.args }} --no-daemon --max-workers=1 --profile \
-            -Dorg.gradle.jvmargs="-Xmx5120m -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" \
-            :macosApp:packageReleaseMacosApp :macosUiDebug:verifyMacosReleaseIsolation
-
-          app_bundle="macosApp/build/bin/macosArm64/releaseApp/Zhihu++.app"
-          app_executable="$app_bundle/Contents/MacOS/ZhihuPlusPlus"
-          app_archive="desktopApp/build/upload/zhihu++-desktop-${{ steps.desktop_suffix.outputs.suffix }}.app.zip"
-          extracted_dir="$RUNNER_TEMP/zhihu-native-release"
-
-          test -d "$app_bundle"
-          /usr/bin/file "$app_executable" | grep -q 'Mach-O 64-bit executable arm64'
-          /usr/bin/codesign --verify --deep --strict "$app_bundle"
-
-          mkdir -p desktopApp/build/upload
-          /usr/bin/ditto -c -k --sequesterRsrc --keepParent "$app_bundle" "$app_archive"
-          /usr/bin/ditto -x -k "$app_archive" "$extracted_dir"
-          /usr/bin/codesign --verify --deep --strict "$extracted_dir/Zhihu++.app"
-
-      - name: Save Kotlin Native after successful packaging
-        if: ${{ always() && !cancelled() && runner.os == 'macOS' && steps.desktop_inputs.outputs.native-cache-writable == 'true' && steps.desktop_inputs.outputs.native-cache-hit != 'true' && steps.macos_package.outcome == 'success' }}
-        uses: actions/cache/save@v6
-        with:
-          path: ~/.konan
-          key: ${{ steps.desktop_inputs.outputs.native-cache-key }}
-
-      - name: Upload macOS build profile
-        if: ${{ always() && runner.os == 'macOS' }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: macOS-build-profile-${{ inputs.name }}
-          path: build/reports/profile/
-          if-no-files-found: warn
-
-      - name: Upload macOS Kotlin/Native app
-        if: runner.os == 'macOS'
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ inputs.name }}-desktop-${{ steps.desktop_suffix.outputs.suffix }}
-          path: desktopApp/build/upload/zhihu++-desktop-${{ steps.desktop_suffix.outputs.suffix }}.app.zip
-
-  build-ios-device:
-    name: Build unsigned iOS ${{ matrix.variant }} device package
-    strategy:
-      fail-fast: false
-      matrix:
-        variant: [full, lite]
-    uses: ./.github/workflows/ios-device-build.yml
-    with:
-      name: ${{ inputs.name }}
-      variant: ${{ matrix.variant }}
-
   build:
     name: Build Android App
     runs-on: ubuntu-latest
@@ -191,7 +36,7 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: "25"
           problem-matcher: true
       - name: Setup rust
         uses: actions-rust-lang/setup-rust-toolchain@v1
@@ -263,7 +108,7 @@ jobs:
 
   publish:
     name: Collect and publish builds
-    needs: [build-desktop, build, build-ios-device]
+    needs: [build]
     runs-on: ubuntu-latest
     steps:
       - name: Set current date as env variable
@@ -277,59 +122,6 @@ jobs:
         with:
           name: ${{ inputs.name }}-android
           path: app/build/upload
-
-      - name: Download desktop apps
-        uses: actions/download-artifact@v8
-        with:
-          pattern: ${{ inputs.name }}-desktop-*
-          path: app/build/upload
-          merge-multiple: true
-
-      - name: Download this run's iOS Full package
-        uses: actions/download-artifact@v8
-        with:
-          name: ${{ inputs.name }}-ios-device-full-arm64-unsigned
-          path: ${{ runner.temp }}/zhihu-ios-release/full
-
-      - name: Download this run's iOS Lite package
-        uses: actions/download-artifact@v8
-        with:
-          name: ${{ inputs.name }}-ios-device-lite-arm64-unsigned
-          path: ${{ runner.temp }}/zhihu-ios-release/lite
-
-      - name: Verify iOS variant files, commit and checksums before publishing
-        run: |
-          python3 -I - <<'PY'
-          import hashlib, os, re, shutil
-          from pathlib import Path
-          root = Path(os.environ['RUNNER_TEMP']) / 'zhihu-ios-release'
-          destination = Path('app/build/upload')
-          verified = []
-          for variant, product in (('full', 'ZhihuPlusPlus'), ('lite', 'ZhihuPlusPlusLite')):
-              directory = root / variant
-              name = f'{product}-ios-{variant}-arm64-unsigned.ipa'
-              expected = {name, 'SHA256SUMS', 'COMMIT_SHA'}
-              if directory.is_symlink() or {path.name for path in directory.iterdir()} != expected:
-                  raise RuntimeError(f'Unexpected iOS {variant} artifact contents')
-              if any(not path.is_file() or path.is_symlink() for path in directory.iterdir()):
-                  raise RuntimeError(f'Invalid iOS {variant} artifact file')
-              if (directory / 'COMMIT_SHA').read_text(encoding='utf-8').strip() != os.environ['GITHUB_SHA']:
-                  raise RuntimeError(f'iOS {variant} artifact belongs to a different commit')
-              checksum = (directory / 'SHA256SUMS').read_text(encoding='utf-8')
-              match = re.fullmatch(r'([0-9a-f]{64})  ' + re.escape(name) + r'\n', checksum)
-              if not match:
-                  raise RuntimeError(f'Unexpected iOS {variant} checksum manifest')
-              package = directory / name
-              if package.stat().st_size == 0:
-                  raise RuntimeError(f'Empty iOS {variant} package')
-              with package.open('rb') as stream:
-                  if hashlib.file_digest(stream, 'sha256').hexdigest() != match[1]:
-                      raise RuntimeError(f'iOS {variant} package checksum mismatch')
-              verified.append((package, checksum))
-          for package, _ in verified:
-              shutil.copyfile(package, destination / package.name)
-          (destination / 'iOS-SHA256SUMS').write_text(''.join(checksum for _, checksum in verified), encoding='utf-8')
-          PY
 
       - name: Upload combined artifacts
         uses: actions/upload-artifact@v7
@@ -442,20 +234,11 @@ jobs:
           body: |
             Nightly build generated on ${{ env.date_today }}
 
-            **iOS Full/Lite IPA 未签名，不能直接安装；需自行签名后侧载。本发布不提供 App Store / TestFlight 安装或自动更新安装。**
-            请按当前 Full/Lite 包型下载对应的 arm64 IPA，校验信息见 iOS-SHA256SUMS。
-
             ${{ steps.nightly_changelog.outputs.result }}
           files: |
             app/build/upload/zhihu++-lite.apk
             app/build/upload/mapping-lite.zip
             app/build/upload/zhihu++-full.apk
-            app/build/upload/zhihu++-desktop-*.AppImage
-            app/build/upload/zhihu++-desktop-*.msi
-            app/build/upload/zhihu++-desktop-*.app.zip
-            app/build/upload/ZhihuPlusPlus-ios-full-arm64-unsigned.ipa
-            app/build/upload/ZhihuPlusPlusLite-ios-lite-arm64-unsigned.ipa
-            app/build/upload/iOS-SHA256SUMS
           fail_on_unmatched_files: true
           prerelease: true
       - name: Generate release notes
@@ -482,25 +265,15 @@ jobs:
           name: ${{ github.ref_name }}
           body: |
             如果要使用，请下载最新的 APK 文件进行安装。不需要下载 mapping.zip，除非你是开发人员且需要调试混淆后的代码。
-            桌面端提供 Windows MSI 安装包与 Linux AppImage，内置 Java 运行时，下载安装即可使用，无需另外安装 Java。
-            移动端提供 Full/Lite 包型，请按平台、架构及当前包型选择本次发布的实际产物；下载大小以附件标注为准。
+            Android 提供 Full/Lite 包型，请按当前包型选择本次发布的实际产物；下载大小以附件标注为准。
 
-            **iOS Full/Lite IPA 未签名，不能直接安装；需自行签名后侧载。本发布不提供 App Store / TestFlight 安装或自动更新安装。**
-            请按当前 Full/Lite 包型下载对应的 arm64 IPA，校验信息见 iOS-SHA256SUMS。
-
-            > Full 支持离线语义过滤；模型是否随包提供因平台而异，未捆绑模型的平台需用户在设置中另行下载。
-            > Lite 不提供 NLP 语义过滤。具体能力以对应平台、包型及发布产物为准。
+            > Full 支持离线语义过滤；模型是否随包提供以具体版本为准。
+            > Lite 不提供 NLP 语义过滤。具体能力以包型及发布产物为准。
 
             ${{ steps.release_notes.outputs.result }}
           files: |
             app/build/upload/zhihu++-lite.apk
             app/build/upload/mapping-lite.zip
             app/build/upload/zhihu++-full.apk
-            app/build/upload/zhihu++-desktop-*.AppImage
-            app/build/upload/zhihu++-desktop-*.msi
-            app/build/upload/zhihu++-desktop-*.app.zip
-            app/build/upload/ZhihuPlusPlus-ios-full-arm64-unsigned.ipa
-            app/build/upload/ZhihuPlusPlusLite-ios-lite-arm64-unsigned.ipa
-            app/build/upload/iOS-SHA256SUMS
           fail_on_unmatched_files: true
           prerelease: false

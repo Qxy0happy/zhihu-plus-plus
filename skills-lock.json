@@ -28,13 +28,6 @@
       "source": "Kotlin/kotlin-agent-skills",
       "sourceType": "github"
     },
-    "kotlin-native-swift-export-migration": {
-      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
-      "computedHash": "a52eaa5833dd50eacb8eeb33dc68ac298e0913874e66c7c37ab6d163b4f10cb9",
-      "skillPath": "skills/kotlin-native-swift-export-migration/SKILL.md",
-      "source": "Kotlin/kotlin-agent-skills",
-      "sourceType": "github"
-    },
     "kotlin-toolchain": {
       "commit": "cf03da39a3339a74c6ab5d6139cb5aa970e9db94",
       "computedHash": "506f2ea93363092642a8b09b01c0342fe0ef07c96478c2ef37b0cf91c540a8cb",
@@ -53,13 +46,6 @@
       "commit": "698af2dc51df8052a29284f14e6494805c23989d",
       "computedHash": "c5f205c9d223b1711e81e2dd3b56d02d24894507466582f987ded45ffd9a3d19",
       "skillPath": "skills/kotlin-tooling-agp9-migration/SKILL.md",
-      "source": "Kotlin/kotlin-agent-skills",
-      "sourceType": "github"
-    },
-    "kotlin-tooling-cocoapods-spm-migration": {
-      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
-      "computedHash": "a901aa19b813f356e950deff998051c6c5216a19bdfd9267d8fb1a3283c79d4a",
-      "skillPath": "skills/kotlin-tooling-cocoapods-spm-migration/SKILL.md",
       "source": "Kotlin/kotlin-agent-skills",
       "sourceType": "github"
     },
@@ -103,20 +89,6 @@
       "computedHash": "d3c02b1b5ccb8ba437abb609f1e1826206cd42b03bf54e144eba5c7dbf26743b",
       "skillPath": "skills/kotlin-tooling-kotlin-toolchain-plugin-authoring/SKILL.md",
       "source": "Kotlin/kotlin-agent-skills",
-      "sourceType": "github"
-    },
-    "kotlin-tooling-native-build-performance": {
-      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
-      "computedHash": "1dda3f7c49311cef92e3a16df3d0592649c6ed72d0754c8dc7aa57fd0f8e77c1",
-      "skillPath": "skills/kotlin-tooling-native-build-performance/SKILL.md",
-      "source": "Kotlin/kotlin-agent-skills",
-      "sourceType": "github"
-    },
-    "modern-web-guidance": {
-      "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
-      "computedHash": "cea4e1fd92b904de76fde0c8509b57ee371872d132aedcf67ba343579371d5f9",
-      "skillPath": "skills/modern-web-guidance/SKILL.md",
-      "source": "GoogleChrome/modern-web-guidance",
       "sourceType": "github"
     }
   },

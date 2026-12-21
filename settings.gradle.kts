@@ -65,12 +65,6 @@ plugins {
 
 rootProject.name = "Zhihu"
 include(":app")
-include(":desktopApp")
-include(":webApp")
-if (System.getProperty("os.name").lowercase().contains("mac")) {
-    include(":macosApp")
-    include(":macosUiDebug")
-}
 include(":sentence_embeddings")
 include(":shared")
 include(":shared-core")

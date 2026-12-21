@@ -21,4 +21,5 @@
   ln -s ../../.agents/skills/<name> .claude/skills/<name>
   ```
 
-  新增或更新 CLI 安装的技能后补齐对应软链接。
+  新增或更新 CLI 安装的技能后补齐对应软链接。仓库自有技能（如 `launch-on-device`、`ui-test`）不记录在 `skills-lock.json`，也不创建 `.claude/skills` 软链接。
+- 移除技能时同时删除 `.agents/skills/<name>`、对应 `.claude/skills/<name>` 软链接与 `skills-lock.json` 条目；仅保留适用于 Android 与 Kotlin Toolchain 迁移的技能。
