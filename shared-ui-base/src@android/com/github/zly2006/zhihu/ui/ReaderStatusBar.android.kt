@@ -42,15 +42,9 @@ actual fun ReadingStatusBarEffect(statusBarVisible: Boolean) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val latestVisible = rememberUpdatedState(statusBarVisible)
     DisposableEffect(controller, lifecycleOwner) {
-        controller?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                controller?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                if (latestVisible.value) {
-                    controller?.show(WindowInsetsCompat.Type.statusBars())
-                } else {
-                    controller?.hide(WindowInsetsCompat.Type.statusBars())
-                }
+                controller?.applyStatusBarVisibility(latestVisible.value)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -60,13 +54,16 @@ actual fun ReadingStatusBarEffect(statusBarVisible: Boolean) {
         }
     }
     LaunchedEffect(controller, statusBarVisible) {
-        if (controller == null) return@LaunchedEffect
-        controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        if (statusBarVisible) {
-            controller.show(WindowInsetsCompat.Type.statusBars())
-        } else {
-            controller.hide(WindowInsetsCompat.Type.statusBars())
-        }
+        controller?.applyStatusBarVisibility(statusBarVisible)
+    }
+}
+
+private fun WindowInsetsControllerCompat.applyStatusBarVisibility(statusBarVisible: Boolean) {
+    if (statusBarVisible) {
+        show(WindowInsetsCompat.Type.statusBars())
+    } else {
+        systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        hide(WindowInsetsCompat.Type.statusBars())
     }
 }
 

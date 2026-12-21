@@ -88,6 +88,22 @@ import top.yukonga.miuix.kmp.basic.TopAppBar as MiuixNativeTopBar
 
 private val glassTopBarContentPadding = Modifier.padding(horizontal = AppDimens.Space4, vertical = AppDimens.Space8)
 
+private fun Modifier.miuixStableTopBarChrome(
+    hasTitleAction: Boolean,
+    titleTag: String?,
+    stableTopInsetPx: Int,
+    statusBarBackground: Color,
+): Modifier = then(
+    if (!hasTitleAction && titleTag != null) Modifier.testTag(titleTag) else Modifier,
+).drawBehind {
+    if (stableTopInsetPx > 0) {
+        drawRect(
+            color = statusBarBackground,
+            size = Size(size.width, stableTopInsetPx.toFloat().coerceAtMost(size.height)),
+        )
+    }
+}
+
 @Composable
 actual fun AppOverlayHost(content: @Composable () -> Unit) {
     // 同树 popup 必须绘制在背景 blur 外；此宿主不能登记玻璃采样源，避免悬浮控件采样自身。
@@ -258,16 +274,12 @@ internal actual fun MiuixPageTitleBar(
     val stableTopInsetPx = with(LocalDensity.current) { stableTopInset.getTop(this) }
     val topBarColor = appGlassContainerColor(containerColor)
     val statusBarBackground = if (topBarColor.alpha > 0f) topBarColor else containerColor.copy(alpha = 0.30f)
-    val topBarModifier = modifier
-        .then(if (!hasTitleAction && titleTag != null) Modifier.testTag(titleTag) else Modifier)
-        .drawBehind {
-            if (stableTopInsetPx > 0) {
-                drawRect(
-                    color = statusBarBackground,
-                    size = Size(size.width, stableTopInsetPx.toFloat().coerceAtMost(size.height)),
-                )
-            }
-        }
+    val topBarModifier = modifier.miuixStableTopBarChrome(
+        hasTitleAction = hasTitleAction,
+        titleTag = titleTag,
+        stableTopInsetPx = stableTopInsetPx,
+        statusBarBackground = statusBarBackground,
+    )
     Box(
         modifier = topBarModifier.windowInsetsPadding(stableTopInset),
         propagateMinConstraints = true,
@@ -388,16 +400,12 @@ internal actual fun MiuixCompactTopBar(
     val surface = containerColor ?: LocalAppSkinTokens.current.surface
     val topBarColor = appGlassContainerColor(surface)
     val statusBarBackground = if (topBarColor.alpha > 0f) topBarColor else surface.copy(alpha = 0.30f)
-    val topBarModifier = modifier
-        .then(if (!hasTitleAction && titleTag != null) Modifier.testTag(titleTag) else Modifier)
-        .drawBehind {
-            if (stableTopInsetPx > 0) {
-                drawRect(
-                    color = statusBarBackground,
-                    size = Size(size.width, stableTopInsetPx.toFloat().coerceAtMost(size.height)),
-                )
-            }
-        }
+    val topBarModifier = modifier.miuixStableTopBarChrome(
+        hasTitleAction = hasTitleAction,
+        titleTag = titleTag,
+        stableTopInsetPx = stableTopInsetPx,
+        statusBarBackground = statusBarBackground,
+    )
     var navigationWidth by remember { mutableIntStateOf(-1) }
     var actionsWidth by remember { mutableIntStateOf(-1) }
     val navigation: @Composable () -> Unit = {

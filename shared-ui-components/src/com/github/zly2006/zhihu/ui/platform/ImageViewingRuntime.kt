@@ -18,7 +18,6 @@
 package com.github.zly2006.zhihu.ui.platform
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -60,19 +59,6 @@ fun rememberImageGalleryOpener(): ImageGalleryOpener {
         }
     }
     return rememberPlatformImageGalleryOpener(onOpened = onOpened, onClosed = onClosed)
-}
-
-@Composable
-internal fun ImagePreviewLifecycleEffect(
-    onOpened: () -> Unit,
-    onClosed: () -> Unit,
-) {
-    val currentOpened = rememberUpdatedState(onOpened)
-    val currentClosed = rememberUpdatedState(onClosed)
-    DisposableEffect(Unit) {
-        currentOpened.value()
-        onDispose { currentClosed.value() }
-    }
 }
 
 @Composable

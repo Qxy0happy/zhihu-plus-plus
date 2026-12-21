@@ -63,7 +63,7 @@ fun RegisterOverlayBlur() {
     }
 }
 
-/** 登记只影响状态栏显隐和键盘避让、不触发背景模糊的轻量弹出菜单。 */
+/** 登记只影响状态栏显隐和键盘翻页启用、不触发背景模糊的轻量弹出菜单。 */
 @Composable
 fun RegisterOverlayVisibility() {
     val controller = LocalAppOverlayBlurController.current ?: return

@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 
 /**
  * 阅读页隐藏系统状态栏期间仍保留原高度的系统栏 inset；底部导航/手势和水平 cutout 保持原值。
- * 非 Android 平台没有该显隐行为，与普通 systemBars 相同。
  */
 @Composable
 expect fun appStableSystemBars(): WindowInsets

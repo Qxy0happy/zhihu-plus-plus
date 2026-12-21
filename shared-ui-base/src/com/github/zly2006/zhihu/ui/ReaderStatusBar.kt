@@ -22,8 +22,8 @@ import androidx.compose.runtime.Composable
 /**
  * 阅读页目标系统状态栏显隐效果。
  *
- * Android 上只控制状态栏图标并保留顶部边缘临时显示行为，不触碰导航栏或主题图标样式；
- * 离开页面或组合销毁时恢复显示。其余平台仅提供用于编译的空实现。
+ * 只控制状态栏图标并保留顶部边缘临时显示行为，不触碰导航栏或主题图标样式；
+ * 离开页面或组合销毁时恢复显示。
  */
 @Composable
 expect fun ReadingStatusBarEffect(statusBarVisible: Boolean)

@@ -74,7 +74,9 @@ fun HideStatusBarOnScrollEffect(
         }
     }
 
-    ReadingStatusBarEffect(statusBarVisible = statusBarVisible.value)
+    if (active) {
+        ReadingStatusBarEffect(statusBarVisible = statusBarVisible.value)
+    }
 }
 
 private class ScrollBaselineTracker {

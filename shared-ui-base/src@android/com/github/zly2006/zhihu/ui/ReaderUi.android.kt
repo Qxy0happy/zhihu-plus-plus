@@ -98,13 +98,17 @@ actual fun ArticleWebViewContent(
         if (!pageReady) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             if (restored) return@repeatOnLifecycle
+            if (target <= 0) {
+                markSynchronized(true)
+                return@repeatOnLifecycle
+            }
             val maxScroll = snapshotFlow { scrollState.maxValue }.first { it != Int.MAX_VALUE && it > 0 }
             val position = target.coerceIn(0, maxScroll)
             markRestoring(true)
             try {
                 scrollState.animateScrollTo(position)
-            } finally {
                 markSynchronized(true)
+            } finally {
                 markRestoring(false)
             }
         }
