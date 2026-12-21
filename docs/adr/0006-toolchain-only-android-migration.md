@@ -15,3 +15,4 @@
 - 迁移完成前 Gradle 与 Toolchain 共存；完成后删除 Gradle wrapper、`build-logic`、`settings.gradle.kts` 等，Android 构建、发布与检查入口统一为 `./kotlin`。
 - 当前 `sentence_embeddings` / `rs-hf-tokenizer` 的推理行为与依赖保持不变，其迁移后的模块归属与打包方式通过原型确定。
 - 本地 Toolchain 插件与脚本需要补齐验证，确保现有 Android 行为、许可与资源、测试门禁保持等价。
+- 原型确认的 Toolchain 0.15 Android 宿主能力缺口与替代实现见 [ADR 0007](0007-toolchain-android-app-alternatives.md)。
