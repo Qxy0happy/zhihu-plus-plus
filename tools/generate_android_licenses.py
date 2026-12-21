@@ -102,7 +102,7 @@ def parse_dependency_graph(text: str) -> list[tuple[str, str, str]]:
         if unique_id not in resolved:
             order.append(unique_id)
             resolved[unique_id] = (group, artifact, version, constraint)
-        elif resolved[unique_id][3] and not constraint:
+        elif not constraint and (resolved[unique_id][3] or resolved[unique_id][2] == "unspecified"):
             previous = resolved[unique_id]
             resolved[unique_id] = (previous[0], previous[1], version, False)
     return [(resolved[unique_id][0], resolved[unique_id][1], resolved[unique_id][2]) for unique_id in order]
@@ -699,6 +699,24 @@ def merge_native_manifest(libraries: list[dict], licenses: dict[str, dict], nati
         libraries.append(library)
 
 
+def filter_platform_variant_roots(libraries: list[dict]) -> list[dict]:
+    """Drop `-android`/`-jvm` platform variants when their root library is present.
+
+    Platform-only artifacts without a matching root (for example
+    `onnxruntime-android`) are kept unchanged.
+    """
+    root_ids = {library["uniqueId"] for library in libraries}
+    filtered: list[dict] = []
+    for library in libraries:
+        unique_id = library["uniqueId"]
+        for suffix in ("-android", "-jvm"):
+            if unique_id.endswith(suffix) and unique_id[: -len(suffix)] in root_ids:
+                break
+        else:
+            filtered.append(library)
+    return filtered
+
+
 def generate_manifest(args: argparse.Namespace) -> str:
     if args.dependencies_stdin:
         dependency_text = sys.stdin.read()
@@ -748,7 +766,7 @@ def generate_manifest(args: argparse.Namespace) -> str:
         if library is None or library["uniqueId"] in libraries_by_id:
             continue
         libraries_by_id[library["uniqueId"]] = library
-    libraries = list(libraries_by_id.values())
+    libraries = filter_platform_variant_roots(list(libraries_by_id.values()))
     used_license_ids = {
         license_id for library in libraries for license_id in library["licenses"]
     }

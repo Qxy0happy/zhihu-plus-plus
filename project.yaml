@@ -1,5 +1,8 @@
 modules:
+  - app
+  - plugins/android-glue
   - plugins/app-strings
+  - sentence_embeddings
   - shared
   - shared-core
   - shared-design-system
@@ -19,4 +22,5 @@ modules:
   - shared-updater
 
 plugins:
+  - ./plugins/android-glue
   - ./plugins/app-strings

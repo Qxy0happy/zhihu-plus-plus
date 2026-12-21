@@ -19,10 +19,10 @@ package com.github.zly2006.zhihu.runtime.platform
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
-import android.content.pm.PackageManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import java.util.Properties
 
 @Composable
 actual fun rememberAppVersionInfo(): String {
@@ -31,16 +31,23 @@ actual fun rememberAppVersionInfo(): String {
 }
 
 private fun Context.zhihuVersionInfo(): String {
-    val versionName = runCatching {
-        packageManager.getPackageInfo(packageName, 0).versionName
-    }.getOrNull() ?: "unknown"
-    val appInfo = runCatching {
-        packageManager.getApplicationInfo(packageName, PackageManager.GET_META_DATA)
+    val properties = runCatching {
+        assets.open("zhihu-build-info.properties").use { input ->
+            Properties().apply { load(input) }
+        }
     }.getOrNull()
-    val metaData = appInfo?.metaData
-    val buildType = metaData?.getString("com.github.zly2006.zhihu.BUILD_TYPE")
-        ?: if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) "debug" else "release"
-    val gitHash = metaData?.getString("com.github.zly2006.zhihu.GIT_HASH") ?: "unknown"
+    val versionName = properties
+        ?.getProperty("versionName")
+        ?.takeIf { it.isNotBlank() }
+        ?: runCatching {
+            packageManager.getPackageInfo(packageName, 0).versionName
+        }.getOrNull()
+        ?: "unknown"
+    val buildType = if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) "debug" else "release"
+    val gitHash = properties
+        ?.getProperty("gitHash")
+        ?.takeIf { it.isNotBlank() }
+        ?: "unknown"
     return "$versionName $buildType, $gitHash"
 }
 

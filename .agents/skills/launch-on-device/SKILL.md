@@ -43,5 +43,5 @@ Launcher 的 `SplashActivity` 是指向 `MainActivity` 的别名。Android 12 �
 ## 参考
 
 - [ADB 文档](https://developer.android.com/tools/adb)
-- [Android 清单](../../../app/src/main/AndroidManifest.xml)
+- [Android 清单](../../../app/src/AndroidManifest.xml)
 - [Android 构建](../../../docs/development.md#android-构建)

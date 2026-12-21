@@ -17,7 +17,6 @@
 
 package com.github.zly2006.zhihu.ui.subscreens
 
-import android.annotation.SuppressLint
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -25,6 +24,7 @@ import com.github.zly2006.zhihu.i18n.ReaderStrings
 import com.github.zly2006.zhihu.util.DisplayFailure
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.FileNotFoundException
 
 @Composable
 actual fun rememberLicenseManifestReader(): suspend () -> String {
@@ -32,14 +32,15 @@ actual fun rememberLicenseManifestReader(): suspend () -> String {
     return remember(context) {
         {
             withContext(Dispatchers.IO) {
-                /** 清单属于 app 变体资源，此模块没有其 R 类，需按资源名查找。 */
-                @SuppressLint("DiscouragedApi")
-                val id = context.resources.getIdentifier("aboutlibraries", "raw", context.packageName)
-                if (id == 0) throw DisplayFailure(LICENSE_MANIFEST_MISSING_MESSAGE) { ReaderStrings.licenseManifestMissing }
-                context.resources
-                    .openRawResource(id)
-                    .bufferedReader()
-                    .use { it.readText() }
+                /** 清单属于 app 变体资源，此模块没有其 R 类，直接从 APK assets 读取。 */
+                try {
+                    context.assets
+                        .open("aboutlibraries.json")
+                        .bufferedReader()
+                        .use { it.readText() }
+                } catch (error: FileNotFoundException) {
+                    throw DisplayFailure(LICENSE_MANIFEST_MISSING_MESSAGE) { ReaderStrings.licenseManifestMissing }
+                }
             }
         }
     }

@@ -1,0 +1,88 @@
+product: android/app
+
+settings:
+  jvm:
+    jdk:
+      version: 25
+  kotlin:
+    version: 2.5.0
+    serialization: enabled
+  compose:
+    enabled: true
+  android:
+    applicationId: com.github.zly2006.zhplus
+    namespace: com.github.zly2006.zhihu
+    compileSdk:
+      apiLevel: 37
+      minorApiLevel: 2
+    minSdk: 27
+    targetSdk: 35
+    versionCode: 752
+    versionName: 0.32.1
+    signing:
+      enabled: true
+      propertiesFile: ../build/signing/keystore.properties
+    resourcePackaging:
+      excludes:
+        - /article_export_template.html
+        - /footnotes.js
+        - META-INF/DEPENDENCIES
+        - META-INF/**/LICENSE
+        - META-INF/**/LICENSE.txt
+        - META-INF/proguard/*
+        - "**.kotlin_module"
+        - kotlin-tooling-metadata.json
+        - DebugProbesKt.bin
+      merges:
+        - META-INF/LICENSE-MIT.txt
+        - META-INF/LICENSE-UPSTREAM-MIT.txt
+        - META-INF/LICENSE-APACHE-2.0.txt
+        - META-INF/NOTICE.md
+
+dependencies:
+  - //shared
+  - //shared-core
+  - //shared-domain
+  - //shared-runtime
+  - //shared-design-system
+  - //shared-ui-components
+  - //shared-ui-base
+  - //shared-reading
+  - //shared-updater
+  - //shared-feature-settings
+  - //sentence_embeddings
+  - $libs.kotlinx.coroutines.core
+  - $libs.ktor.client.core
+  - $libs.ktor.client.android
+  - $libs.ktor.client.content.negotiation
+  - $libs.ktor.serialization.kotlinx.json
+  - $libs.markdown.renderer
+  - $libs.diagram.core: runtime-only
+  - $libs.coil.compose
+  - $libs.coil.network.ktor3.android
+  - $libs.coil.gif
+  - $libs.zxing.android.embedded
+  - $libs.androidx.core.ktx
+  - $libs.androidx.core.splashscreen
+  - $libs.jetbrains.lifecycle.runtime.compose
+  - $libs.jetbrains.lifecycle.viewmodel.compose
+  - $libs.androidx.lifecycle.livedata.ktx
+  - $libs.androidx.webkit
+  - $libs.androidx.activity.compose
+  - $libs.jb.compose.runtime
+  - $libs.jb.compose.foundation
+  - $libs.material3
+  - $libs.jb.compose.ui
+  - $libs.jb.compose.ui.graphics
+  - $libs.jb.compose.animation
+  - $libs.jb.compose.animation.core
+  - $libs.jb.compose.components.resources.android
+  - bom: $libs.compose.bom
+  - $libs.compose.material.icons.extended
+  - $libs.compose.ui.tooling.preview
+  - $libs.aboutlibraries.compose.m3
+  - $libs.hanlp
+
+plugins:
+  zhihu-android-glue:
+    enabled: true

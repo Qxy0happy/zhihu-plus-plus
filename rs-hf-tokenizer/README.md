@@ -6,9 +6,9 @@ JNI 接口从 `tokenizer.json` 的字节创建 tokenizer，对输入文本分词
 
 ## Android 构建
 
-应用使用 [句向量模块的 Gradle 构建](../sentence_embeddings/README.md) 生成原生库，NDK 和实际打包 ABI 以 [模块构建脚本](../sentence_embeddings/build.gradle.kts) 为准，不依赖仓库外的链接器配置。
+应用通过 `zhihu-android-glue` 插件在 `./kotlin build -m app` 时构建原生库，目标 ABI 与 NDK 版本分别见 [插件任务](../plugins/android-glue/src/tasks/BuildRustJni.kt) 和 [插件设置](../plugins/android-glue/src/Settings.kt)，不依赖仓库外的链接器配置。
 
-单独交叉编译时，先安装对应 Rust 目标并在开发环境配置 NDK 链接器，然后在仓库根目录执行。以下命令只生成当前 ABI 的 Rust 产物，不负责复制到 Android AAR：
+单独交叉编译时，先安装对应 Rust 目标并在开发环境配置 NDK 链接器，然后在仓库根目录执行。以下命令只生成当前 ABI 的 Rust 产物，不负责复制到 `app/jniLibs/`：
 
 ```bash
 cargo build --manifest-path rs-hf-tokenizer/Cargo.toml --release --target aarch64-linux-android
