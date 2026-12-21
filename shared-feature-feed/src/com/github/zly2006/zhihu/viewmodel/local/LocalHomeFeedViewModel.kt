@@ -27,8 +27,6 @@ import com.github.zly2006.zhihu.data.pinSummaryText
 import com.github.zly2006.zhihu.i18n.FeedStrings
 import com.github.zly2006.zhihu.navigation.Pin
 import com.github.zly2006.zhihu.platform.SettingsStore
-import com.github.zly2006.zhihu.platform.isJvm
-import com.github.zly2006.zhihu.platform.isNative
 import com.github.zly2006.zhihu.util.AppLog
 import com.github.zly2006.zhihu.viewmodel.PaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.feed.HomeFeedStateViewModel
@@ -62,7 +60,8 @@ class LocalHomeFeedViewModel(
         try {
             val dao = contentDao()
             if (!::recommendationEngine.isInitialized) {
-                recommendationEngine = LocalRecommendationEngine(dao, CrawlingExecutor(dao, accountStore, settings), viewModelScope)
+                recommendationEngine =
+                    LocalRecommendationEngine(dao, CrawlingExecutor(dao, accountStore, settings), viewModelScope)
             }
             val recommendations = recommendationEngine.generateRecommendations(20)
             currentCoroutineContext().ensureActive()
@@ -72,20 +71,29 @@ class LocalHomeFeedViewModel(
                 generateFallbackContent(environment, generation, client)
             } else {
                 val loadedItems = dao.toLocalDisplayItems(recommendations, accountStore.session.accountIdentityKey())
-                publishHomePage(environment, generation, client, loadedItems, detailProvider = ContentDetailProvider { destination -> ContentDetailCache.get(client, destination) }) {
+                publishHomePage(
+                    environment,
+                    generation,
+                    client,
+                    loadedItems,
+                    detailProvider = ContentDetailProvider { destination ->
+                        ContentDetailCache.get(
+                            client,
+                            destination,
+                        )
+                    },
+                ) {
                     recommendationResults.clear()
-                    loadedItems.forEachIndexed { index, item -> recommendationResults[item.stableKey] = recommendations[index].result }
+                    loadedItems.forEachIndexed { index, item ->
+                        recommendationResults[item.stableKey] = recommendations[index].result
+                    }
                 }
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             if (generation != pagingGeneration || !environment.accountClient.isCurrent || environment.httpClient() !== client) return
-            if (isJvm || isNative) {
-                environment.handleFetchFailure("LocalHomeFeedViewModel", e)
-            } else {
-                AppLog.e("LocalHomeFeedViewModel", "Error fetching local feeds", e)
-            }
+            AppLog.e("LocalHomeFeedViewModel", "Error fetching local feeds", e)
             currentCoroutineContext().ensureActive()
             if (generation != pagingGeneration || !environment.accountClient.isCurrent || environment.httpClient() !== client) return
             if (e is LocalDatabaseInitializationException) {
@@ -93,7 +101,10 @@ class LocalHomeFeedViewModel(
             }
             if (displayItems.isEmpty()) generateFallbackContent(environment, generation, client)
         } finally {
-            if (generation == pagingGeneration && environment.accountClient.isCurrent && environment.httpClient() === client) isLoading = false
+            if (generation == pagingGeneration && environment.accountClient.isCurrent && environment.httpClient() === client) {
+                isLoading =
+                    false
+            }
         }
     }
 
@@ -107,7 +118,11 @@ class LocalHomeFeedViewModel(
         }
     }
 
-    private suspend fun generateFallbackContent(environment: PaginationEnvironment, generation: Int, client: HttpClient) {
+    private suspend fun generateFallbackContent(
+        environment: PaginationEnvironment,
+        generation: Int,
+        client: HttpClient,
+    ) {
         val fallbackItems = listOf(
             FeedDisplayItem(
                 title = FeedStrings.localFeedWarming,
@@ -129,8 +144,13 @@ class LocalHomeFeedViewModel(
     }
 }
 
-internal suspend fun LocalContentDao.toLocalDisplayItems(recommendations: List<LocalRecommendationEntry>, accountId: String?): List<FeedDisplayItem> {
-    val facts = getLatestFilterFactResults(recommendations.map { it.result.contentId }).associate { it.contentId to it.filterFactsFor(accountId) }
+internal suspend fun LocalContentDao.toLocalDisplayItems(
+    recommendations: List<LocalRecommendationEntry>,
+    accountId: String?,
+): List<FeedDisplayItem> {
+    val facts = getLatestFilterFactResults(recommendations.map { it.result.contentId }).associate {
+        it.contentId to it.filterFactsFor(accountId)
+    }
     return recommendations.map { entry ->
         FeedDisplayItem(
             title = entry.feed.title,

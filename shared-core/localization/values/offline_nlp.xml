@@ -8,15 +8,6 @@
     <string name="close_failed">The offline model could not be fully unloaded.</string>
     <string name="rule_failed">The semantic rule could not be saved or deleted. Please retry.</string>
     <string name="android_separate">Android uses its separate NLP implementation.</string>
-    <string name="windows_arch">Offline NLP on Windows requires an x64 JVM.</string>
-    <string name="linux_arch">Offline NLP on Linux requires an x64 or ARM64 JVM.</string>
-    <string name="macos_arch">Offline NLP on macOS requires an Intel or Apple Silicon JVM.</string>
-    <string name="macos_version">ONNX Runtime 1.23.2 requires macOS 13.4 or later for offline NLP. Current version: %1$s.</string>
-    <string name="jvm_os">This JVM operating system does not support offline NLP.</string>
-    <string name="https_required">Offline semantic filtering requires a secure HTTPS page.</string>
-    <string name="web_runtime_unsupported">This browser does not support the Worker or WebAssembly features required by the offline model.</string>
-    <string name="web_storage_unsupported">This browser does not provide the required OPFS, IndexedDB, Web Locks, or CacheStorage APIs.</string>
-    <string name="web_sync_storage_unsupported">This browser does not provide synchronous OPFS file access in a Worker.</string>
     <string name="invalid_model">The model identifier, pinned revision, file list, or integrity metadata is invalid.</string>
     <string name="invalid_source">Model files must use the permitted anonymous HTTPS source and pinned revision.</string>
     <string name="invalid_tokenizer">The tokenizer file is invalid or does not match the supported BERT contract.</string>

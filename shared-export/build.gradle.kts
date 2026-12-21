@@ -24,46 +24,6 @@ plugins {
     alias(libs.plugins.compose)
     id("zhihu.formatting")
 }
-
-// 仅供尚未迁移的 Gradle jvm 变体过渡使用；
-// Toolchain 模块只包含 Android 源集，此实现不进入仓库源码。
-val jvmTransitionDirectory = layout.buildDirectory.dir("generated/jvmTransition")
-val generateJvmTransition =
-    tasks.register("generateJvmTransition") {
-        val outputDirectory = jvmTransitionDirectory
-        outputs.dir(outputDirectory)
-        doLast {
-            val root = outputDirectory.get().asFile
-
-            fun write(
-                relativePath: String,
-                content: String,
-            ) {
-                val file = root.resolve(relativePath)
-                file.parentFile.mkdirs()
-                file.writeText(content)
-            }
-            write(
-                "com/github/zly2006/zhihu/export/ExportEnvironmentsCompat.kt",
-                """
-                package com.github.zly2006.zhihu.export
-
-                import androidx.compose.runtime.Composable
-                import com.github.zly2006.zhihu.viewmodel.ArticleExportContentEnvironment
-                import com.github.zly2006.zhihu.viewmodel.CollectionExportEnvironment
-
-                @Composable
-                actual fun rememberArticleExportEnvironment(): ArticleExportContentEnvironment =
-                    error("Desktop article export is unavailable")
-
-                @Composable
-                actual fun rememberCollectionExportEnvironment(): CollectionExportEnvironment =
-                    error("Desktop collection export is unavailable")
-                """.trimIndent() + "\n",
-            )
-        }
-    }
-
 kotlin {
     android { namespace = "com.github.zly2006.zhihu.export" }
     sourceSets {
@@ -81,10 +41,5 @@ kotlin {
             implementation(libs.jb.compose.ui)
             implementation(libs.androidx.core.ktx)
         }
-        val jvmMain = findByName("jvmMain") ?: error("Gradle transition convention must register jvmMain")
-        jvmMain.kotlin.setSrcDirs(emptyList<Any>())
-        jvmMain.kotlin.srcDir(jvmTransitionDirectory)
     }
 }
-
-tasks.matching { it.name == "compileKotlinJvm" }.configureEach { dependsOn(generateJvmTransition) }

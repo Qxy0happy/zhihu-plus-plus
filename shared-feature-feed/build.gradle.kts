@@ -49,16 +49,5 @@ kotlin {
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.kotlinx.json)
         }
-        val jvmMain = findByName("jvmMain") ?: error("Gradle transition convention must register jvmMain")
-        // 保留 Compose resources 为 jvm 过渡变体生成的资源访问器与收集器。
-        jvmMain.kotlin.srcDir(layout.buildDirectory.dir("generated/compose/resourceGenerator/kotlin/jvmMainResourceAccessors"))
-        jvmMain.kotlin.srcDir(layout.buildDirectory.dir("generated/compose/resourceGenerator/kotlin/jvmMainResourceCollectors"))
     }
-}
-
-tasks.matching { it.name == "compileKotlinJvm" }.configureEach {
-    dependsOn(
-        "generateResourceAccessorsForJvmMain",
-        "generateActualResourceCollectorsForJvmMain",
-    )
 }

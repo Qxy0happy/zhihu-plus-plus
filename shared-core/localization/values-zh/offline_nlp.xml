@@ -8,15 +8,6 @@
     <string name="close_failed">离线模型未能完全卸载。</string>
     <string name="rule_failed">无法保存或删除语义屏蔽规则，请重试。</string>
     <string name="android_separate">Android 使用独立的 NLP 实现。</string>
-    <string name="windows_arch">Windows 离线 NLP 需要 x64 JVM。</string>
-    <string name="linux_arch">Linux 离线 NLP 需要 x64 或 ARM64 JVM。</string>
-    <string name="macos_arch">macOS 离线 NLP 需要 Intel 或 Apple Silicon JVM。</string>
-    <string name="macos_version">离线 NLP 的 ONNX Runtime 1.23.2 需要 macOS 13.4 或更高版本；当前版本为 %1$s。</string>
-    <string name="jvm_os">当前 JVM 操作系统不支持离线 NLP。</string>
-    <string name="https_required">离线语义过滤需要 HTTPS 安全页面。</string>
-    <string name="web_runtime_unsupported">浏览器不支持离线模型所需的 Worker 或 WebAssembly 功能。</string>
-    <string name="web_storage_unsupported">浏览器未提供所需的 OPFS、IndexedDB、Web Locks 或 CacheStorage API。</string>
-    <string name="web_sync_storage_unsupported">浏览器未提供 Worker 内的 OPFS 同步文件访问。</string>
     <string name="invalid_model">模型标识、固定版本、文件清单或完整性信息无效。</string>
     <string name="invalid_source">模型文件必须来自允许的匿名 HTTPS 地址并固定版本。</string>
     <string name="invalid_tokenizer">分词器文件无效，或不符合受支持的 BERT 契约。</string>

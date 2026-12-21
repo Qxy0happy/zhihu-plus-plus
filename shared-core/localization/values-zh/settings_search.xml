@@ -7,25 +7,6 @@
         <item>发布</item>
         <item>应用更新</item>
     </string-array>
-    <string-array name="system_web_delete_app">
-        <item>删除应用</item>
-        <item>卸载</item>
-        <item>清空全部数据</item>
-        <item>删除草稿</item>
-        <item>删除模型</item>
-        <item>delete app</item>
-        <item>uninstall</item>
-        <item>erase all data</item>
-    </string-array>
-    <string-array name="system_web_app_cache">
-        <item>应用缓存</item>
-        <item>磁盘占用</item>
-        <item>Wasm</item>
-        <item>离线启动</item>
-        <item>清理缓存</item>
-        <item>恢复缓存</item>
-        <item>运行内存</item>
-    </string-array>
     <string-array name="appearance_app_language">
         <item>语言</item>
         <item>界面语言</item>
@@ -317,14 +298,6 @@
         <item>blacklist</item>
         <item>blocklist</item>
     </string-array>
-    <string-array name="recommend_blocklist_semantic">
-        <item>NLP</item>
-        <item>语义屏蔽</item>
-        <item>离线模型</item>
-        <item>相似度阈值</item>
-        <item>semantic</item>
-        <item>offline model</item>
-    </string-array>
     <string-array name="recommend_blocked_history">
         <item>过滤记录</item>
     </string-array>
@@ -349,12 +322,6 @@
     <string-array name="system_reminder">
         <item>连续使用</item>
         <item>休息提醒</item>
-    </string-array>
-    <string-array name="system_macos_quit_on_window_close">
-        <item>macOS</item>
-        <item>退出应用</item>
-        <item>关闭窗口</item>
-        <item>退出程序</item>
     </string-array>
     <string-array name="notification_auto_mark_as_read">
         <item>已读</item>

@@ -46,7 +46,6 @@ import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.MyCollections
 import com.github.zly2006.zhihu.navigation.OnlineHistory
 import com.github.zly2006.zhihu.platform.platformBottomBarItemLimit
-import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.runtime.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.runtime.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.ui.COMMENT_STYLE_COMPACT
@@ -133,6 +132,7 @@ fun NavigationSettingsScreen(
             maximumSelection = platformBottomBarItemLimit,
         ),
     )
+
     val selectedBottomBarItemKeys = currentBottomBarItemKeys()
     var storedStartDestination by rememberSetting(settings, START_DESTINATION_PREFERENCE_KEY, Home.name)
     val startDestinationKey = resolveValidStartDestinationKey(storedStartDestination, selectedBottomBarItemKeys)
@@ -214,16 +214,19 @@ fun NavigationSettingsScreen(
                         )
                         SettingItemGroup {
                             AppSortableCheckList(
-                                items = (selectedBottomBarItemKeys + availableBottomBarItemKeys(platformBottomBarItemLimit).filter { it !in selectedBottomBarItemKeys })
-                                    .mapNotNull { key ->
-                                        bottomBarItemLabels[key]?.let { label ->
-                                            SortableCheckItem(
-                                                key = key,
-                                                title = label,
-                                                lockedReason = if (key == Account.name && Home.name !in selectedBottomBarItemKeys) SettingsStrings.accountEntryRequired else null,
-                                            )
-                                        }
-                                    },
+                                items = (
+                                    selectedBottomBarItemKeys + availableBottomBarItemKeys(
+                                        platformBottomBarItemLimit,
+                                    ).filter { it !in selectedBottomBarItemKeys }
+                                ).mapNotNull { key ->
+                                    bottomBarItemLabels[key]?.let { label ->
+                                        SortableCheckItem(
+                                            key = key,
+                                            title = label,
+                                            lockedReason = if (key == Account.name && Home.name !in selectedBottomBarItemKeys) SettingsStrings.accountEntryRequired else null,
+                                        )
+                                    }
+                                },
                                 checkedKeys = selectedBottomBarItemKeys,
                                 onCheckedChange = ::toggleBottomBarItem,
                                 onMove = ::moveBottomBarItem,
@@ -309,8 +312,16 @@ fun NavigationSettingsScreen(
         }
 
         SettingItemGroup(title = SettingsStrings.backAndSharing) {
-            var pageTransition by rememberSetting(settings, PAGE_TRANSITION_PREFERENCE_KEY, DEFAULT_PAGE_TRANSITION_PRESET)
-            val pageTransitionOptions = arrayOf("none" to SettingsStrings.noAnimation, "miuix" to SettingsStrings.slideTransition, "aosp" to "AOSP")
+            var pageTransition by rememberSetting(
+                settings,
+                PAGE_TRANSITION_PREFERENCE_KEY,
+                DEFAULT_PAGE_TRANSITION_PRESET,
+            )
+            val pageTransitionOptions = arrayOf(
+                "none" to SettingsStrings.noAnimation,
+                "miuix" to SettingsStrings.slideTransition,
+                "aosp" to "AOSP",
+            )
             val selectedPreset = resolvePageTransitionPreset(pageTransition)
             SettingItemSelect(
                 modifier = Modifier.testTag("navigation_settings_page_transition"),
@@ -338,7 +349,7 @@ fun NavigationSettingsScreen(
             val shareActionOptions = listOf(
                 "ask" to SettingsStrings.ask,
                 "copy" to SettingsStrings.copyLink,
-                "share" to if (platformName == "Android") SettingsStrings.androidShare else SettingsStrings.systemShare,
+                "share" to SettingsStrings.androidShare,
             )
             SettingItemSelect(
                 title = { Text(SettingsStrings.shareAction) },

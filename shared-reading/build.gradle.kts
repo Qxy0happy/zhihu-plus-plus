@@ -24,44 +24,6 @@ plugins {
     alias(libs.plugins.compose)
     id("zhihu.formatting")
 }
-
-// 仅供尚未迁移的 Gradle jvm 变体（shared-ui-components/shared-feature-settings jvmTest）过渡使用；
-// Toolchain 模块只包含 Android 源集，此实现不进入仓库源码。
-val jvmTransitionDirectory = layout.buildDirectory.dir("generated/jvmTransition")
-val generateJvmTransition =
-    tasks.register("generateJvmTransition") {
-        val outputDirectory = jvmTransitionDirectory
-        outputs.dir(outputDirectory)
-        doLast {
-            val root = outputDirectory.get().asFile
-
-            fun write(
-                relativePath: String,
-                content: String,
-            ) {
-                val file = root.resolve(relativePath)
-                file.parentFile.mkdirs()
-                file.writeText(content)
-            }
-            write(
-                "com/github/zly2006/zhihu/reading/ReadingPlayerCompat.kt",
-                """
-                package com.github.zly2006.zhihu.reading
-
-                import androidx.compose.runtime.Composable
-
-                @Composable
-                actual fun rememberReadingPlayerController(): ReadingPlayerController? = null
-
-                actual val isReadingPlayerSupported: Boolean = false
-
-                @Composable
-                actual fun ReadingPlayerHost(content: @Composable () -> Unit) = content()
-                """.trimIndent() + "\n",
-            )
-        }
-    }
-
 kotlin {
     android { namespace = "com.github.zly2006.zhihu.sharedreading" }
     sourceSets {
@@ -79,10 +41,5 @@ kotlin {
             implementation(libs.jb.compose.ui)
             implementation(libs.androidx.core.ktx)
         }
-        val jvmMain = findByName("jvmMain") ?: error("Gradle transition convention must register jvmMain")
-        jvmMain.kotlin.setSrcDirs(emptyList<Any>())
-        jvmMain.kotlin.srcDir(jvmTransitionDirectory)
     }
 }
-
-tasks.matching { it.name == "compileKotlinJvm" }.configureEach { dependsOn(generateJvmTransition) }

@@ -30,7 +30,14 @@ actual fun rememberSystemUpdateChecker(auto: Boolean): suspend () -> Unit {
     val context = LocalContext.current
     val accountStore = rememberZhihuAccountStore()
     return {
-        if (auto) UpdateManager.autoCheckForUpdate(context, accountStore.engine) else UpdateManager.checkForUpdate(context, accountStore.engine)
+        if (auto) {
+            UpdateManager.autoCheckForUpdate(context, accountStore.engine)
+        } else {
+            UpdateManager.checkForUpdate(
+                context,
+                accountStore.engine,
+            )
+        }
     }
 }
 
@@ -57,9 +64,6 @@ actual fun resetSystemUpdateState() = UpdateManager.download.reset()
 
 @Composable
 actual fun rememberSystemUpdateCanceller(): () -> Unit = UpdateManager.download::cancel
-
-@Composable
-actual fun rememberWebAppCacheAction(): suspend (WebAppCacheAction) -> Unit = { error("Web cache is unavailable on Android") }
 
 actual fun setSystemUpdateError(message: String, step: UpdateStep) = UpdateManager.download.reportFailure(message, step)
 

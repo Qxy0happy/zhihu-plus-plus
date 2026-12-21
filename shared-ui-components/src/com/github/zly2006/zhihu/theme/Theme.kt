@@ -28,13 +28,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.github.zly2006.zhihu.platform.SettingsStore
-import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.runtime.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.ui.components.LocalAppOverlayVisibility
 import com.github.zly2006.zhihu.ui.components.LocalAppSheetWindow
 import com.github.zly2006.zhihu.ui.components.LocalAppTitleDoubleClickAction
 import com.github.zly2006.zhihu.ui.components.LocalAppWindowModifier
-import com.github.zly2006.zhihu.ui.components.MacosModalBottomSheetDialog
 import com.github.zly2006.zhihu.ui.components.rememberNavEntryOnTop
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnToStart
 import com.github.zly2006.zhihu.ui.platform.exportTestTagsForUiAutomation
@@ -56,12 +54,8 @@ fun ZhihuTheme(
         LocalAppOverlayVisibility provides { rememberNavEntryOnTop() },
         LocalAppTitleDoubleClickAction provides { rememberPageTurnToStart() },
         LocalAppWindowModifier provides Modifier.exportTestTagsForUiAutomation(),
-        LocalAppSheetWindow provides { onDismissRequest, properties, sheet ->
-            if (platformName == "macOS") {
-                MacosModalBottomSheetDialog(onDismissRequest, properties, sheet)
-            } else {
-                sheet()
-            }
+        LocalAppSheetWindow provides { _, _, sheet ->
+            sheet()
         },
     ) {
         AppThemeContent(theme, content)

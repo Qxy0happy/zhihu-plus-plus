@@ -97,12 +97,13 @@ Debug APK 在 `app/build/outputs/apk/debug/`，Release 使用 `./gradlew :app:as
 
 ## 比较发布包体积
 
-- Android 用相同包型、ABI、签名状态和压缩方式的 Release APK 做对照。APK Analyzer 可定位 `classes*.dex`、`assets/`、`res/` 和 `lib/` 的变化。统计下载大小时取 ZIP 条目的压缩字节数，整包还包含目录、签名和对齐开销。
+- Android 用相同构建形态、ABI、签名状态和压缩方式的 Release APK 做对照。APK Analyzer 可定位 `classes*.dex`、`assets/`、`res/` 和 `lib/` 的变化。统计下载大小时取 ZIP 条目的压缩字节数，整包还包含目录、签名和对齐开销。
 - 分析 DEX 时，为每个 APK 配对同次 R8 构建的 `mapping.txt`。内联和类合并会改变字节的源码归属。估算某个功能的成本时只改变该功能，再比较两个完整 APK 的字节数。
 
 ## 依赖维护
 
 - 优先官方 Maven 和公开 API；HRM 使用官方发布构件，不依赖私有 Maven。
+- Toolchain 的 `module.yaml` 与共享模块模板不支持 `${...}` 插值，其中写的 JDK、Kotlin、compileSdk、KSP 等版本需与 `gradle/libs.versions.toml` 保持相同字面值，修改版本时同步。
 - MIUIX 图标的二进制及元数据校验见 [verification-metadata.xml](../gradle/verification-metadata.xml)，依赖报告不代替制品校验。
 - Skiko 必须与所选 Compose 官方制品匹配，不单独强制版本或关闭兼容检查；宿主编译图和运行图分别核对。
 - ONNX Runtime 的 Android 依赖统一版本；按官方方式关闭运行库遥测。升级时同步更新许可声明。
@@ -142,7 +143,7 @@ Debug APK 在 `app/build/outputs/apk/debug/`，Release 使用 `./gradlew :app:as
 ./gradlew :shared-ui-base:ktlintFormat  # 示例：只格式化报错的模块
 ```
 
-Windows 可用 `gradlew.bat`。模块统一应用 `zhihu.formatting`，根任务聚合手写源码和构建脚本；未注册的源集目录仍受检查。格式输入不关联 KSP 或 Compose 资源生成任务，也不检查生成文件。格式通过不等于编译或行为验收通过。
+Windows 可用 `gradlew.bat`。模块统一应用 `zhihu.formatting`，根任务聚合手写源码、构建脚本与 `plugins/` 源码；未注册的源集目录仍受检查。格式输入不关联 KSP 或 Compose 资源生成任务，也不检查生成文件。格式通过不等于编译或行为验收通过。
 
 ### 文档引用检查
 
@@ -152,7 +153,7 @@ Windows 可用 `gradlew.bat`。模块统一应用 `zhihu.formatting`，根任务
 python3 -I .github/scripts/verify-markdown-links.py
 ```
 
-检查相对 Markdown 链接和 `CLAUDE.md` 指向的 `docs/agents/*.md` 是否存在；PR 的变更分类作业执行同一检查。
+检查相对 Markdown 链接（含 `.agents/skills/**/*.md`）和 `CLAUDE.md` 指向的 `docs/agents/*.md` 是否存在；PR 的变更分类作业执行同一检查。
 
 ### 手动构建与打包
 

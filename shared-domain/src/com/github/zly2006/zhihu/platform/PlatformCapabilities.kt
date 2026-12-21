@@ -25,10 +25,6 @@ expect val platformBottomBarItemLimit: Int?
 
 expect val platformName: String
 
-expect val isJvm: Boolean
-
-expect val isNative: Boolean
-
 /** 开放桌面手势能力不改变此前默认关闭的阅读行为。 */
 expect val defaultAnswerSwitchMode: String
 
@@ -40,5 +36,3 @@ expect val platformKeywordSemanticMatcher: KeywordSemanticMatcher?
 
 /** 语义模型进入或离开可推理状态时变化；不随下载进度变化，Android 保持原模型生命周期。 */
 expect val platformSemanticRuntimeGeneration: StateFlow<Long>
-
-const val MACOS_QUIT_ON_WINDOW_CLOSE_PREFERENCE_KEY = "macosQuitOnWindowClose"

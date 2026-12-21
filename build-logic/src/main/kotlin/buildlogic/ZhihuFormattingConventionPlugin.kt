@@ -85,7 +85,7 @@ class ZhihuFormattingConventionPlugin : Plugin<Project> {
                 // 未注册的源集目录仍归主源集检查，已注册目录各检查一次。
                 remainingSources
             } else {
-                remainingSources.exclude("$sourceSetName/**")
+                remainingSources.exclude("src/$sourceSetName/**", "test/$sourceSetName/**")
                 fileTree("src/$sourceSetName")
             }
         val taskSuffix = sourceSetName.replaceFirstChar(Char::uppercaseChar)
@@ -100,6 +100,7 @@ class ZhihuFormattingConventionPlugin : Plugin<Project> {
         val sources = project.fileTree(project.projectDir)
         sources.include("*.kts", "src/**/*.kt", "src/**/*.kts", "gradle/**/*.kts")
         sources.include("build-logic/*.kts", "build-logic/src/**/*.kt", "build-logic/src/**/*.kts")
+        sources.include("plugins/**/*.kt", "plugins/**/*.kts")
         project.tasks.withType(BaseKtLintCheckTask::class.java).configureEach {
             it.setSource(sources)
             it.description = "Checks or formats handwritten root/build-logic sources and scripts."

@@ -7,23 +7,6 @@
         <item>release</item>
         <item>apply update</item>
     </string-array>
-    <string-array name="system_web_delete_app">
-        <item>delete app</item>
-        <item>remove application</item>
-        <item>uninstall</item>
-        <item>erase all data</item>
-        <item>delete drafts</item>
-        <item>delete models</item>
-    </string-array>
-    <string-array name="system_web_app_cache">
-        <item>app cache</item>
-        <item>disk storage</item>
-        <item>Wasm</item>
-        <item>offline startup</item>
-        <item>clear cache</item>
-        <item>restore cache</item>
-        <item>running memory</item>
-    </string-array>
     <string-array name="appearance_app_language">
         <item>Language</item>
         <item>English</item>
@@ -314,13 +297,6 @@
         <item>block users</item>
         <item>block topics</item>
     </string-array>
-    <string-array name="recommend_blocklist_semantic">
-        <item>NLP</item>
-        <item>semantic</item>
-        <item>offline model</item>
-        <item>semantic blocking</item>
-        <item>similarity threshold</item>
-    </string-array>
     <string-array name="recommend_blocked_history">
         <item>filter records</item>
         <item>blocked history</item>
@@ -350,12 +326,6 @@
     <string-array name="system_reminder">
         <item>continuous use</item>
         <item>break reminder</item>
-    </string-array>
-    <string-array name="system_macos_quit_on_window_close">
-        <item>macOS</item>
-        <item>quit app</item>
-        <item>close window</item>
-        <item>exit program</item>
     </string-array>
     <string-array name="notification_auto_mark_as_read">
         <item>read</item>

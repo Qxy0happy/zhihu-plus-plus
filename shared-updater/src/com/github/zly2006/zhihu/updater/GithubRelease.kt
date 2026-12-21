@@ -33,9 +33,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-const val ZHIHU_PLUS_PLUS_GITHUB_LATEST_RELEASE_URL = "https://api.github.com/repos/zly2006/zhihu-plus-plus/releases/latest"
+const val ZHIHU_PLUS_PLUS_GITHUB_LATEST_RELEASE_URL =
+    "https://api.github.com/repos/zly2006/zhihu-plus-plus/releases/latest"
 const val ZHIHU_PLUS_PLUS_REDEN_LATEST_RELEASE_URL = "https://redenmc.com/api/zhihu/releases/latest"
-const val ZHIHU_PLUS_PLUS_GITHUB_NIGHTLY_RELEASE_URL = "https://api.github.com/repos/zly2006/zhihu-plus-plus/releases/tags/nightly"
+const val ZHIHU_PLUS_PLUS_GITHUB_NIGHTLY_RELEASE_URL =
+    "https://api.github.com/repos/zly2006/zhihu-plus-plus/releases/tags/nightly"
 
 @Serializable
 data class GithubRelease(
@@ -56,33 +58,13 @@ data class GithubAsset(
     val digest: String? = null,
 )
 
-/** 与发布工作流的宿主和文件名逐字匹配；macOS 公开包属于 Native，不能更新 JVM 宿主。 */
-internal fun releaseAssetName(platform: String, architecture: String, nativeHost: Boolean): String? {
-    val arch = when (architecture.lowercase()) {
-        "amd64", "x86_64", "x64" -> "x64"
-        "aarch64", "arm64" -> "arm64"
-        else -> return null
-    }
-    return when (platform) {
-        "Windows" if !nativeHost -> "zhihu++-desktop-windows-$arch.msi"
-        "Linux" if !nativeHost -> "zhihu++-desktop-linux-$arch.AppImage"
-        "macOS" if nativeHost && arch == "arm64" -> "zhihu++-desktop-macos-arm64.app.zip"
-        "iOS" if nativeHost && arch == "arm64" -> "ZhihuPlusPlus-ios-full-arm64-unsigned.ipa"
-        else -> null
-    }
-}
-
-internal fun GithubRelease.assetFor(platform: String, architecture: String, nativeHost: Boolean): GithubAsset? {
-    val name = releaseAssetName(platform, architecture, nativeHost) ?: return null
-    return assets.singleOrNull { it.name == name && it.size > 0 && it.hasValidDownloadMetadata() }
-}
-
 internal const val MAX_UPDATE_DOWNLOAD_BYTES = 2L * 1024 * 1024 * 1024
 
-private fun String.isReleasePathSegment(): Boolean = isNotBlank() && this != "." && this != ".." && '/' !in this && '\\' !in this
+private fun String.isReleasePathSegment(): Boolean =
+    isNotBlank() && this != "." && this != ".." && '/' !in this && '\\' !in this
 
-/** 发布页允许定位片段，制品只接受同一仓库且名称完全匹配的下载路径。 */
-private fun isReleaseUrl(value: String, assetName: String? = null): Boolean = runCatching {
+/** 制品只接受同一仓库且名称完全匹配的下载路径。 */
+private fun isReleaseUrl(value: String, assetName: String): Boolean = runCatching {
     val url = Url(value)
     val segments = url.encodedPath.split('/').map { it.decodeURLPart() }
     url.protocol.name == "https" &&
@@ -90,14 +72,13 @@ private fun isReleaseUrl(value: String, assetName: String? = null): Boolean = ru
         url.port == 443 &&
         url.user == null &&
         url.password == null &&
-        segments.size == (if (assetName == null) 6 else 7) &&
+        segments.size == 7 &&
         segments.take(4) == listOf("", "zly2006", "zhihu-plus-plus", "releases") &&
         segments[5].isReleasePathSegment() &&
-        if (assetName == null) {
-            segments[4] == "tag"
-        } else {
-            url.fragment.isEmpty() && segments[4] == "download" && segments[6] == assetName && assetName.isReleasePathSegment()
-        }
+        url.fragment.isEmpty() &&
+        segments[4] == "download" &&
+        segments[6] == assetName &&
+        assetName.isReleasePathSegment()
 }.getOrDefault(false)
 
 internal fun GithubAsset.isOfficialDownload(): Boolean = isReleaseUrl(browserDownloadUrl, name)
@@ -111,9 +92,6 @@ internal fun GithubAsset.hasValidDownloadMetadata(): Boolean =
 internal fun GithubAsset.verifySha256(actualSha256: String) {
     digest?.let { check(it == "sha256:$actualSha256") { SettingsStrings.updateFileInvalid } }
 }
-
-internal fun GithubRelease.officialReleasePageUrl(): String = htmlUrl?.takeIf { isReleaseUrl(it) }
-    ?: "https://github.com/zly2006/zhihu-plus-plus/releases"
 
 fun extractGithubReleaseNotes(body: String): String = body
     .replace("\r\n", "\n")
@@ -172,7 +150,11 @@ internal fun GithubRelease.extractAndroidDownloadInfo(): AndroidReleaseDownloadI
         if (!selectedAsset.hasValidDownloadMetadata()) {
             throw DisplayFailure("发布资产下载信息无效") { SettingsStrings.updateFileInvalid }
         }
-        return AndroidReleaseDownloadInfo(selectedAsset.browserDownloadUrl, selectedAsset.cnDownloadUrl, asset = selectedAsset)
+        return AndroidReleaseDownloadInfo(
+            selectedAsset.browserDownloadUrl,
+            selectedAsset.cnDownloadUrl,
+            asset = selectedAsset,
+        )
     }
     val quarkUrl = Regex("""https://pan\.quark\.cn/s/[A-Za-z0-9_-]+(?:\?[A-Za-z0-9._~%!$&*+,;=:@/?-]+)?""")
         .find(body.orEmpty())

@@ -52,7 +52,6 @@ import com.github.zly2006.zhihu.navigation.Article
 import com.github.zly2006.zhihu.navigation.ArticleType
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.WriteAnswer
-import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.reading.ReadingContentType
 import com.github.zly2006.zhihu.reading.ReadingPlaybackStatus
 import com.github.zly2006.zhihu.reading.ReadingQueueItem
@@ -214,16 +213,33 @@ fun ArticleActionsMenu(
                 icon = Icons.Filled.Edit,
                 text = ContentStrings.editAnswer,
                 onClick = {
-                    navigator.onNavigate(WriteAnswer(questionId = viewModel.questionId, questionTitle = viewModel.title))
+                    navigator.onNavigate(
+                        WriteAnswer(
+                            questionId = viewModel.questionId,
+                            questionTitle = viewModel.title,
+                        ),
+                    )
                 },
             )
         }
         MenuActionButton(
             icon = {
                 when {
-                    hasReadingSession -> AppIcon(Icons.AutoMirrored.Filled.VolumeOff, contentDescription = null)
-                    readingState?.status == ReadingPlaybackStatus.Initializing -> AppSpinner(modifier = Modifier.height(24.dp))
-                    else -> AppIcon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null)
+                    hasReadingSession -> {
+                        AppIcon(Icons.AutoMirrored.Filled.VolumeOff, contentDescription = null)
+                    }
+
+                    readingState?.status == ReadingPlaybackStatus.Initializing -> {
+                        AppSpinner(
+                            modifier = Modifier.height(
+                                24.dp,
+                            ),
+                        )
+                    }
+
+                    else -> {
+                        AppIcon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null)
+                    }
                 }
             },
             text = when {
@@ -327,7 +343,7 @@ fun ArticleActionsMenu(
 
         MenuActionButton(
             icon = Icons.Outlined.DesktopWindows,
-            text = if (platformName == "Android") ContentStrings.openOnComputer else ContentStrings.openInBrowser,
+            text = ContentStrings.openOnComputer,
             requiresUserActivation = true,
             onClick = { openArticleInBrowser(article) },
         )
@@ -348,7 +364,12 @@ fun ArticleActionsMenu(
             confirmButton = {
                 AppTextButton(ContentStrings.openReportPage, {
                     showReportConfirm = false
-                    openWebUrl(reportUrl(article.id.toString(), if (article.type == ArticleType.Article) "article" else "answer"))
+                    openWebUrl(
+                        reportUrl(
+                            article.id.toString(),
+                            if (article.type == ArticleType.Article) "article" else "answer",
+                        ),
+                    )
                 })
             },
             dismissButton = { AppTextButton(ContentStrings.cancel, { showReportConfirm = false }) },

@@ -22,8 +22,6 @@ import com.github.zly2006.zhihu.data.QualityFilterSettings
 import com.github.zly2006.zhihu.data.findQualityFilterReason
 import com.github.zly2006.zhihu.i18n.DomainStrings
 import com.github.zly2006.zhihu.platform.SettingsReader
-import com.github.zly2006.zhihu.platform.isJvm
-import com.github.zly2006.zhihu.platform.isNative
 
 data class FeedDisplaySettings(
     val qualityFilterMode: QualityFilterMode = QualityFilterMode.RULES,
@@ -34,7 +32,7 @@ data class FeedDisplaySettings(
         qualityFilterMode = settings
             .getString(
                 QUALITY_FILTER_MODE_PREFERENCE_KEY,
-                if (isJvm || isNative) QualityFilterMode.OFF.name else QualityFilterMode.RULES.name,
+                QualityFilterMode.RULES.name,
             ).let { name -> QualityFilterMode.entries.firstOrNull { it.name == name } ?: QualityFilterMode.RULES },
         qualityFilter = QualityFilterSettings(
             answerVoteupCount = settings.getInt(ANSWER_VOTEUP_THRESHOLD_PREFERENCE_KEY, 10).coerceAtLeast(0),
@@ -49,7 +47,14 @@ data class FeedDisplaySettings(
     )
 
     fun applyQualityFilter(item: FeedDisplayItem): FeedDisplayItem? {
-        val reason = if (qualityFilterMode == QualityFilterMode.OFF || reverseBlock) null else item.findQualityFilterReason(qualityFilter)
+        val reason =
+            if (qualityFilterMode == QualityFilterMode.OFF || reverseBlock) {
+                null
+            } else {
+                item.findQualityFilterReason(
+                    qualityFilter,
+                )
+            }
         if (reason != null && qualityFilterMode == QualityFilterMode.HIDE) return null
         return item.copy(
             isFiltered = if (item.isQualityFiltered) reason != null else item.isFiltered || reason != null,

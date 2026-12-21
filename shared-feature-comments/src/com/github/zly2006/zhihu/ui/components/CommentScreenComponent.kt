@@ -72,7 +72,6 @@ import com.github.zly2006.zhihu.i18n.CommentsStrings
 import com.github.zly2006.zhihu.navigation.CommentHolder
 import com.github.zly2006.zhihu.navigation.CommentNavigationHandoff
 import com.github.zly2006.zhihu.navigation.NavDestination
-import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.runtime.account.rememberZhihuAccountStore
 import com.github.zly2006.zhihu.runtime.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.ui.CommentPanelTab
@@ -126,7 +125,7 @@ private fun CommentDialogSheet(
     }
     val sheetBody: @Composable () -> Unit = {
         AppScaffold(
-            modifier = if (platformName == "Android") Modifier.safeDrawingPadding() else Modifier,
+            modifier = Modifier.safeDrawingPadding(),
             containerColor = Color.Transparent,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
         ) {
@@ -217,7 +216,10 @@ internal fun CommentScreenComponent(
     }
     var externalPickerActive by remember { mutableStateOf(false) }
     LaunchedEffect(entryLifecycle, hostLifecycle) {
-        merge(entryLifecycle.currentStateFlow, hostLifecycle?.currentStateFlow ?: entryLifecycle.currentStateFlow).collect {
+        merge(
+            entryLifecycle.currentStateFlow,
+            hostLifecycle?.currentStateFlow ?: entryLifecycle.currentStateFlow,
+        ).collect {
             if (entryLifecycle.currentState == Lifecycle.State.RESUMED) externalPickerActive = false
             // 宿主暂停或选图保持组合；仅前台页面覆盖隐藏窗口，不执行 dismiss。
             if (hostLifecycle == null || hostLifecycle.currentState == Lifecycle.State.RESUMED) {
@@ -227,7 +229,8 @@ internal fun CommentScreenComponent(
     }
     val commentsWanted = showComments || pendingCommentId != null
     val usesNavEntryOverlay = LocalNavEntryOverlayHost.current != null
-    val commentsVisible = commentsWanted && (usesNavEntryOverlay || entryOnTop || (hostLifecycle == null && externalPickerActive))
+    val commentsVisible =
+        commentsWanted && (usesNavEntryOverlay || entryOnTop || (hostLifecycle == null && externalPickerActive))
     var authorCommentPolicyAcknowledged by remember {
         mutableStateOf(settings.getBoolean(ZH_PLUS_AUTHOR_COMMENT_POLICY_ACKNOWLEDGED_KEY, false))
     }
@@ -239,11 +242,13 @@ internal fun CommentScreenComponent(
     var childPanel by rememberSaveable(contentStateKey, commentClient, saver = childCommentSaver) {
         mutableStateOf<ChildCommentPanel?>(null)
     }
-    val tabState = rememberSaveable(contentStateKey, commentClient, pendingCommentId) { mutableStateOf(CommentPanelTab.Normal) }
+    val tabState =
+        rememberSaveable(contentStateKey, commentClient, pendingCommentId) { mutableStateOf(CommentPanelTab.Normal) }
     var rootListResetToken by rememberSaveable(contentStateKey) { mutableIntStateOf(0) }
-    val forwardListState = rememberSaveable(contentStateKey, commentClient, rootListResetToken, saver = LazyListState.Saver) {
-        LazyListState()
-    }
+    val forwardListState =
+        rememberSaveable(contentStateKey, commentClient, rootListResetToken, saver = LazyListState.Saver) {
+            LazyListState()
+        }
     val sentenceListState = rememberSaveable(contentStateKey, rootListResetToken, saver = LazyListState.Saver) {
         LazyListState()
     }
@@ -283,7 +288,10 @@ internal fun CommentScreenComponent(
     val voicePlayer = key(commentClient) { rememberVoiceCommentPlayer() }
     CompositionLocalProvider(LocalVoiceCommentPlayer provides voicePlayer) {
         if (commentsVisible) {
-            CommentDialogSheet(onDismissRequest = ::dismissRootComments, overlayKey = "$panelKey:root") { emojiPickerState, requestDismiss ->
+            CommentDialogSheet(
+                onDismissRequest = ::dismissRootComments,
+                overlayKey = "$panelKey:root",
+            ) { emojiPickerState, requestDismiss ->
                 CommentScreen(
                     content = { content },
                     onDismiss = requestDismiss,
@@ -316,7 +324,10 @@ internal fun CommentScreenComponent(
         }
 
         if (commentsVisible && childTarget != null) {
-            CommentDialogSheet(onDismissRequest = ::dismissChildComments, overlayKey = "$panelKey:child") { emojiPickerState, requestDismiss ->
+            CommentDialogSheet(
+                onDismissRequest = ::dismissChildComments,
+                overlayKey = "$panelKey:child",
+            ) { emojiPickerState, requestDismiss ->
                 CommentScreen(
                     content = { childTarget },
                     onDismiss = requestDismiss,
@@ -385,7 +396,8 @@ internal class CommentThreadState internal constructor(
 ) {
     internal val closedThreads = mutableStateMapOf<String, String>()
 
-    internal fun draftFor(thread: NavDestination): TextFieldState = drafts.getOrPut(thread.commentThreadKey()) { TextFieldState() }
+    internal fun draftFor(thread: NavDestination): TextFieldState =
+        drafts.getOrPut(thread.commentThreadKey()) { TextFieldState() }
 
     internal fun closedMessage(thread: NavDestination): String? = closedThreads[thread.commentThreadKey()]
         ?: (thread as? CommentHolder)?.let { closedThreads[it.article.commentThreadKey()] }
@@ -396,7 +408,8 @@ internal fun rememberCommentThreadState(content: NavDestination): CommentThreadS
     val key = content.commentThreadKey()
     val accounts = rememberZhihuAccountStore()
     val accountId = accounts.session.accountIdentityKey() ?: "guest"
-    val drafts = rememberSaveable(key, saver = commentDraftsSaver) { mutableMapOf<String, MutableMap<String, TextFieldState>>() }
+    val drafts =
+        rememberSaveable(key, saver = commentDraftsSaver) { mutableMapOf<String, MutableMap<String, TextFieldState>>() }
     val accountDrafts = drafts.getOrPut(accountId) { mutableMapOf() }
     return remember(key, accounts.client, accountDrafts) { CommentThreadState(accountDrafts) }
 }

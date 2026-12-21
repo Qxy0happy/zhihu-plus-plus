@@ -18,19 +18,9 @@
 package com.github.zly2006.zhihu.updater
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import com.github.zly2006.zhihu.platform.SettingsStore
-import com.github.zly2006.zhihu.platform.isJvm
-import com.github.zly2006.zhihu.platform.isNative
-import com.github.zly2006.zhihu.runtime.account.rememberZhihuAccountStore
-import com.github.zly2006.zhihu.runtime.platform.rememberSettingsStore
-import io.ktor.client.engine.HttpClientEngine
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
-import kotlin.time.Clock
 
 sealed interface SystemUpdateState {
     data object NoUpdate : SystemUpdateState
@@ -38,11 +28,6 @@ sealed interface SystemUpdateState {
     data object Checking : SystemUpdateState
 
     data object Latest : SystemUpdateState
-
-    /** Web 缓存宿主的只读快照；更新和磁盘占用不再维护两套状态。 */
-    data class Web(
-        val snapshot: WebAppCacheSnapshot,
-    ) : SystemUpdateState
 
     data class UpdateAvailable(
         val version: String,
@@ -53,8 +38,6 @@ sealed interface SystemUpdateState {
         val opensExternally: Boolean,
         val asset: GithubAsset? = null,
         val releasePageUrl: String = RELEASES_PAGE_URL,
-        /** iOS 的公开 IPA 未签名，只能交付文件，不能自动安装。 */
-        val unsignedIos: Boolean = false,
     ) : SystemUpdateState
 
     data class Downloading(
@@ -81,50 +64,6 @@ sealed interface SystemUpdateState {
     }
 }
 
-/** 字节数只统计应用静态缓存。快照和嵌套类型的序列化标识不随 Kotlin 包名改变。 */
-@Serializable
-@SerialName("com.github.zly2006.zhihu.ui.subscreens.WebAppCacheSnapshot")
-data class WebAppCacheSnapshot(
-    val schema: Int = 1,
-    val mode: String = "production",
-    val available: Boolean = false,
-    val deletionAvailable: Boolean = false,
-    val phase: String = "starting",
-    val running: WebCachedVersion? = null,
-    val cached: WebCachedVersion? = null,
-    val cachedBytes: Long = 0,
-    val coreBytes: Long = 0,
-    val downloadedBytes: Long = 0,
-    val totalBytes: Long = 0,
-    val candidate: WebCachedVersion? = null,
-    val suppressed: Boolean = false,
-    val error: WebCacheError? = null,
-) {
-    val busy: Boolean get() = phase in setOf("starting", "checking", "downloading", "verifying", "clearing", "applying")
-}
-
-@Serializable
-@SerialName("com.github.zly2006.zhihu.ui.subscreens.WebCachedVersion")
-data class WebCachedVersion(
-    val versionName: String,
-    val versionCode: Long,
-    val buildId: String,
-    val coreBytes: Long = 0,
-    val totalBytes: Long = 0,
-    val downloaded: Boolean = false,
-)
-
-@Serializable
-@SerialName("com.github.zly2006.zhihu.ui.subscreens.WebCacheError")
-data class WebCacheError(
-    val code: String,
-)
-
-enum class WebAppCacheAction { Clear, Restore, Apply, Cancel, Delete }
-
-@Composable
-expect fun rememberWebAppCacheAction(): suspend (WebAppCacheAction) -> Unit
-
 @Composable
 expect fun rememberSystemUpdateCanceller(): () -> Unit
 
@@ -142,24 +81,6 @@ expect fun rememberSystemUpdateState(): StateFlow<SystemUpdateState>
 
 @Composable
 expect fun rememberSystemUpdateChecker(auto: Boolean = false): suspend () -> Unit
-
-/** 桌面及 Apple 宿主在 store provider 内挂一次；Android 与 Web 继续使用已有启动检查。 */
-@Composable
-fun SystemUpdateAutoCheck() {
-    if (!isJvm && !isNative) return
-    val accountStore = rememberZhihuAccountStore()
-    val settings = rememberSettingsStore()
-    val check = rememberSystemUpdateChecker(auto = true)
-    LaunchedEffect(accountStore, settings) {
-        try {
-            check()
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            setSystemUpdateError(describeUpdateFailure(error), UpdateStep.Check)
-        }
-    }
-}
 
 @Composable
 expect fun rememberSystemUpdateVersionSkipper(): (String) -> Unit
@@ -204,63 +125,5 @@ internal suspend fun MutableStateFlow<SystemUpdateState>.runUpdateCheck(
             retryStep = previous?.retryStep ?: UpdateStep.Check,
         )
         compareAndSet(SystemUpdateState.Checking, failure)
-    }
-}
-
-internal suspend fun checkSystemReleaseUpdate(
-    engine: HttpClientEngine,
-    state: MutableStateFlow<SystemUpdateState>,
-    currentVersionName: String,
-    settings: SettingsStore,
-    auto: Boolean = false,
-    selectAsset: (GithubRelease) -> GithubAsset?,
-    unsignedIos: Boolean = false,
-) {
-    val githubToken = settings.getStringOrNull("githubToken")?.takeIf { it.isNotBlank() }
-    val now = Clock.System.now().toEpochMilliseconds()
-    if (auto && !settings.getBoolean(AUTO_CHECK_UPDATES_PREFERENCE_KEY, false)) return
-    if (auto && now - settings.getLong("lastUpdateCheck", 0) < SYSTEM_UPDATE_AUTO_CHECK_INTERVAL_MILLIS && githubToken == null) return
-    state.runUpdateCheck(auto) {
-        settings.putLong("lastUpdateCheck", now)
-        val skippedVersion = if (auto) settings.getStringOrNull("skippedVersion") else null
-        val checkNightly = !auto && settings.getBoolean("checkNightlyUpdates", false)
-        val currentVersion = SemanticVersion.fromString(currentVersionName)
-        withUpdateHttpClient(engine) { client ->
-            var release = fetchLatestZhihuRelease(client, githubToken)
-            var version = release.tagName.takeIf { it.isNotBlank() }?.let(SemanticVersion::fromString)
-            var isNightly = false
-            if (checkNightly) {
-                try {
-                    val nightly = fetchNightlyZhihuRelease(client, githubToken)
-                    if (nightly.tagName == "nightly" && selectAsset(nightly) != null) {
-                        release = nightly
-                        version = SemanticVersion(allComponents = listOf(999, 0, 0), preRelease = "nightly", build = "")
-                        isNightly = true
-                    }
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (_: Exception) {
-                }
-            }
-            if (version == null || version <= currentVersion) {
-                SystemUpdateState.Latest
-            } else if (version.toString() == skippedVersion) {
-                SystemUpdateState.NoUpdate
-            } else {
-                val asset = selectAsset(release)
-                val releasePage = release.officialReleasePageUrl()
-                SystemUpdateState.UpdateAvailable(
-                    version = version.toString(),
-                    isNightly = isNightly,
-                    releaseNotes = release.body?.let(::extractGithubReleaseNotes),
-                    downloadUrl = asset?.browserDownloadUrl ?: releasePage,
-                    cnDownloadUrl = asset?.cnDownloadUrl,
-                    opensExternally = asset == null,
-                    asset = asset,
-                    releasePageUrl = releasePage,
-                    unsignedIos = unsignedIos,
-                )
-            }
-        }
     }
 }

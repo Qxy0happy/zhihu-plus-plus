@@ -24,7 +24,6 @@ import com.github.zly2006.zhihu.i18n.DomainStrings
 import com.github.zly2006.zhihu.navigation.Video
 import com.github.zly2006.zhihu.navigation.browserNavigationTarget
 import com.github.zly2006.zhihu.navigation.resolveContent
-import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.util.extractImageUrl
 import com.github.zly2006.zhihu.util.toSegmentSourceText
 import com.hrm.markdown.parser.MarkdownParser
@@ -107,7 +106,8 @@ private class ZhihuHtmlPostProcessor(
 
         fun identifyParagraphs(node: MarkdownNode) {
             if (node is Paragraph) {
-                node.blockAttributes = node.blockAttributes + (SEGMENT_SELECTION_BLOCK_ATTRIBUTE to (selectionBlock++).toString())
+                node.blockAttributes =
+                    node.blockAttributes + (SEGMENT_SELECTION_BLOCK_ATTRIBUTE to (selectionBlock++).toString())
             }
             if (node is ContainerNode) node.children.forEach(::identifyParagraphs)
         }
@@ -119,11 +119,9 @@ private class ZhihuHtmlPostProcessor(
 }
 
 /** Android 不加载图表引擎，保留带语言标记的原始代码围栏。 */
-private val readingMarkdownFlavour = if (platformName == "Android") {
-    ExtendedFlavour.copy(postProcessors = ExtendedFlavour.postProcessors.filterNot { it is DiagramProcessor })
-} else {
-    ExtendedFlavour
-}
+private val readingMarkdownFlavour = ExtendedFlavour.copy(
+    postProcessors = ExtendedFlavour.postProcessors.filterNot { it is DiagramProcessor },
+)
 
 fun markdownToMdAst(markdown: String): Document = MarkdownParser(readingMarkdownFlavour).parse(markdown)
 
@@ -139,7 +137,10 @@ private fun MarkdownNode.collectPreviewImageUrls(): List<String> = when (this) {
     else -> emptyList()
 }
 
-private fun HtmlConversionContext.convertNodesToBlocks(nodes: List<HtmlNode>, inheritedPid: String? = null): List<MarkdownNode> {
+private fun HtmlConversionContext.convertNodesToBlocks(
+    nodes: List<HtmlNode>,
+    inheritedPid: String? = null,
+): List<MarkdownNode> {
     val blocks = mutableListOf<MarkdownNode>()
     var currentParagraph: Paragraph? = null
 
@@ -152,6 +153,7 @@ private fun HtmlConversionContext.convertNodesToBlocks(nodes: List<HtmlNode>, in
         } else {
             extractEquationNode().also { equationNodeCache[this] = it }
         }
+
     val hasNextInlineContent = BooleanArray(nodes.size + 1)
     for (index in nodes.lastIndex downTo 0) {
         val node = nodes[index]
@@ -278,7 +280,10 @@ private fun HtmlConversionContext.convertElementToBlock(
 
         if (element.childNodeSize() == 0) {
             emptyList()
-        } else if (element.childrenSize() == 1 && element.textWithOnlyWhitespace() && element.child(0).tagName() == "br") {
+        } else if (element.childrenSize() == 1 && element.textWithOnlyWhitespace() && element
+                .child(0)
+                .tagName() == "br"
+        ) {
             emptyList()
         } else {
             val list = mutableListOf<MarkdownNode>()
@@ -294,7 +299,10 @@ private fun HtmlConversionContext.convertElementToBlock(
             }
             /** 原始 data-pid 与格式属性是选区偏移校验的依据。 */
             val paragraphAttributes = element.attributes().associate { it.key to it.value }.toMutableMap()
-            if (paragraphAttributes["data-pid"].isNullOrBlank() && inheritedPid != null) paragraphAttributes["data-pid"] = inheritedPid
+            if (paragraphAttributes["data-pid"].isNullOrBlank() && inheritedPid != null) {
+                paragraphAttributes["data-pid"] =
+                    inheritedPid
+            }
             list.filterIsInstance<Paragraph>().forEach { it.blockAttributes = paragraphAttributes }
             list
         }
@@ -304,7 +312,10 @@ private fun HtmlConversionContext.convertElementToBlock(
         listOf(
             BlockQuote().apply {
                 blockAttributes = element.attributes().associate { it.key to it.value }
-                convertNodesToBlocks(element.childNodes(), element.attr("data-pid").ifBlank { inheritedPid }).forEach(::appendChild)
+                convertNodesToBlocks(
+                    element.childNodes(),
+                    element.attr("data-pid").ifBlank { inheritedPid },
+                ).forEach(::appendChild)
             },
         )
     }
@@ -561,7 +572,10 @@ private fun HtmlConversionContext.extractInlineChildren(
     val childNodes = element.childNodes()
     return childNodes.flatMapIndexed { index, child ->
         if (child is TextNode && child.text().isBlank()) {
-            if (childNodes.take(index).any { it.hasInlineContent() } && childNodes.drop(index + 1).any { it.hasInlineContent() }) {
+            if (childNodes.take(index).any { it.hasInlineContent() } && childNodes
+                    .drop(index + 1)
+                    .any { it.hasInlineContent() }
+            ) {
                 listOf(Text(" "))
             } else {
                 emptyList()
@@ -679,21 +693,22 @@ private fun HtmlConversionContext.extractInlineNode(
             "sup" -> {
                 if (node.attr("data-draft-type") == "reference") {
                     val index = node.attr("data-numero").toInt()
-                    document.footnoteDefinitions[node.attr("data-numero")] = FootnoteDefinition(index.toString(), index).apply {
-                        appendChild(
-                            Paragraph().apply {
-                                appendChild(Text(node.attr("data-text")))
-                                val url = node.attr("data-url")
-                                if (url.isNotBlank()) {
-                                    appendChild(
-                                        Link(destination = url).apply {
-                                            appendChild(Text(url))
-                                        },
-                                    )
-                                }
-                            },
-                        )
-                    }
+                    document.footnoteDefinitions[node.attr("data-numero")] =
+                        FootnoteDefinition(index.toString(), index).apply {
+                            appendChild(
+                                Paragraph().apply {
+                                    appendChild(Text(node.attr("data-text")))
+                                    val url = node.attr("data-url")
+                                    if (url.isNotBlank()) {
+                                        appendChild(
+                                            Link(destination = url).apply {
+                                                appendChild(Text(url))
+                                            },
+                                        )
+                                    }
+                                },
+                            )
+                        }
                     listOf(FootnoteReference(index.toString(), index))
                 } else {
                     listOf(

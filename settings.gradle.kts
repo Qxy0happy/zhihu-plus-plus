@@ -33,16 +33,6 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        exclusiveContent {
-            forRepository {
-                ivy("https://github.com/WebAssembly/binaryen/releases/download") {
-                    name = "Binaryen distributions"
-                    patternLayout { artifact("version_[revision]/binaryen-version_[revision]-[classifier].[ext]") }
-                    metadataSources { artifact() }
-                }
-            }
-            filter { includeModule("com.github.webassembly", "binaryen") }
-        }
         google {
             mavenContent {
                 includeGroupAndSubgroups("androidx")

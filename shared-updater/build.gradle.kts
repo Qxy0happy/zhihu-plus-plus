@@ -24,67 +24,6 @@ plugins {
     alias(libs.plugins.compose)
     id("zhihu.formatting")
 }
-
-// 仅供尚未迁移的 Gradle jvm 变体（shared-feature-settings jvmTest）过渡使用；
-// Toolchain 模块只包含 Android 源集，此实现不进入仓库源码。
-val jvmTransitionDirectory = layout.buildDirectory.dir("generated/jvmTransition")
-val generateJvmTransition =
-    tasks.register("generateJvmTransition") {
-        val outputDirectory = jvmTransitionDirectory
-        outputs.dir(outputDirectory)
-        doLast {
-            val root = outputDirectory.get().asFile
-
-            fun write(
-                relativePath: String,
-                content: String,
-            ) {
-                val file = root.resolve(relativePath)
-                file.parentFile.mkdirs()
-                file.writeText(content)
-            }
-            write(
-                "com/github/zly2006/zhihu/updater/SystemUpdaterCompat.kt",
-                """
-                package com.github.zly2006.zhihu.updater
-
-                import androidx.compose.runtime.Composable
-                import kotlinx.coroutines.flow.MutableStateFlow
-                import kotlinx.coroutines.flow.StateFlow
-
-                private val transitionSystemUpdateState = MutableStateFlow<SystemUpdateState>(SystemUpdateState.NoUpdate)
-
-                @Composable
-                actual fun rememberWebAppCacheAction(): suspend (WebAppCacheAction) -> Unit = { error("Web cache is unavailable") }
-
-                @Composable
-                actual fun rememberSystemUpdateCanceller(): () -> Unit = {}
-
-                @Composable
-                actual fun rememberSystemUpdateState(): StateFlow<SystemUpdateState> = transitionSystemUpdateState
-
-                @Composable
-                actual fun rememberSystemUpdateChecker(auto: Boolean): suspend () -> Unit = {}
-
-                @Composable
-                actual fun rememberSystemUpdateVersionSkipper(): (String) -> Unit = {}
-
-                @Composable
-                actual fun rememberSystemUpdateDownloader(openDownloadPage: (String) -> Unit): suspend () -> Unit = {}
-
-                @Composable
-                actual fun rememberDownloadedSystemUpdateInstaller(): suspend () -> Unit = {}
-
-                actual fun resetSystemUpdateState() = Unit
-
-                actual fun setSystemUpdateError(message: String, step: UpdateStep) = Unit
-
-                actual val isApkUpdateInstallSupported: Boolean = false
-                """.trimIndent() + "\n",
-            )
-        }
-    }
-
 kotlin {
     android { namespace = "com.github.zly2006.zhihu.updater" }
     sourceSets {
@@ -109,10 +48,5 @@ kotlin {
             implementation(libs.jb.compose.ui)
             implementation(libs.androidx.core.ktx)
         }
-        val jvmMain = findByName("jvmMain") ?: error("Gradle transition convention must register jvmMain")
-        jvmMain.kotlin.setSrcDirs(emptyList<Any>())
-        jvmMain.kotlin.srcDir(jvmTransitionDirectory)
     }
 }
-
-tasks.matching { it.name == "compileKotlinJvm" }.configureEach { dependsOn(generateJvmTransition) }

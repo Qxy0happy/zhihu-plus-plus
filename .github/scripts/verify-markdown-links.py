@@ -22,7 +22,6 @@ from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[2]
 EXCLUDED_DIRS = {
-    ".agents",
     ".claude",
     ".git",
     ".gradle",

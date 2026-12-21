@@ -142,7 +142,7 @@ fun generateAppStrings(
         .sortedBy(File::getName)
     val chineseFiles = root.resolve("values-zh").listFiles { f -> f.extension == "xml" }.orEmpty()
     require(
-        englishFiles.isNotEmpty() && englishFiles.map(File::getName).toSet() == chineseFiles.map(File::getName).toSet()
+        englishFiles.isNotEmpty() && englishFiles.map(File::getName).toSet() == chineseFiles.map(File::getName).toSet(),
     ) { "English and Chinese catalog files differ" }
     val generated = linkedMapOf<String, String>()
     for (file in englishFiles) {
@@ -171,12 +171,14 @@ fun generateAppStrings(
                 }
                 val formats = (en.forms.values + zh.forms.values).map(::placeholders)
                 val params = formats.reduce { all, next ->
-                    require(next.all { (position, type) ->
-                        all[position] in listOf(
-                            null,
-                            type
-                        )
-                    }) { "${file.name}: placeholder type mismatch in $key" }
+                    require(
+                        next.all { (position, type) ->
+                            all[position] in listOf(
+                                null,
+                                type,
+                            )
+                        },
+                    ) { "${file.name}: placeholder type mismatch in $key" }
                     all + next
                 }
                 val positions = params.keys + if (en.plural) setOf(1) else emptySet()

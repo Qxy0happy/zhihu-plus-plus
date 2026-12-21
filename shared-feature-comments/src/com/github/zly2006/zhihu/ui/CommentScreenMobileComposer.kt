@@ -53,7 +53,6 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.github.zly2006.zhihu.i18n.CommentsStrings
 import com.github.zly2006.zhihu.platform.UserMessageSink
-import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.theme.LocalAppSkinTokens
 import com.github.zly2006.zhihu.ui.components.AppBottomSheet
 import com.github.zly2006.zhihu.ui.components.AppButton
@@ -103,7 +102,11 @@ internal fun CommentScreenMobileComposer(
             horizontalArrangement = Arrangement.spacedBy(AppDimens.Space8),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AppIcon(Icons.AutoMirrored.Outlined.Comment, contentDescription = null, modifier = Modifier.size(AppDimens.IconSizeMedium))
+            AppIcon(
+                Icons.AutoMirrored.Outlined.Comment,
+                contentDescription = null,
+                modifier = Modifier.size(AppDimens.IconSizeMedium),
+            )
             Text(editorTitle, style = skin.main)
         }
     }
@@ -117,7 +120,7 @@ internal fun CommentScreenMobileComposer(
             onDismissRequest = onClose,
             modifier = Modifier.testTag(COMMENT_COMPOSER_SHEET_TAG).semantics { paneTitle = editorTitle },
             sheetState = sheetState,
-            dismissOnBackPress = platformName != "Android",
+            dismissOnBackPress = false,
             containerColor = if (settingSkinIsMiuix()) Color.Unspecified else commentInputBarColor,
         ) {
             val keyboard = LocalSoftwareKeyboardController.current
@@ -135,29 +138,27 @@ internal fun CommentScreenMobileComposer(
                     }
                 }
             }
-            if (platformName == "Android") {
-                NavigationBackHandler(
-                    state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
-                    isBackEnabled = true,
-                    onBackCompleted = {
-                        // 手动切表情已释放输入焦点，IME 可见状态可能晚于面板切换更新。
-                        when {
-                            showEmojiPicker -> {
-                                onHideEmojiPicker()
-                            }
-
-                            keyboardVisible -> {
-                                focus.clearFocus(force = true)
-                                keyboard?.hide()
-                            }
-
-                            else -> {
-                                closeSheet()
-                            }
+            NavigationBackHandler(
+                state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
+                isBackEnabled = true,
+                onBackCompleted = {
+                    // 手动切表情已释放输入焦点，IME 可见状态可能晚于面板切换更新。
+                    when {
+                        showEmojiPicker -> {
+                            onHideEmojiPicker()
                         }
-                    },
-                )
-            }
+
+                        keyboardVisible -> {
+                            focus.clearFocus(force = true)
+                            keyboard?.hide()
+                        }
+
+                        else -> {
+                            closeSheet()
+                        }
+                    }
+                },
+            )
             LaunchedEffect(sheetState) {
                 sheetState.awaitReadyForInput()
                 commentInputFocusRequester.requestFocus()

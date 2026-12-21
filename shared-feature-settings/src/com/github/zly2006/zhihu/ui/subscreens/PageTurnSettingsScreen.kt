@@ -27,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.github.zly2006.zhihu.i18n.SettingsStrings
 import com.github.zly2006.zhihu.navigation.LocalNavigator
-import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.runtime.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.ui.components.AppDimens
 import com.github.zly2006.zhihu.ui.components.AppSettingsPage
@@ -53,25 +52,23 @@ val PAGE_TURN_SETTINGS_KEYS: Set<String> = setOf(
 fun PageTurnSettingsScreen(setting: String?) {
     val settings = rememberSettingsStore()
     AppSettingsPage(
-        title = if (platformName != "Android") SettingsStrings.pageTurning else SettingsStrings.einkPageTurning,
+        title = SettingsStrings.einkPageTurning,
         onBack = LocalNavigator.current.onNavigateBack,
         backTag = PAGE_TURN_SETTINGS_BACK_BUTTON_TAG,
-        highlightedKey = if (platformName != "Android" && setting == PREF_VOLUME_KEY_PAGE_TURN) PREF_SHOW_PAGE_TURN_FAB else setting.orEmpty(),
+        highlightedKey = setting.orEmpty(),
     ) {
         SettingItemGroup(
             title = SettingsStrings.pageTurning,
             footer = { Text(SettingsStrings.pageTurnScope) },
         ) {
-            if (platformName == "Android") {
-                var volumeKeyPageTurn by rememberSetting(settings, PREF_VOLUME_KEY_PAGE_TURN, false)
-                SettingItemWithSwitch(
-                    title = { Text(SettingsStrings.volumeKeyPageTurn) },
-                    description = { Text(SettingsStrings.volumeKeyPageTurnDescription) },
-                    checked = volumeKeyPageTurn,
-                    onCheckedChange = { volumeKeyPageTurn = it },
-                    settingKey = PREF_VOLUME_KEY_PAGE_TURN,
-                )
-            }
+            var volumeKeyPageTurn by rememberSetting(settings, PREF_VOLUME_KEY_PAGE_TURN, false)
+            SettingItemWithSwitch(
+                title = { Text(SettingsStrings.volumeKeyPageTurn) },
+                description = { Text(SettingsStrings.volumeKeyPageTurnDescription) },
+                checked = volumeKeyPageTurn,
+                onCheckedChange = { volumeKeyPageTurn = it },
+                settingKey = PREF_VOLUME_KEY_PAGE_TURN,
+            )
 
             var pageTurnSwitchAnswer by rememberSetting(
                 settings,
@@ -101,7 +98,8 @@ fun PageTurnSettingsScreen(setting: String?) {
                 description = { Text(SettingsStrings.pageTurnDistanceDescription(pageTurnPercent)) },
                 settingKey = PREF_PAGE_TURN_PERCENT,
                 bottomAction = {
-                    val slider = rememberSliderState(value = pageTurnPercent.toFloat(), steps = 9, trackRange = 50f..100f)
+                    val slider =
+                        rememberSliderState(value = pageTurnPercent.toFloat(), steps = 9, trackRange = 50f..100f)
                     slider.value = pageTurnPercent.toFloat()
                     AppSlider(
                         state = slider,

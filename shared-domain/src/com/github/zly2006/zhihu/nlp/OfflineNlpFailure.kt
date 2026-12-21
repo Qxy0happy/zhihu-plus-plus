@@ -32,15 +32,6 @@ enum class OfflineNlpErrorCode {
     CLOSE_FAILED,
     RULE_FAILED,
     ANDROID_SEPARATE,
-    WINDOWS_ARCH,
-    LINUX_ARCH,
-    MACOS_ARCH,
-    MACOS_VERSION,
-    JVM_OS,
-    HTTPS_REQUIRED,
-    WEB_RUNTIME_UNSUPPORTED,
-    WEB_STORAGE_UNSUPPORTED,
-    WEB_SYNC_STORAGE_UNSUPPORTED,
     INVALID_MODEL,
     INVALID_SOURCE,
     INVALID_TOKENIZER,
@@ -96,15 +87,6 @@ data class OfflineNlpFailure(
             OfflineNlpErrorCode.CLOSE_FAILED -> OfflineNlpStrings.closeFailed
             OfflineNlpErrorCode.RULE_FAILED -> OfflineNlpStrings.ruleFailed
             OfflineNlpErrorCode.ANDROID_SEPARATE -> OfflineNlpStrings.androidSeparate
-            OfflineNlpErrorCode.WINDOWS_ARCH -> OfflineNlpStrings.windowsArch
-            OfflineNlpErrorCode.LINUX_ARCH -> OfflineNlpStrings.linuxArch
-            OfflineNlpErrorCode.MACOS_ARCH -> OfflineNlpStrings.macosArch
-            OfflineNlpErrorCode.MACOS_VERSION -> OfflineNlpStrings.macosVersion(currentVersion)
-            OfflineNlpErrorCode.JVM_OS -> OfflineNlpStrings.jvmOs
-            OfflineNlpErrorCode.HTTPS_REQUIRED -> OfflineNlpStrings.httpsRequired
-            OfflineNlpErrorCode.WEB_RUNTIME_UNSUPPORTED -> OfflineNlpStrings.webRuntimeUnsupported
-            OfflineNlpErrorCode.WEB_STORAGE_UNSUPPORTED -> OfflineNlpStrings.webStorageUnsupported
-            OfflineNlpErrorCode.WEB_SYNC_STORAGE_UNSUPPORTED -> OfflineNlpStrings.webSyncStorageUnsupported
             OfflineNlpErrorCode.INVALID_MODEL -> OfflineNlpStrings.invalidModel
             OfflineNlpErrorCode.INVALID_SOURCE -> OfflineNlpStrings.invalidSource
             OfflineNlpErrorCode.INVALID_TOKENIZER -> OfflineNlpStrings.invalidTokenizer

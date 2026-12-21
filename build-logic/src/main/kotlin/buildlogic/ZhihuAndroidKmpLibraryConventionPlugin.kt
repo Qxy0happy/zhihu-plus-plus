@@ -18,7 +18,6 @@
 package buildlogic
 
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
-import com.android.build.api.variant.KotlinMultiplatformAndroidComponentsExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalogsExtension
@@ -70,9 +69,6 @@ class ZhihuAndroidKmpLibraryConventionPlugin : Plugin<Project> {
             kmp.jvmToolchain(jvmVersion.toInt())
             kmp.compilerOptions.freeCompilerArgs.add("-Xexpect-actual-classes")
             project.plugins.withId("com.android.kotlin.multiplatform.library") {
-                val androidComponents =
-                    project.extensions.getByType(KotlinMultiplatformAndroidComponentsExtension::class.java)
-                val androidBootClasspath = project.files(androidComponents.sdkComponents.bootClasspath)
                 kmp.targets.withType(KotlinMultiplatformAndroidLibraryTarget::class.java).configureEach { target ->
                     target.compileSdk {
                         version = release(compileSdk) { minorApiLevel = compileSdkMinor }
@@ -80,23 +76,6 @@ class ZhihuAndroidKmpLibraryConventionPlugin : Plugin<Project> {
                     target.minSdk = 27
                     target.compilerOptions.jvmTarget.set(JvmTarget.fromTarget(jvmVersion))
                     target.withHostTest {}
-                }
-                // 尚未迁移的共享模块仍声明 jvm 目标并依赖本模块；过渡期保留仅供 Gradle 测试消费的 jvm 变体。
-                kmp.jvm()
-                kmp.sourceSets.configureEach { sourceSet ->
-                    when (sourceSet.name) {
-                        "jvmMain" -> {
-                            sourceSet.kotlin.srcDir("src@android")
-                            sourceSet.dependencies {
-                                compileOnly(androidBootClasspath)
-                                runtimeOnly(androidBootClasspath)
-                            }
-                        }
-
-                        else -> {
-                            Unit
-                        }
-                    }
                 }
             }
             kmp.sourceSets.configureEach { sourceSet ->
@@ -116,10 +95,6 @@ class ZhihuAndroidKmpLibraryConventionPlugin : Plugin<Project> {
 
                     "androidHostTest" -> {
                         sourceSet.kotlin.srcDir("test@android")
-                    }
-
-                    else -> {
-                        Unit
                     }
                 }
             }

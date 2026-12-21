@@ -1,4 +1,4 @@
-# 共享 KMP 模块的公共 Toolchain 配置，对应 Gradle 的 zhihu.kmp-conventions。
+# 共享 KMP 模块的公共 Toolchain 配置。
 settings:
   jvm:
     jdk:

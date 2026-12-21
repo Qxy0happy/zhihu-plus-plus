@@ -21,13 +21,6 @@
       "source": "singleton11/kotlin-toolchain-skills",
       "sourceType": "github"
     },
-    "kotlin-backend-jpa-entity-mapping": {
-      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
-      "computedHash": "2e4d466161290e85e00266eb67830f11bc0519a64d5a0459893a59319c97b5d6",
-      "skillPath": "skills/kotlin-backend-jpa-entity-mapping/SKILL.md",
-      "source": "Kotlin/kotlin-agent-skills",
-      "sourceType": "github"
-    },
     "kotlin-toolchain": {
       "commit": "cf03da39a3339a74c6ab5d6139cb5aa970e9db94",
       "computedHash": "506f2ea93363092642a8b09b01c0342fe0ef07c96478c2ef37b0cf91c540a8cb",
@@ -46,48 +39,6 @@
       "commit": "698af2dc51df8052a29284f14e6494805c23989d",
       "computedHash": "c5f205c9d223b1711e81e2dd3b56d02d24894507466582f987ded45ffd9a3d19",
       "skillPath": "skills/kotlin-tooling-agp9-migration/SKILL.md",
-      "source": "Kotlin/kotlin-agent-skills",
-      "sourceType": "github"
-    },
-    "kotlin-tooling-gradle-to-kotlin-toolchain-plugin": {
-      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
-      "computedHash": "cbf37b49faac95021ed1885cf438d63967d3807b969cbb4b04a8d65f99f0bf47",
-      "skillPath": "skills/kotlin-tooling-gradle-to-kotlin-toolchain-plugin/SKILL.md",
-      "source": "Kotlin/kotlin-agent-skills",
-      "sourceType": "github"
-    },
-    "kotlin-tooling-gradle-to-kotlin-toolchain-project": {
-      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
-      "computedHash": "8ee7b8498b8899ff1b2546535e5505528b084ac145e56cc33dcca4e96fe83a26",
-      "skillPath": "skills/kotlin-tooling-gradle-to-kotlin-toolchain-project/SKILL.md",
-      "source": "Kotlin/kotlin-agent-skills",
-      "sourceType": "github"
-    },
-    "kotlin-tooling-immutable-collections-0-5-x-migration": {
-      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
-      "computedHash": "fc7f89299011414be787c09cf6411fff8a0a02439990cd0f988955138544bf7d",
-      "skillPath": "skills/kotlin-tooling-immutable-collections-0-5-x-migration/SKILL.md",
-      "source": "Kotlin/kotlin-agent-skills",
-      "sourceType": "github"
-    },
-    "kotlin-tooling-java-to-kotlin": {
-      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
-      "computedHash": "b3d737fa5ac816428e240a84cc2ac2b19d406ffece09ece8e7cf0618881de466",
-      "skillPath": "skills/kotlin-tooling-java-to-kotlin/SKILL.md",
-      "source": "Kotlin/kotlin-agent-skills",
-      "sourceType": "github"
-    },
-    "kotlin-tooling-kotlin-toolchain": {
-      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
-      "computedHash": "4a7a86b17bbc19c0e8d4a1e8060e465ae29cf2fda38e2876237e6fe37d1ba2fe",
-      "skillPath": "skills/kotlin-tooling-kotlin-toolchain/SKILL.md",
-      "source": "Kotlin/kotlin-agent-skills",
-      "sourceType": "github"
-    },
-    "kotlin-tooling-kotlin-toolchain-plugin-authoring": {
-      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
-      "computedHash": "d3c02b1b5ccb8ba437abb609f1e1826206cd42b03bf54e144eba5c7dbf26743b",
-      "skillPath": "skills/kotlin-tooling-kotlin-toolchain-plugin-authoring/SKILL.md",
       "source": "Kotlin/kotlin-agent-skills",
       "sourceType": "github"
     }

@@ -377,18 +377,6 @@ private fun SystemUpdateSummary(state: SystemUpdateState) {
             )
         }
 
-        is SystemUpdateState.Web -> {
-            val candidate = state.snapshot.candidate
-            if (candidate == null) {
-                Text(ReaderStrings.systemUpdatesDescription)
-            } else {
-                Text(
-                    ReaderStrings.updateAvailable(candidate.versionName),
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-        }
-
         is SystemUpdateState.Downloading -> {
             Text(ReaderStrings.updateDownloading(state.update.version))
         }

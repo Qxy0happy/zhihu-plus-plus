@@ -40,7 +40,6 @@ import com.github.zly2006.zhihu.markdown.rememberDefaultMarkdownMath
 import com.github.zly2006.zhihu.navigation.Account
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.platform.defaultAnswerSwitchMode
-import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.runtime.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.runtime.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.ui.ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY
@@ -127,11 +126,20 @@ fun ReadingSettingsScreen(
 
     val highlightedKey = when {
         setting == PREF_FONT_SIZE -> "fontScale"
-        setting in setOf(WEBVIEW_CUSTOM_FONT_NAME_PREFERENCE_KEY, WEBVIEW_HARDWARE_ACCELERATION_PREFERENCE_KEY) && !useWebView -> ARTICLE_USE_WEBVIEW_PREFERENCE_KEY
+
+        setting in setOf(
+            WEBVIEW_CUSTOM_FONT_NAME_PREFERENCE_KEY,
+            WEBVIEW_HARDWARE_ACCELERATION_PREFERENCE_KEY,
+        ) && !useWebView -> ARTICLE_USE_WEBVIEW_PREFERENCE_KEY
+
         setting == "autoHideSkipAnswerButton" && !settings.getBoolean("buttonSkipAnswer", true) -> "buttonSkipAnswer"
+
         setting == CUSTOM_MATH_FONTS_KEY || setting == SELECTED_MATH_FONT_KEY -> SELECTED_MATH_FONT_KEY
+
         setting == PREF_BLOCK_SPACING && useWebView -> ARTICLE_USE_WEBVIEW_PREFERENCE_KEY
+
         setting == ANSWER_SWITCH_SENSITIVITY_PREFERENCE_KEY && answerSwitchMode == "off" -> ANSWER_SWITCH_MODE_PREFERENCE_KEY
+
         else -> setting.orEmpty()
     }
 
@@ -195,7 +203,8 @@ fun ReadingSettingsScreen(
                     AppSlider(
                         state = slider,
                         onValueChange = {
-                            val level = contentFontSizeLevels[it.roundToInt().coerceIn(0, contentFontSizeLevels.lastIndex)]
+                            val level =
+                                contentFontSizeLevels[it.roundToInt().coerceIn(0, contentFontSizeLevels.lastIndex)]
                             if (level != storedFontSize) storedFontSize = level
                         },
                         modifier = Modifier.fillMaxWidth().padding(top = AppDimens.Space8),
@@ -387,18 +396,12 @@ fun ReadingSettingsScreen(
             val showPageTurnFab by rememberSetting(settings, PREF_SHOW_PAGE_TURN_FAB, false)
             SettingItem(
                 modifier = Modifier.testTag(READING_LAYOUT_SETTINGS_PAGE_TURN_TAG),
-                title = { Text(if (platformName != "Android") SettingsStrings.pageTurning else SettingsStrings.einkPageTurning) },
+                title = { Text(SettingsStrings.einkPageTurning) },
                 description = {
                     Text(
-                        (
-                            if (platformName == "Android") {
-                                SettingsStrings.pageTurnSummary(
-                                    if (volumeKeyPageTurn) SettingsStrings.enabled else SettingsStrings.off,
-                                    if (showPageTurnFab) SettingsStrings.show else SettingsStrings.hide,
-                                )
-                            } else {
-                                SettingsStrings.pageTurnButtonsSummary(if (showPageTurnFab) SettingsStrings.show else SettingsStrings.hide)
-                            }
+                        SettingsStrings.pageTurnSummary(
+                            if (volumeKeyPageTurn) SettingsStrings.enabled else SettingsStrings.off,
+                            if (showPageTurnFab) SettingsStrings.show else SettingsStrings.hide,
                         ) + if (useWebView) SettingsStrings.webviewPageTurnNote else "",
                     )
                 },
@@ -457,7 +460,11 @@ fun ReadingSettingsScreen(
                     )
                 }
 
-                var hardwareAcceleration by rememberSetting(settings, WEBVIEW_HARDWARE_ACCELERATION_PREFERENCE_KEY, true)
+                var hardwareAcceleration by rememberSetting(
+                    settings,
+                    WEBVIEW_HARDWARE_ACCELERATION_PREFERENCE_KEY,
+                    true,
+                )
                 AnimatedVisibility(visible = articleUseWebview) {
                     SettingItemWithSwitch(
                         modifier = Modifier.testTag(APPEARANCE_SETTINGS_WEBVIEW_OPTIONS_TAG),
@@ -485,8 +492,9 @@ private fun ReadingTypographyPreview(
     lineHeight: Int,
     blockSpacing: Int,
 ) {
-    val previewHtml = SettingsStrings.typographyPreviewFirst + SettingsStrings.typographyPreviewSecond + SettingsStrings.typographyPreviewThird +
-        """<p><img src="https://www.zhihu.com/equation?tex=x%5E2%20%2B%20y%5E2%20%3D%20z%5E2"/></p><p><img eeimg="2" src="https://www.zhihu.com/equation?tex=%5Cint_0%5E1%20x%5E2%5C%2Cdx%20%3D%20%5Cfrac%7B1%7D%7B3%7D"/></p>"""
+    val previewHtml =
+        SettingsStrings.typographyPreviewFirst + SettingsStrings.typographyPreviewSecond + SettingsStrings.typographyPreviewThird +
+            """<p><img src="https://www.zhihu.com/equation?tex=x%5E2%20%2B%20y%5E2%20%3D%20z%5E2"/></p><p><img eeimg="2" src="https://www.zhihu.com/equation?tex=%5Cint_0%5E1%20x%5E2%5C%2Cdx%20%3D%20%5Cfrac%7B1%7D%7B3%7D"/></p>"""
     val document = remember(previewHtml) { htmlToMdAst(previewHtml) }
     val math = rememberDefaultMarkdownMath(document)
     val style = readingMarkdownStyle(fontSize, lineHeight, blockSpacing, math)
