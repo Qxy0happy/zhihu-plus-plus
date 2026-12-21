@@ -5,10 +5,12 @@ modules:
   - shared-domain
   - shared-editor
   - shared-export
+  - shared-feature-feed
   - shared-local-db
   - shared-reading
   - shared-runtime
   - shared-storage-api
+  - shared-ui-base
   - shared-ui-components
   - shared-updater
 

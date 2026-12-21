@@ -7,11 +7,11 @@
 - [路由与参数](../shared-core/src/com/github/zly2006/zhihu/navigation/NavDestination.kt)、[目的地分类](../shared-core/src/com/github/zly2006/zhihu/navigation/NavDestinationClassification.kt)。
 - [访问导航](../shared-ui-components/src/com/github/zly2006/zhihu/ui/navigation/)、[账号与访问状态](../shared-ui-components/src/com/github/zly2006/zhihu/ui/state/)、[平台 UI 接线](../shared-ui-components/src/com/github/zly2006/zhihu/ui/platform/) 属于应用组件层。只有 `AppNavEntry` 是框架栈键；业务目标不依赖导航框架。
 - [主壳](../shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/ZhihuMain.kt)：主栈、详情栈、主 pager 和分栏；导航偏好状态同属 `shared` 的 [ZhihuMainPreferences](../shared/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/ZhihuMainPreferences.kt)。Android 宿主向主壳提供同一个 `ZhihuMainNavigationCoordinator` 处理路由提交，并接入窗口、通知和生命周期。布局和路由共用两栈事实读取；导航动作读取当前栈，沿用渲染时的窗口约束。
-- 功能模块注册业务路由：[搜索](../shared-feature-feed/src/commonMain/kotlin/com/github/zly2006/zhihu/navigation/FeedNavEntries.kt)、[内容与创作](../shared-feature-content/src/commonMain/kotlin/com/github/zly2006/zhihu/navigation/ContentNavEntries.kt)、[账号、设置与通知](../shared-feature-settings/src/commonMain/kotlin/com/github/zly2006/zhihu/navigation/SettingsNavEntries.kt)。
+- 功能模块注册业务路由：[搜索](../shared-feature-feed/src/com/github/zly2006/zhihu/navigation/FeedNavEntries.kt)、[内容与创作](../shared-feature-content/src/commonMain/kotlin/com/github/zly2006/zhihu/navigation/ContentNavEntries.kt)、[账号、设置与通知](../shared-feature-settings/src/commonMain/kotlin/com/github/zly2006/zhihu/navigation/SettingsNavEntries.kt)。
 - [基础控件](../shared-design-system/src/com/github/zly2006/zhihu/ui/components/)与[主题和 token](../shared-design-system/src/com/github/zly2006/zhihu/theme/)属于纯设计系统，不读取业务设置或账号；[应用组件](../shared-ui-components/src/com/github/zly2006/zhihu/ui/components/)负责设置绑定、页面可见性与消息接入。
 - [图片保存与分享](../shared-ui-components/src/com/github/zly2006/zhihu/ui/platform/ImageDelivery.kt)由 UI 平台层装配，入口显式传入原账号 Client；Android 独立图片窗口也通过参数传入，不假定新 Compose 树继承账号注入。Android WebView 的图片菜单复用同一组账号绑定回调，不自行启动全局任务。
 - [URL 与剪贴板工厂](../shared-ui-components/src/com/github/zly2006/zhihu/ui/platform/PlatformUiActions.kt)属于 UI 接线；[窗口消息](../shared-runtime/src/com/github/zly2006/zhihu/runtime/platform/WindowUserMessages.kt)、[设置 Compose 入口](../shared-runtime/src/com/github/zly2006/zhihu/runtime/platform/SettingsComposition.kt)、[构建信息](../shared-runtime/src/com/github/zly2006/zhihu/runtime/platform/AppBuildInfo.kt)和[文件导入](../shared-runtime/src/com/github/zly2006/zhihu/runtime/platform/FileImport.kt)属于 runtime 装配。业务对象接收接口，不从这些组合入口取得宿主；独立窗口继续显式提供消息和账号上下文。
-- [设置页面](../shared-feature-settings/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/subscreens/)、[正文渲染](../shared-ui-base/src/commonMain/kotlin/com/github/zly2006/zhihu/markdown/)、[应用更新](../shared-updater/src/com/github/zly2006/zhihu/updater/)。基础页面的平台声明按 [阅读 UI](../shared-ui-base/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/ReaderUi.kt)、[评论文字能力](../shared-ui-base/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/CommentTextPlatform.kt) 分文件；保留其共享 UI 包，不与 runtime、export 或 updater 的实现命名空间混用。
+- [设置页面](../shared-feature-settings/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/subscreens/)、[正文渲染](../shared-ui-base/src/com/github/zly2006/zhihu/markdown/)、[应用更新](../shared-updater/src/com/github/zly2006/zhihu/updater/)。基础页面的平台声明按 [阅读 UI](../shared-ui-base/src/com/github/zly2006/zhihu/ui/ReaderUi.kt)、[评论文字能力](../shared-ui-base/src/com/github/zly2006/zhihu/ui/CommentTextPlatform.kt) 分文件；保留其共享 UI 包，不与 runtime、export 或 updater 的实现命名空间混用。
 
 查调用方时覆盖所有共享模块，不只搜 `shared`：
 
@@ -69,7 +69,7 @@ rg '<组件名或 preference key>' app shared* -g '*.kt' -g '!**/build/**'
 
 ## 评论发送
 
-- [评论功能](../shared-feature-comments/) 持有窗口、编辑和线程状态；正文通过 [CommentPanel](../shared-ui-base/src/commonMain/kotlin/com/github/zly2006/zhihu/ui/comments/CommentPanel.kt) 请求展示。普通面板保留原位以接收深链和保存草稿；Markdown 预览不装配评论，段评收到真实目标后才装配。
+- [评论功能](../shared-feature-comments/) 持有窗口、编辑和线程状态；正文通过 [CommentPanel](../shared-ui-base/src/com/github/zly2006/zhihu/ui/comments/CommentPanel.kt) 请求展示。普通面板保留原位以接收深链和保存草稿；Markdown 预览不装配评论，段评收到真实目标后才装配。
 - 手机和平板只显示“写评论／写回复”入口，点开才展开编辑面板；同一编辑会话保持其呈现方式。
 - 评论编辑器的发件账号选择器仅以真实名称标识账号，已选入口及展开菜单（当前账号和关联身份）均不显示头像；长名称在有限宽度内单行省略，保留完整无障碍名称，并为展开箭头、选中勾选留出空间，不挤占发送设置。保留选中态，不影响其他区域头像或全局账号切换。选择账号不修改全局登录状态或草稿，只在发送时使用所选身份。
 - 「默认同步」是设备设置，取消勾选同时关闭默认；段评不发送同步选项。账号绑定的附件不能静默改投其他身份。

@@ -15,11 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import buildlogic.configureAppleTargets
-
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    id("zhihu.kmp-conventions")
+    id("zhihu.android-kmp-library")
     alias(libs.plugins.kotlin.plugin.compose)
     alias(libs.plugins.kotlin.plugin.serialization)
     alias(libs.plugins.android.kmp.library)
@@ -29,13 +27,7 @@ plugins {
 
 kotlin {
     android { namespace = "com.github.zly2006.zhihu.feature.feed" }
-    jvm()
-    configureAppleTargets()
-    applyDefaultHierarchyTemplate()
     sourceSets {
-        val jvmAndAndroidMain = create("jvmAndAndroidMain") { dependsOn(commonMain.get()) }
-        androidMain.get().dependsOn(jvmAndAndroidMain)
-        jvmMain.get().dependsOn(jvmAndAndroidMain)
         commonMain.dependencies {
             implementation(project(":shared-ui-base"))
             implementation(project(":shared-reading"))
@@ -57,5 +49,16 @@ kotlin {
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.kotlinx.json)
         }
+        val jvmMain = findByName("jvmMain") ?: error("Gradle transition convention must register jvmMain")
+        // 保留 Compose resources 为 jvm 过渡变体生成的资源访问器与收集器。
+        jvmMain.kotlin.srcDir(layout.buildDirectory.dir("generated/compose/resourceGenerator/kotlin/jvmMainResourceAccessors"))
+        jvmMain.kotlin.srcDir(layout.buildDirectory.dir("generated/compose/resourceGenerator/kotlin/jvmMainResourceCollectors"))
     }
+}
+
+tasks.matching { it.name == "compileKotlinJvm" }.configureEach {
+    dependsOn(
+        "generateResourceAccessorsForJvmMain",
+        "generateActualResourceCollectorsForJvmMain",
+    )
 }
