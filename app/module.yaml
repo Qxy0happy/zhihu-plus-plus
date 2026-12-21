@@ -17,8 +17,8 @@ settings:
       minorApiLevel: 2
     minSdk: 27
     targetSdk: 35
-    versionCode: 752
-    versionName: 0.32.1
+    versionCode: 753
+    versionName: 0.33.0
     signing:
       enabled: true
       propertiesFile: ../build/signing/keystore.properties
