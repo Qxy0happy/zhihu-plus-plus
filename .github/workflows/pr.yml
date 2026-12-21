@@ -49,10 +49,10 @@ jobs:
               case "$path" in
                 README.md|CONTRIBUTING.md|CHANGELOG.md|CLAUDE.md|AGENTS.md|docs/*.md|.agents/skills/*.md|.github/PULL_REQUEST_TEMPLATE.md)
                   : ;;
-                app/src/main/java/com/github/zly2006/zhihu/nlp/*|rs-hf-tokenizer/*|sentence_embeddings/*)
+                app/src/com/github/zly2006/zhihu/nlp/*|rs-hf-tokenizer/*|sentence_embeddings/*|plugins/android-glue/*)
                   docs_only=false
                   rust=true ;;
-                app/src/*|shared*/src/*)
+                app/src/*|shared*/src/*|plugins/quality/*|tools/generate_android_licenses.py|project.yaml)
                   docs_only=false ;;
                 *)
                   docs_only=false
@@ -90,25 +90,36 @@ jobs:
           java-version: "25"
           problem-matcher: true
 
-      - name: Change wrapper permissions
-        run: chmod +x ./gradlew
-
       - name: Prepare build inputs
         uses: ./.github/actions/setup-build-inputs
 
+      - name: Verify Android license manifest
+        run: python3 -I tools/generate_android_licenses.py --check
+
       - name: Check formatting and build debug APK
-        run: ./gradlew ktlintCheck :app:assembleDebug --continue --max-workers=2
+        run: |
+          set -euo pipefail
+          ./kotlin check ktlintCheck
+          ./kotlin build -m app -v debug
 
       - name: Prepare debug APK
         run: |
+          set -euo pipefail
+          apk="$(find build/tasks/_app_buildAndroidDebug -type f -name '*-debug.apk' | sort | head -n 1)"
+          if [[ -z "$apk" || ! -s "$apk" ]]; then
+            echo "Debug APK not found under build/tasks/_app_buildAndroidDebug" >&2
+            exit 1
+          fi
           mkdir -p app/build/upload
-          cp app/build/outputs/apk/debug/app-debug.apk app/build/upload/zhihu++-debug.apk
+          cp "$apk" app/build/upload/zhihu++-debug.apk
+          echo "Debug APK: $apk"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
         with:
           name: PR Debug artifacts
-          path: app/build/upload/
+          path: app/build/upload/zhihu++-debug.apk
+          if-no-files-found: error
 
   unit-tests:
     name: Application JVM regressions
@@ -126,42 +137,20 @@ jobs:
           java-version: "25"
           problem-matcher: true
 
-      - name: Change wrapper permissions
-        run: chmod +x ./gradlew
-
       - name: Prepare build inputs
         uses: ./.github/actions/setup-build-inputs
 
-      - name: Run application regressions
+      - name: Run shared module tests
+        run: ./kotlin test
+
+      - name: Verify test results
         run: |
           set -euo pipefail
-          toolchain_args=()
-          tasks=()
-          reports=()
-          for build_script in shared/build.gradle.kts shared-*/build.gradle.kts; do
-            [[ -f "$build_script" ]] || continue
-            module="${build_script%%/*}"
-            if [[ -f "$module/module.yaml" ]]; then
-              if [[ -n "$(find "$module/test" "$module/test@android" -type f \( -name '*.kt' -o -name '*.java' \) -print -quit 2>/dev/null)" ]]; then
-                toolchain_args+=(-m "$module")
-                reports+=("build/reports/$module/android")
-              else
-                printf '%s\n' "$module:Toolchain test: NO-SOURCE，不计为测试通过" >> "$GITHUB_STEP_SUMMARY"
-              fi
-            elif [[ -n "$(find "$module/src" -type f \( -path '*/commonTest/*' -o -path '*/jvmTest/*' \) \( -name '*.kt' -o -name '*.java' \) -print -quit)" ]]; then
-              tasks+=(":$module:jvmTest")
-              reports+=("$module/build/test-results/jvmTest")
-            else
-              printf '%s\n' "$module:jvmTest: NO-SOURCE，不计为测试通过" >> "$GITHUB_STEP_SUMMARY"
-            fi
-          done
-          if (( ${#toolchain_args[@]} > 0 )); then
-            ./kotlin test "${toolchain_args[@]}"
-          fi
-          if (( ${#tasks[@]} > 0 )); then
-            ./gradlew "${tasks[@]}" --continue --max-workers=2 --no-configuration-cache
-          fi
-          python3 -I .github/scripts/verify-test-results.py "${reports[@]}"
+          python3 -I .github/scripts/verify-test-results.py \
+            build/reports/shared-core/android \
+            build/reports/shared-domain/android \
+            build/reports/shared-updater/android \
+            build/reports/shared-feature-settings/android
 
       - name: Upload test reports
         if: always()
@@ -169,9 +158,10 @@ jobs:
         with:
           name: PR Test Reports
           path: |
-            shared*/build/reports
-            shared*/build/test-results
-            build/reports/shared*
+            build/reports/shared-core/android
+            build/reports/shared-domain/android
+            build/reports/shared-updater/android
+            build/reports/shared-feature-settings/android
           if-no-files-found: error
 
   rust-verification:
@@ -190,30 +180,11 @@ jobs:
           java-version: "25"
           problem-matcher: true
 
-      - name: Change wrapper permissions
-        run: chmod +x ./gradlew
-
       - name: Prepare build inputs
         uses: ./.github/actions/setup-build-inputs
 
-      - name: Install Android NDK
-        run: |
-          sdkmanager --install "ndk;29.0.14206865"
-          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/29.0.14206865" >> "$GITHUB_ENV"
-          printf 'ANDROID_NDK_ROOT=%s/ndk/29.0.14206865\n' "$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
-
-      - name: Setup Rust
-        uses: actions-rust-lang/setup-rust-toolchain@v1
-        with:
-          override: true
-
-      - name: Add Rust components and Android targets
-        run: |
-          rustup component add rustfmt clippy
-          rustup target add aarch64-linux-android x86_64-linux-android
-
-      - name: Install cargo-ndk
-        run: cargo install cargo-ndk --locked
+      - name: Add Rust formatting and lint components
+        run: rustup component add rustfmt clippy
 
       - name: Check Rust formatting and lints
         working-directory: rs-hf-tokenizer
@@ -223,42 +194,36 @@ jobs:
           cargo fmt --all -- --check
           cargo clippy --locked --all-targets -- -D warnings
 
-      - name: Build tokenizer AAR and test APK
-        if: ${{ !cancelled() }}
-        id: tokenizer_apks
-        run: ./gradlew :sentence_embeddings:assembleDebug :sentence_embeddings:assembleDebugAndroidTest --max-workers=2
+      - name: Build debug app
+        run: ./kotlin build -m app -v debug
 
       - name: Enable KVM
-        if: ${{ !cancelled() && steps.tokenizer_apks.outcome == 'success' }}
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
       - name: Test HFTokenizer JNI on emulator
-        if: ${{ !cancelled() && steps.tokenizer_apks.outcome == 'success' }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 36
           arch: x86_64
           target: default
           profile: pixel_7
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -no-audio -no-boot-anim
           disable-animations: true
-          script: ./gradlew :sentence_embeddings:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.ml.shubham0204.sentence_embeddings.HFTokenizerInstrumentedTest --max-workers=2
+          script: python3 -I tools/run_android_instrumentation.py
 
       - name: Verify JNI tests ran
-        if: ${{ !cancelled() && steps.tokenizer_apks.outcome == 'success' }}
-        run: python3 -I .github/scripts/verify-test-results.py sentence_embeddings/build/outputs/androidTest-results --class-name com.ml.shubham0204.sentence_embeddings.HFTokenizerInstrumentedTest
+        if: ${{ !cancelled() }}
+        run: python3 -I .github/scripts/verify-test-results.py build/reports/instrumentation --class-name com.ml.shubham0204.sentence_embeddings.HFTokenizerInstrumentedTest
 
       - name: Upload JNI test reports
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: HFTokenizer JNI Test Reports
-          path: |
-            sentence_embeddings/build/reports/androidTests/**
-            sentence_embeddings/build/outputs/androidTest-results/**
+          path: build/reports/instrumentation/**
           if-no-files-found: error
 
   # 保留 job ID 与显示名称以兼容分支保护；此作业聚合所选检查，不运行应用设备测试。

@@ -1,12 +1,8 @@
 name: Prepare build inputs
-description: 配置 Gradle、Python 与 Android SDK
+description: 配置 Python、Android SDK/NDK 与 Rust 构建输入
 runs:
   using: composite
   steps:
-    - name: Set up Gradle
-      uses: gradle/actions/setup-gradle@v5
-      with:
-        cache-read-only: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
     - name: Set up Python
       uses: actions/setup-python@v7
       with:
@@ -14,4 +10,30 @@ runs:
     - name: Set up Android SDK
       uses: android-actions/setup-android@v4
       with:
-        packages: platform-tools
+        packages: "platform-tools platforms;android-37.2 build-tools;37.0.0 ndk;29.0.14206865"
+    - name: Export Android environment
+      shell: bash
+      run: |
+        set -euo pipefail
+        sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+        if [[ -z "$sdk" ]]; then
+          echo "Android SDK environment is not set" >&2
+          exit 1
+        fi
+        echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+        echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
+        echo "ANDROID_NDK_HOME=$sdk/ndk/29.0.14206865" >> "$GITHUB_ENV"
+        echo "ANDROID_NDK_ROOT=$sdk/ndk/29.0.14206865" >> "$GITHUB_ENV"
+    - name: Set up Rust
+      uses: actions-rust-lang/setup-rust-toolchain@v1
+      with:
+        override: true
+    - name: Add Android Rust targets
+      shell: bash
+      run: rustup target add aarch64-linux-android x86_64-linux-android
+    - name: Install cargo-ndk
+      shell: bash
+      run: |
+        set -euo pipefail
+        cargo install cargo-ndk --locked
+        echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"

@@ -29,7 +29,11 @@ import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.deleteRecursively
 
 private fun gitHash(projectRoot: String): String {
-    System.getenv("ZHIHU_GIT_HASH")?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
+    System
+        .getenv("ZHIHU_GIT_HASH")
+        ?.trim()
+        ?.takeIf { it.isNotEmpty() }
+        ?.let { return it }
     return try {
         val process =
             ProcessBuilder("git", "--no-replace-objects", "rev-parse", "--short=7", "HEAD")
@@ -37,9 +41,11 @@ private fun gitHash(projectRoot: String): String {
                 .redirectError(ProcessBuilder.Redirect.DISCARD)
                 .apply {
                     environment().keys.filter { it.startsWith("GIT_") }.forEach { environment().remove(it) }
-                }
-                .start()
-        val stdout = process.inputStream.bufferedReader().use { it.readText() }.trim()
+                }.start()
+        val stdout = process.inputStream
+            .bufferedReader()
+            .use { it.readText() }
+            .trim()
         val exitCode = process.waitFor()
         if (exitCode == 0 && stdout.isNotEmpty()) stdout else "unknown"
     } catch (_: Exception) {
@@ -55,7 +61,10 @@ private fun copyExternalResources(source: Path, target: Path) {
             if (relative.map { it.toString() }.any { it.startsWith(".") }) return@forEach
             val destination = target.resolve(relative.toString())
             when {
-                Files.isDirectory(path) -> Files.createDirectories(destination)
+                Files.isDirectory(path) -> {
+                    Files.createDirectories(destination)
+                }
+
                 Files.isRegularFile(path) -> {
                     Files.createDirectories(destination.parent)
                     Files.copy(path, destination, StandardCopyOption.REPLACE_EXISTING)

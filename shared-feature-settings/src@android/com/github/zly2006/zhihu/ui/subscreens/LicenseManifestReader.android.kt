@@ -32,7 +32,7 @@ actual fun rememberLicenseManifestReader(): suspend () -> String {
     return remember(context) {
         {
             withContext(Dispatchers.IO) {
-                /** 清单属于 app 变体资源，此模块没有其 R 类，直接从 APK assets 读取。 */
+                // 清单属于 app 变体资源，此模块没有其 R 类，直接从 APK assets 读取。
                 try {
                     context.assets
                         .open("aboutlibraries.json")

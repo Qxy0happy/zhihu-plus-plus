@@ -86,3 +86,5 @@ dependencies:
 plugins:
   zhihu-android-glue:
     enabled: true
+  zhihu-quality:
+    enabled: true

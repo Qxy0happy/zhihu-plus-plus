@@ -14,3 +14,7 @@ dependencies:
   - $libs.androidx.appcompat
   - $libs.onnxruntime.android
   - $libs.kotlinx.coroutines.core
+
+test-dependencies@android:
+  - $libs.androidx.test.ext.junit
+  - $libs.androidx.test.runner

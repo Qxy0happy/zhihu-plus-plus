@@ -4,9 +4,6 @@ on:
       name:
         required: true
         type: string
-      args:
-        required: false
-        type: string
       release:
         required: false
         type: boolean
@@ -38,66 +35,49 @@ jobs:
           distribution: temurin
           java-version: "25"
           problem-matcher: true
-      - name: Setup rust
-        uses: actions-rust-lang/setup-rust-toolchain@v1
-        with:
-          override: true
-
-      - name: Install cargo-ndk
-        run: cargo install cargo-ndk --locked
-
-      - name: Add Android Rust targets
-        run: |
-          rustup target add aarch64-linux-android
-          rustup target add armv7-linux-androideabi
-          rustup target add i686-linux-android
-          rustup target add x86_64-linux-android
-
-      - name: Change wrapper permissions
-        run: chmod +x ./gradlew
-      - name: Cache Rust
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.cargo/bin/
-            ~/.cargo/registry/index/
-            ~/.cargo/registry/cache/
-            ~/.cargo/git/db/
-            ./rs-hf-tokenizer/target/
-          key: rust-cache-${{ hashFiles('**/Cargo.lock', '**/Cargo.toml') }}
-          restore-keys: |
-            rust-cache-
       - name: Prepare build inputs
         uses: ./.github/actions/setup-build-inputs
 
-      - name: Install Android NDK
-        run: |
-          echo "y" | sdkmanager --install "ndk;29.0.14206865"
-          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/29.0.14206865" >> $GITHUB_ENV
-          printf 'ANDROID_NDK_ROOT=%s/ndk/29.0.14206865\n' "$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
-      - name: Build App
-        run: |
-          if [[ "$PUBLISH_RELEASE" == "true" && -z "${signingKey//[[:space:]]/}" ]]; then
-            printf '%s\n' 'A signing key is required to publish Android release artifacts.' >&2
-            exit 1
-          fi
-          bash ./gradlew ${{inputs.args}} assembleRelease
+      - name: Prepare signing material
         env:
           PUBLISH_RELEASE: ${{ inputs.release || inputs.nightly_release }}
           signingKey: ${{ secrets.ANDROID_SIGNING_KEY }}
           keyAlias: ${{ secrets.ANDROID_KEY_ALIAS }}
           keyStorePassword: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           keyPassword: ${{ secrets.ANDROID_KEY_PASSWORD }}
-      - name: Move files
+        run: bash .github/scripts/ci-signing.sh
+
+      - name: Build release APK
+        run: ./kotlin build -m app -v release
+
+      - name: Collect release APK
         run: |
+          set -euo pipefail
+          apk="$(find build/tasks/_app_buildAndroidRelease -type f -name '*-release.apk' ! -name '*unsigned*' | sort | head -n 1)"
+          if [[ -z "$apk" ]]; then
+            apk="$(find build/tasks/_app_buildAndroidRelease -type f -name '*.apk' | sort | head -n 1)"
+          fi
+          if [[ -z "$apk" || ! -s "$apk" ]]; then
+            echo "Release APK not found under build/tasks/_app_buildAndroidRelease" >&2
+            exit 1
+          fi
           mkdir -p app/build/upload
-          mv app/build/outputs/apk/release/app-release*.apk app/build/upload/zhihu++-full.apk
+          cp "$apk" app/build/upload/zhihu++-full.apk
+          echo "Release APK: $apk"
+
+      - name: Verify release APK resources and signature
+        run: |
+          set -euo pipefail
+          python3 -I .github/scripts/verify-package-resources.py \
+            --android-apk app/build/upload/zhihu++-full.apk \
+            --app-module-yaml app/module.yaml \
+            --apk-variant release
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.name }}-android
-          path: app/build/upload/
+          path: app/build/upload/zhihu++-full.apk
           if-no-files-found: error
 
   publish:
@@ -121,7 +101,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ${{ env.date_today }} - ${{ env.repository_name }} - ${{ inputs.name }}
-          path: app/build/upload/
+          path: app/build/upload/zhihu++-full.apk
           if-no-files-found: error
 
       # 删除现有 nightly 发布。

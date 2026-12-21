@@ -2,6 +2,7 @@ modules:
   - app
   - plugins/android-glue
   - plugins/app-strings
+  - plugins/quality
   - sentence_embeddings
   - shared
   - shared-core
@@ -24,3 +25,4 @@ modules:
 plugins:
   - ./plugins/android-glue
   - ./plugins/app-strings
+  - ./plugins/quality

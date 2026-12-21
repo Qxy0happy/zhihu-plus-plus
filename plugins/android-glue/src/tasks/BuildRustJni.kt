@@ -109,8 +109,7 @@ fun buildRustJni(
                 .apply {
                     environment().clear()
                     environment().putAll(environment)
-                }
-                .start()
+                }.start()
         val output = process.inputStream.bufferedReader().use { it.readText() }
         val exitCode = process.waitFor()
         if (exitCode != 0) {
