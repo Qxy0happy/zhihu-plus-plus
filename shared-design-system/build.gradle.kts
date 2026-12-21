@@ -17,9 +17,7 @@
 
 @file:OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
 
-import buildlogic.configureAndroidVariant
 import buildlogic.configureAppleTargets
-import buildlogic.configureIosVariant
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -47,11 +45,11 @@ kotlin {
                     implementation(libs.miuix.glass)
                 }
             }
-        androidMain { configureAndroidVariant(miuixThemeMain) }
+        androidMain { dependsOn(miuixThemeMain) }
         wasmJsMain { dependsOn(miuixThemeMain) }
         jvmMain.get().dependsOn(miuixThemeMain)
         findByName("macosMain")?.dependsOn(miuixThemeMain)
-        findByName("iosMain")?.configureIosVariant(miuixThemeMain)
+        findByName("iosMain")?.dependsOn(miuixThemeMain)
         commonMain.dependencies {
             implementation(project(":shared-core"))
             implementation(libs.jb.compose.runtime)

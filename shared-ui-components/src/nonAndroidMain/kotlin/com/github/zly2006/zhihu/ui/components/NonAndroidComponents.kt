@@ -20,8 +20,6 @@ package com.github.zly2006.zhihu.ui.components
 import androidx.compose.ui.window.PopupProperties
 import com.github.zly2006.zhihu.nlp.KeywordAnalyzerCore
 import com.github.zly2006.zhihu.nlp.KeywordWithWeight
-import com.github.zly2006.zhihu.nlp.OfflineKeywordEngine
-import com.github.zly2006.zhihu.nlp.offlineKeywordEngine
 import com.github.zly2006.zhihu.nlp.offlineKeywordWeightExtractor
 
 internal actual val hrmSelectionToolbarPopupProperties = PopupProperties(focusable = true)
@@ -35,6 +33,3 @@ actual suspend fun extractFeedKeywords(
     topN = 10,
     extractor = offlineKeywordWeightExtractor,
 )
-
-actual val feedKeywordExtractionAvailable: Boolean
-    get() = offlineKeywordEngine != OfflineKeywordEngine.UNAVAILABLE

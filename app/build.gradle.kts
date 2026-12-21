@@ -58,18 +58,6 @@ android {
         versionName = property("app.versionName").toString()
     }
 
-    flavorDimensions += "version"
-    productFlavors {
-        create("full") {
-            dimension = "version"
-        }
-        create("lite") {
-            dimension = "version"
-            isDefault = true
-            applicationIdSuffix = ".lite"
-        }
-    }
-
     androidResources {
         @Suppress("UnstableApiUsage")
         localeFilters += listOf("en", "zh")
@@ -116,8 +104,9 @@ android {
             manifestPlaceholders["zhihuGitHash"] = gitHash
         }
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            // 基线 Full Release 通过 beforeVariants 关闭压缩与资源裁剪；单一形态保持等价。
+            isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             manifestPlaceholders["zhihuBuildType"] = "release"
             manifestPlaceholders["zhihuGitHash"] = gitHash
@@ -164,21 +153,6 @@ android {
                     "kotlin-tooling-metadata.json",
                     "DebugProbesKt.bin",
                 )
-        }
-    }
-
-    androidComponents {
-        beforeVariants(selector().all()) { variantBuilder ->
-            val flavorName = variantBuilder.flavorName
-            if (variantBuilder.buildType == "release") {
-                val minify =
-                    when (flavorName) {
-                        "lite" -> true
-                        else -> false
-                    }
-                variantBuilder.isMinifyEnabled = minify
-                variantBuilder.shrinkResources = minify
-            }
         }
     }
 }
@@ -234,13 +208,13 @@ dependencies {
     implementation(libs.compose.material.icons.extended)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.aboutlibraries.compose.m3)
-    "fullImplementation"(project(":sentence_embeddings"))
+    implementation(project(":sentence_embeddings"))
     debugImplementation(libs.compose.ui.tooling)
 
-    "fullImplementation"(libs.hanlp)
+    implementation(libs.hanlp)
 }
 
-/** Android 将图表围栏显示为代码，两个包型均可省去解析、布局和绘图库。 */
+/** Android 将图表围栏显示为代码，省去解析、布局和绘图库。 */
 val diagramModules =
     setOf(
         "diagram-layout",
@@ -289,32 +263,17 @@ val prepareAndroidFullLicenseManifest =
     }
 
 androidComponents {
-    onVariants(selector().withName("liteRelease")) { variant ->
-        // 通用 APK 压缩各 ABI 的小型原生库，由系统在安装时解压所需的一份。
-        variant.packaging.jniLibs.useLegacyPackaging
-            .set(true)
-        tasks.named<AboutLibrariesTask>("prepareLibraryDefinitionsLiteRelease") {
-            excludeFields.add("Library.description")
-        }
-    }
-    onVariants(selector().withFlavor("version" to "lite")) { variant ->
-        // Lite 按需获取 KaTeX，不随包携带默认字体。
-        variant.androidResources.ignoreAssetsPatterns.add("com.hrm.latex.fonts.katex.resources")
-    }
     onVariants(selector().all()) { variant ->
-        val flavor = variant.productFlavors.single { it.first == "version" }.second
         val capitalizedName = variant.name.replaceFirstChar(Char::uppercaseChar)
-        if (flavor == "full") {
-            tasks.named<AboutLibrariesTask>("prepareLibraryDefinitions$capitalizedName") {
-                dependsOn(prepareAndroidFullLicenseManifest)
-                inputs.file(androidFullLicenseManifest)
-                doLast(
-                    AppendAndroidFullLicenses(
-                        layout.buildDirectory.file("generated/aboutLibraries/${variant.name}/res/raw/aboutlibraries.json"),
-                        androidFullLicenseManifest,
-                    ),
-                )
-            }
+        tasks.named<AboutLibrariesTask>("prepareLibraryDefinitions$capitalizedName") {
+            dependsOn(prepareAndroidFullLicenseManifest)
+            inputs.file(androidFullLicenseManifest)
+            doLast(
+                AppendAndroidFullLicenses(
+                    layout.buildDirectory.file("generated/aboutLibraries/${variant.name}/res/raw/aboutlibraries.json"),
+                    androidFullLicenseManifest,
+                ),
+            )
         }
     }
 }

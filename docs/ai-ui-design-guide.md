@@ -46,7 +46,7 @@ rg '<组件名或 preference key>' app shared* -g '*.kt' -g '!**/build/**'
 
 ## 皮肤与共享组件
 
-- Lite 与 Full 共用 Material 3 Expressive 和 Miuix 两套皮肤。外观设置、搜索和主题根使用同一份皮肤偏好。
+- Material 3 Expressive 与 Miuix 两套皮肤共用业务状态。外观设置、搜索和主题根使用同一份皮肤偏好。
 - 共享页面通过 `App*` 和 `LocalAppSkinTokens` 取控件、颜色与字阶，不直接依赖 miuix theme/basic/popup。
 - API 与平台能力以版本目录及源码为准；参考镜像保留出处与许可，不当作运行实现。
 - 主题根的组合位置保持不变，换肤只更新值，避免重建导航和浮层状态。两套皮肤共用业务状态，不复制页面或 ViewModel。
@@ -110,4 +110,4 @@ rg '<组件名或 preference key>' app shared* -g '*.kt' -g '!**/build/**'
 
 按[测试与 CI 职责](development.md#测试与-ci-职责)选最小检查，仅覆盖受影响的皮肤与交互。设备操作和独立可用性评审的入口见[协作说明](../CLAUDE.md#构建与验证)，一次页面验收不自动变成永久测试。
 
-原生规范查看 [Miuix](https://github.com/compose-miuix-ui/miuix) 和 [Material Components](https://github.com/material-components/material-components-android) 的对应版本；变体见 [KMP Android 构建](development.md#android-变体)。
+原生规范查看 [Miuix](https://github.com/compose-miuix-ui/miuix) 和 [Material Components](https://github.com/material-components/material-components-android) 的对应版本；构建见 [KMP Android 构建](development.md#android-构建)。

@@ -7,8 +7,7 @@
     <string name="ranking_failed">离线关键词排序失败，请重新加载模型后重试。</string>
     <string name="close_failed">离线模型未能完全卸载。</string>
     <string name="rule_failed">无法保存或删除语义屏蔽规则，请重试。</string>
-    <string name="android_separate">Android Full 使用独立的 NLP 实现；Android Lite 不提供离线 NLP。</string>
-    <string name="ios_lite">iOS Lite 不提供离线 NLP，请使用完整版。</string>
+    <string name="android_separate">Android 使用独立的 NLP 实现。</string>
     <string name="windows_arch">Windows 离线 NLP 需要 x64 JVM。</string>
     <string name="linux_arch">Linux 离线 NLP 需要 x64 或 ARM64 JVM。</string>
     <string name="macos_arch">macOS 离线 NLP 需要 Intel 或 Apple Silicon JVM。</string>

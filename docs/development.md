@@ -6,7 +6,7 @@
   [Daemon 配置](../gradle/gradle-daemon-jvm.properties)固定主版本 25，不自动下载；Java/Kotlin 工具链及 JVM 字节码目标由[版本目录](../gradle/libs.versions.toml)的 `jvm` 统一为 25。
 - Android 仍由 D8/R8 转为 DEX，JDK 升级不改变 `minSdk`，也不表示 Android 提供全部 Java 25 API。
   JNI 编译和 Compose 打包使用 daemon 所在 JDK。
-- 打包另需 Python 3.11+ 和 Git。Android 需项目指定 SDK，Full 另需 NDK 与 Rust。
+- 打包另需 Python 3.11+ 和 Git。Android 需项目指定 SDK，另需 NDK 与 Rust。
 - Kotlin 固定正式版 2.5.0；主工程、`build-logic`、Compose 编译插件及 serialization 编译插件共用版本目录。
   当前使用 Compose Multiplatform 1.13.0、KSP 2.3.15、kotlinx.serialization 1.13.0；[Compose 兼容规则](https://kotlinlang.org/docs/multiplatform/compose-compatibility-and-versioning.html#kotlin-compatibility)要求编译插件与 Kotlin 同版，不要求运行库跟随编号。
   KSP 2 使用独立分析实现，不能按编号推断兼容；升级仍须实际编译 Room 生成代码及相关 serialization 消费者。
@@ -22,7 +22,7 @@
 
 | 目标 | 入口 |
 | --- | --- |
-| Android Lite / Full | 分别执行 `./gradlew :app:assembleLiteDebug`、`./gradlew :app:assembleFullDebug`，不得合成一次调用 |
+| Android | `./gradlew :app:assembleDebug` |
 
 Android 静态协议取证可用 [H.d 字符串解码器](../tools/decode_zhihu_strings.py)：`python -I tools/decode_zhihu_strings.py <完整字面量>`，`--self-test` 运行离线自检；不执行 APK、不读取登录数据，适用版本见脚本。
 
@@ -80,12 +80,10 @@ Cookie 持久化和账号状态共用 `shared-core` 的 `AccountSessionLock`。�
 
 首次关闭者完成本批释放后返回，并发重复关闭只确认已失效，不等待别的线程回调；共享 HTTP 引擎在客户端和 Store 观察者的释放批次全部结束后关闭，重入不能提前关闭引擎。登录、WebDAV 和更新模块可以借用 Store 引擎，不取得关闭权。匿名初始化在同一事务内登记初始化任务并创建对应传输，网络操作在锁外执行，避免关闭漏掉迟建资源。
 
-## Android 变体
+## Android 构建
 
-`app` 保留 `full` / `lite` flavor，最低 API 27，编译 SDK 从共享约定继承，以 [app 构建脚本](../app/build.gradle.kts)及共享约定为准；它不改变 targetSdk 或最低系统版本。
-Android KMP 每次只编译一套版本专属 actual，从 APK、bundle、install、compile 或单元测试任务名推断版本；Full/Lite 必须分两次 Gradle 调用。
-独立 KMP 任务可用 `-PzhihuAndroidVariant=lite` 或 `full`；未指定且任务名不含 flavor 时默认 Lite。非法值、混合任务及属性冲突均报错。
-共享 Android 代码放 `androidMain`，专属实现放 `androidFull` / `androidLite`。两种包型均从 `miuixThemeMain` 接入换肤实现。Debug APK 在 `app/build/outputs/apk/<flavor>/debug/`，Release 用相应 `assemble*Release`。
+`app` 为单一 Full 构建，最低 API 27，编译 SDK 从共享约定继承，以 [app 构建脚本](../app/build.gradle.kts)及共享约定为准；它不改变 targetSdk 或最低系统版本。
+Debug APK 在 `app/build/outputs/apk/debug/`，Release 使用 `./gradlew :app:assembleRelease`；共享 Android 代码放 `androidMain`，换肤实现从 `miuixThemeMain` 接入。
 
 需要更小的分发包时，用 Android SDK Build Tools 的 `zipalign -z -P 16 4 <未签名.apk> <压缩.apk>` 生成副本。用 `zipalign -c -P 16 4 <压缩.apk>` 检查对齐，正式签名放在压缩之后。
 
@@ -144,7 +142,7 @@ Android KMP 每次只编译一套版本专属 actual，从 APK、bundle、instal
 ./gradlew :shared-ui-base:ktlintFormat  # 示例：只格式化报错的模块
 ```
 
-Windows 可用 `gradlew.bat`。模块统一应用 `zhihu.formatting`，根任务聚合手写源码和构建脚本；未注册的 Full/Lite 源码仍受检查。格式输入不关联 KSP 或 Compose 资源生成任务，也不检查生成文件。格式通过不等于编译或行为验收通过。
+Windows 可用 `gradlew.bat`。模块统一应用 `zhihu.formatting`，根任务聚合手写源码和构建脚本；未注册的源集目录仍受检查。格式输入不关联 KSP 或 Compose 资源生成任务，也不检查生成文件。格式通过不等于编译或行为验收通过。
 
 ### 文档引用检查
 
@@ -158,12 +156,12 @@ python3 -I .github/scripts/verify-markdown-links.py
 
 ### 手动构建与打包
 
-Actions → **Build Check** → **Run workflow** 默认构建 Android Lite；仅构建、检查归档并上传 Actions 制品，不执行回归、启动应用或部署服务。完整选项、命令及工具参数见[工作流](../.github/workflows/other-branches-test.yml)。
+Actions → **Build Check** → **Run workflow** 默认构建 Android Debug APK；仅构建、检查归档并上传 Actions 制品，不执行回归、启动应用或部署服务。完整选项、命令及工具参数见[工作流](../.github/workflows/other-branches-test.yml)。
 
 | 目标族 | 选择与区别 |
 | --- | --- |
-| 全部 | `all` 覆盖 Android Full/Lite Debug APK 及 AIGC 源码检查 |
-| Android | `lite` / `full`：对应 Debug APK |
+| 全部 | `all` 覆盖 Android Debug APK 及 AIGC 源码检查 |
+| Android | `android`：Debug APK |
 | 服务 | `aigc-server`：锁定依赖的 `cargo check`，不测试或部署 |
 
 这些入口不发布 Release 或后端，也不取消 PR 已选行为检查。用户明确要求不回归时只选纯构建入口，记录“未执行回归”，不修改门禁或将未执行记为通过。

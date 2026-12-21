@@ -22,14 +22,14 @@
 
 | 位置 | 职责 |
 | --- | --- |
-| `app` | Android 宿主；Lite 包名 `com.github.zly2006.zhplus.lite`，Full 包名 `com.github.zly2006.zhplus` |
+| `app` | Android 宿主；应用 ID `com.github.zly2006.zhplus` |
 | `shared-core`、`shared-domain` | 基础模型与路由、账号及业务状态 |
 | `shared-storage-api`、`shared-local-db`、`shared-runtime` | 存储契约、Room 实现、默认存储与页面环境装配 |
 | `shared-design-system`、`shared-ui-*` | 纯主题与基础控件、业务绑定组件及组合 UI |
 | `shared-export` | 文章与收藏夹导出、平台交付实现及导出资源 |
 | `shared-editor`、`shared-reading`、`shared-updater` | 共享编辑、阅读与应用更新 |
 | `shared-feature-*`、`shared` | 功能页面与应用装配 |
-| `sentence_embeddings` | Android Full 的 tokenizer 与句向量推理 |
+| `sentence_embeddings` | Android 的 tokenizer 与句向量推理 |
 | `rs-zse-sign` | zse96 签名的历史 Rust 实现，仅留档，不参与构建与打包 |
 
 ## 代码约定
@@ -48,7 +48,7 @@
 ## 构建与验证
 
 - **按改动选择最小验证范围，只保留值得长期回归的测试。** 文档和注释核对内容、引用与 diff（本地引用运行 `python3 -I .github/scripts/verify-markdown-links.py`）；代码按需编译受影响的模块和目标。不默认打包、安装、全仓格式化或新增测试。长期回归的准入和清理见[测试与 CI 职责](docs/development.md#测试与-ci-职责)，修复问题或允许 mock 不等于必须新增永久用例。
-- 构建环境见[开发说明](docs/development.md#构建环境)；确需验证两种 Android 变体时，Full/Lite [分开构建](docs/development.md#android-变体)。
+- 构建环境见[开发说明](docs/development.md#构建环境)，Android 构建入口见[本地入口](docs/development.md#本地入口)。
 - 设备验证只用获准且匹配的 AVD，不用真机；明确 `ANDROID_SERIAL`，未指定时仅接受唯一连接设备。不自行创建 AVD、下载系统镜像、重启共享 ADB 或清应用数据。按需使用 [Android 部署](.agents/skills/launch-on-device/SKILL.md)或 [UI 测试](.agents/skills/ui-test/SKILL.md)。
 - UI 检查从实际入口开始，按当前语义定位并等待目标状态，不以固定延时代替业务终态。布局看目标截图，真实窗口和输入法不能用离屏回调替代。独立文案与操作评估使用[界面可用性评审](.agents/skills/ui-usability-review/SKILL.md)。
 - 发布包需核对资源、ServiceLoader、反射及 JNI 保留；图片导出检查实际绘制与 DPI。构建成功、进程存活、图片非空都不能代替行为通过。资源缺失查生成、聚合和 staging，不换图标或删调用掩盖。

@@ -20,7 +20,6 @@
     org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class,
 )
 
-import buildlogic.configureAndroidVariant
 import buildlogic.configureAppleTargets
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 
@@ -81,7 +80,6 @@ kotlin {
         }
         androidMain {
             dependsOn(jvmAndAndroidMain)
-            configureAndroidVariant()
             dependencies {
                 implementation(libs.androidx.core.ktx)
                 implementation(libs.coil.gif)

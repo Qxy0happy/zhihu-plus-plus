@@ -24,7 +24,6 @@ import androidx.core.content.FileProvider
 import com.github.zly2006.zhihu.i18n.ReaderStrings
 import com.github.zly2006.zhihu.i18n.SettingsStrings
 import com.github.zly2006.zhihu.platform.androidSettingsStore
-import com.github.zly2006.zhihu.platform.isLiteVariant
 import com.github.zly2006.zhihu.util.DisplayFailure
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
@@ -113,7 +112,7 @@ object UpdateManager {
             try {
                 val nightly = fetchNightlyZhihuRelease(client, token)
                 if (nightly.tagName == "nightly") {
-                    downloadInfo = nightly.extractAndroidDownloadInfo(isLiteVariant)
+                    downloadInfo = nightly.extractAndroidDownloadInfo()
                     release = nightly
                     version = SemanticVersion(allComponents = listOf(999, 0, 0), preRelease = "nightly", build = "")
                     isNightly = true
@@ -126,7 +125,7 @@ object UpdateManager {
             }
         }
         if (version == null || version <= currentVersion) return null
-        val info = downloadInfo ?: release.extractAndroidDownloadInfo(isLiteVariant)
+        val info = downloadInfo ?: release.extractAndroidDownloadInfo()
         return SystemUpdateState.UpdateAvailable(
             version = version.toString(),
             isNightly = isNightly,
@@ -145,7 +144,7 @@ object UpdateManager {
             try {
                 val asset = checkNotNull(update.asset) { SettingsStrings.updateFileInvalid }
                 check(
-                    asset.name == "zhihu++-${if (isLiteVariant) "lite" else "full"}.apk" &&
+                    asset.name == "zhihu++-full.apk" &&
                         asset.browserDownloadUrl == update.downloadUrl,
                 ) { SettingsStrings.updateFileInvalid }
                 val hash = MessageDigest.getInstance("SHA-256")

@@ -56,7 +56,6 @@ import com.github.zly2006.zhihu.notification.NotificationType
 import com.github.zly2006.zhihu.platform.MACOS_QUIT_ON_WINDOW_CLOSE_PREFERENCE_KEY
 import com.github.zly2006.zhihu.platform.SettingsStore
 import com.github.zly2006.zhihu.platform.defaultAnswerSwitchMode
-import com.github.zly2006.zhihu.platform.isBlocklistNlpSupported
 import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.reading.READING_PREFERENCES_KEY
 import com.github.zly2006.zhihu.reading.ReadingPublishedTimeMode
@@ -353,7 +352,7 @@ private fun buildSettingsSearchEntries(sharedMainNavigationBarAvailable: Boolean
             description = SettingsStrings.searchBlocklistDescription,
             destination = Account.RecommendSettings.Blocklist,
             keywords = searchAliases(SettingsSearchStrings::recommendBlocklist) +
-                if (isBlocklistNlpSupported && platformName != "Android") searchAliases(SettingsSearchStrings::recommendBlocklistSemantic) else emptyList(),
+                if (platformName != "Android") searchAliases(SettingsSearchStrings::recommendBlocklistSemantic) else emptyList(),
         ),
     )
     add(

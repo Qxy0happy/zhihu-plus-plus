@@ -42,7 +42,6 @@ import com.github.zly2006.zhihu.i18n.SettingsStrings
 import com.github.zly2006.zhihu.navigation.Account
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.platform.SettingsStore
-import com.github.zly2006.zhihu.platform.isBlocklistNlpSupported
 import com.github.zly2006.zhihu.runtime.platform.rememberSettingsStore
 import com.github.zly2006.zhihu.runtime.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.runtime.storage.filter.getContentFilterDatabase
@@ -288,7 +287,7 @@ fun ContentFilterSettingsScreen(
                 modifier = Modifier.testTag("contentFilterSettings:blocklist"),
                 title = { Text(SettingsStrings.manageBlocklist) },
                 description = {
-                    Text(if (isBlocklistNlpSupported) SettingsStrings.manageBlocklistNlpDescription else SettingsStrings.manageBlocklistDescription)
+                    Text(SettingsStrings.manageBlocklistNlpDescription)
                 },
                 onClick = { navigator.onNavigate(Account.RecommendSettings.Blocklist) },
             )

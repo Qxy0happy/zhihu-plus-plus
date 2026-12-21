@@ -42,7 +42,7 @@ actual fun platformSettingsStore(): SettingsStore = androidSettingsStore(current
 actual fun appPrivateDirectory(): Path = Path(currentAndroidApplicationContext().filesDir.absolutePath)
 
 actual val platformKeywordSemanticMatcher: KeywordSemanticMatcher?
-    get() = if (isBlocklistNlpSupported) androidKeywordSemanticMatcher else null
+    get() = androidKeywordSemanticMatcher
 
 actual val platformSemanticRuntimeGeneration: StateFlow<Long> = MutableStateFlow(0L).asStateFlow()
 

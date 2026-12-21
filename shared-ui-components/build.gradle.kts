@@ -17,9 +17,7 @@
 
 @file:OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
 
-import buildlogic.configureAndroidVariant
 import buildlogic.configureAppleTargets
-import buildlogic.configureIosVariant
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -51,7 +49,7 @@ kotlin {
                 }
             }
         val nonAndroidMain = create("nonAndroidMain") { dependsOn(commonMain.get()) }
-        androidMain { configureAndroidVariant(miuixThemeMain) }
+        androidMain { dependsOn(miuixThemeMain) }
         wasmJsMain {
             dependsOn(miuixThemeMain)
             dependsOn(nonAndroidMain)
@@ -62,7 +60,7 @@ kotlin {
         }
         findByName("nativeMain")?.dependsOn(nonAndroidMain)
         findByName("macosMain")?.dependsOn(miuixThemeMain)
-        findByName("iosMain")?.configureIosVariant(miuixThemeMain)
+        findByName("iosMain")?.dependsOn(miuixThemeMain)
         commonMain.dependencies {
             api(project(":shared-design-system"))
             api(project(":shared-domain"))

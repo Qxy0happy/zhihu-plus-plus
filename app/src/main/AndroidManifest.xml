@@ -46,6 +46,11 @@
                 android:name="com.github.zly2006.zhihu.GIT_HASH"
                 android:value="${zhihuGitHash}"/>
 
+        <!-- 仅移除 ORT 的自动遥测桥，推理仍由 SentenceEmbedding 按需初始化。 -->
+        <provider
+                android:name="ai.onnxruntime.TelemetryInitializer"
+                tools:node="remove"/>
+
         <activity
                 android:name=".CaptureActivity"
                 android:exported="false"

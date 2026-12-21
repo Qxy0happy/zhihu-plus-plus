@@ -7,8 +7,7 @@
     <string name="ranking_failed">Offline keyword ranking failed. Reload the model and retry.</string>
     <string name="close_failed">The offline model could not be fully unloaded.</string>
     <string name="rule_failed">The semantic rule could not be saved or deleted. Please retry.</string>
-    <string name="android_separate">Android Full uses its separate NLP implementation. Android Lite does not include offline NLP.</string>
-    <string name="ios_lite">iOS Lite does not include offline NLP. Use the full version.</string>
+    <string name="android_separate">Android uses its separate NLP implementation.</string>
     <string name="windows_arch">Offline NLP on Windows requires an x64 JVM.</string>
     <string name="linux_arch">Offline NLP on Linux requires an x64 or ARM64 JVM.</string>
     <string name="macos_arch">Offline NLP on macOS requires an Intel or Apple Silicon JVM.</string>

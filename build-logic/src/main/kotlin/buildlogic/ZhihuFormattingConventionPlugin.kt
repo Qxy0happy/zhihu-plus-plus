@@ -82,7 +82,7 @@ class ZhihuFormattingConventionPlugin : Plugin<Project> {
     ) {
         val sources =
             if (sourceSetName == fallbackSourceSet) {
-                // 未注册的 Full/Lite 等目录仍归主源集检查，已注册目录各检查一次。
+                // 未注册的源集目录仍归主源集检查，已注册目录各检查一次。
                 remainingSources
             } else {
                 remainingSources.exclude("$sourceSetName/**")

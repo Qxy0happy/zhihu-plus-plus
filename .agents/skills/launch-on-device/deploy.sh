@@ -36,10 +36,10 @@ if [[ $(adb -s "$serial" get-state | tr -d '\r') != device ]]; then
     exit 1
 fi
 
-printf '构建 Lite debug APK。\n'
-./gradlew :app:assembleLiteDebug --quiet
-apk=app/build/outputs/apk/lite/debug/app-lite-debug.apk
-package=com.github.zly2006.zhplus.lite
+printf '构建 debug APK。\n'
+./gradlew :app:assembleDebug --quiet
+apk=app/build/outputs/apk/debug/app-debug.apk
+package=com.github.zly2006.zhplus
 if [[ ! -f "$apk" ]]; then
     printf '找不到 APK：%s\n' "$apk" >&2
     exit 1

@@ -17,7 +17,7 @@
 
 package com.github.zly2006.zhihu.nlp
 
-/** Full 沿用 app 的既有实现；Lite 不引入推理库、模型资源或下载路径。 */
+/** 沿用 app 的既有 NLP 实现。 */
 actual fun createOfflineNlpPlatform(): OfflineNlpPlatform = AndroidOfflineNlpPlatform
 
 private object AndroidOfflineNlpPlatform : OfflineNlpPlatform {

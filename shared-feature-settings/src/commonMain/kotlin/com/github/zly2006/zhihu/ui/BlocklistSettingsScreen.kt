@@ -35,7 +35,6 @@ import com.github.zly2006.zhihu.filter.asListLoadState
 import com.github.zly2006.zhihu.i18n.AccountStrings
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.navigation.Person
-import com.github.zly2006.zhihu.platform.isBlocklistNlpSupported
 import com.github.zly2006.zhihu.runtime.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.runtime.storage.filter.getContentFilterDatabase
 import com.github.zly2006.zhihu.ui.components.AppDimens
@@ -50,7 +49,6 @@ import com.github.zly2006.zhihu.viewmodel.filter.KeywordType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
 const val BLOCKLIST_SETTINGS_BACK_BUTTON_TAG = "blocklist_settings_back_button"
@@ -95,7 +93,6 @@ fun BlocklistSettingsScreen(
     val exportRules = rememberBlocklistRuleExporter()
     val database = remember { getContentFilterDatabase() }
     val coroutineScope = rememberCoroutineScope()
-    val nlpSupported = isBlocklistNlpSupported
 
     var keywordScope by rememberSaveable { mutableStateOf(KeywordScope.ALL) }
     var reload by remember { mutableIntStateOf(0) }
@@ -110,14 +107,10 @@ fun BlocklistSettingsScreen(
     val topics by remember(reload) { database.blockedTopicDao().observeAllTopics().asListLoadState() }
         .collectAsState(LoadState.Loading)
     val nlpPhrases by remember(reload) {
-        if (nlpSupported) {
-            database.blockedKeywordDao().observeKeywordsByType(KeywordType.NLP_SEMANTIC.name).asListLoadState()
-        } else {
-            flowOf<LoadState<List<BlockedKeyword>>>(LoadState.Ready(emptyList()))
-        }
+        database.blockedKeywordDao().observeKeywordsByType(KeywordType.NLP_SEMANTIC.name).asListLoadState()
     }.collectAsState(LoadState.Loading)
 
-    val tabs = remember(nlpSupported) { BlocklistTab.entries.filter { it != BlocklistTab.Nlp || nlpSupported } }
+    val tabs = BlocklistTab.entries
     var selectedIndex by rememberSaveable { mutableIntStateOf(0) }
     val selectedPosition = selectedIndex.coerceIn(0, tabs.lastIndex)
     val selectedTab = tabs[selectedPosition]

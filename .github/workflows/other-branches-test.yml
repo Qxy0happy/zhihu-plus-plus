@@ -7,8 +7,8 @@ on:
         description: "仅构建/打包，不执行回归"
         type: choice
         required: true
-        default: lite
-        options: [all, lite, full, aigc-server]
+        default: all
+        options: [all, android, aigc-server]
 
 permissions:
   contents: read
@@ -32,14 +32,10 @@ jobs:
         run: cargo check --locked --manifest-path aigc-vote-server/Cargo.toml
 
   build:
-    if: contains(fromJSON('["all","lite","full"]'), inputs.target)
-    name: Build ${{ matrix.target }}
+    if: inputs.target == 'all' || inputs.target == 'android'
+    name: Build Android debug APK
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        target: ${{ fromJSON(inputs.target == 'all' && '["lite","full"]' || format('["{0}"]', inputs.target)) }}
     steps:
       - uses: actions/checkout@v7
       - name: Set up JDK 25
@@ -49,35 +45,23 @@ jobs:
           java-version: "25"
       - uses: ./.github/actions/setup-build-inputs
       - name: Install Android NDK
-        if: matrix.target == 'full'
         run: |
           sdkmanager --install "ndk;29.0.14206865"
           printf 'ANDROID_NDK_HOME=%s/ndk/29.0.14206865\n' "$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
           printf 'ANDROID_NDK_ROOT=%s/ndk/29.0.14206865\n' "$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
       - uses: actions-rust-lang/setup-rust-toolchain@v1
-        if: matrix.target == 'full'
         with:
           override: true
       - name: Prepare Android Rust toolchain
-        if: matrix.target == 'full'
         run: |
           cargo install cargo-ndk --locked
           rustup target add aarch64-linux-android x86_64-linux-android
-      - name: Build selected target
-        env:
-          TARGET: ${{ matrix.target }}
-        run: |
-          set -euo pipefail
-          case "$TARGET" in
-            lite) bash ./gradlew :app:assembleLiteDebug -PzhihuAndroidVariant=lite --max-workers=2 ;;
-            full) bash ./gradlew :app:assembleFullDebug -PzhihuAndroidVariant=full --max-workers=2 ;;
-            *) exit 1 ;;
-          esac
+      - name: Build Android debug APK
+        run: bash ./gradlew :app:assembleDebug --max-workers=2
       - name: Upload Android APK
-        if: matrix.target == 'lite' || matrix.target == 'full'
         uses: actions/upload-artifact@v7
         with:
-          name: build-${{ matrix.target }}
-          path: app/build/outputs/apk/${{ matrix.target }}/debug/*.apk
+          name: build-android
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7

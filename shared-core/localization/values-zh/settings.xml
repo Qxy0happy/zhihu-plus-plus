@@ -106,7 +106,6 @@
     <string name="topic_blocking_description">屏蔽包含特定主题的内容</string>
     <string name="manage_blocklist">管理屏蔽列表</string>
     <string name="manage_blocklist_nlp_description">关键词与 NLP 短语可分别用于全部内容、问题或回答；另含用户、提问者和主题</string>
-    <string name="manage_blocklist_description">关键词可分别用于全部内容、问题或回答；另含用户、提问者和主题</string>
     <string name="promotional_content">推广内容</string>
     <string name="block_ad_platform">屏蔽知乎广告平台内容</string>
     <string name="block_ad_platform_description">匹配并屏蔽包含 xg.zhihu.com 的推广内容</string>
@@ -391,7 +390,6 @@
     <string name="search_system_update_description">检查当前版本，下载匹配的更新，准备完成后应用或打开文件。</string>
     <string name="desktop_edition">桌面版</string>
     <string name="platform_edition">%1$s 版</string>
-    <string name="lite_edition">Lite 版</string>
     <string name="full_edition">Full 版</string>
     <string name="open_mirror_failed">打开国内网盘失败：%1$s</string>
     <string name="update_channel">更新通道</string>

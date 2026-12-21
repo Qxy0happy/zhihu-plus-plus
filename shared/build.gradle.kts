@@ -16,10 +16,8 @@
  */
 
 import buildlogic.configureAppleTargets
-import buildlogic.zhihuIosVariant
 import com.mikepenz.aboutlibraries.plugin.AboutLibrariesTask
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
-import org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType.RELEASE
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -114,14 +112,10 @@ kotlin {
 }
 
 aboutLibraries { collect { all.set(true) } }
-val iosVariant = zhihuIosVariant
 kotlin.targets.withType<KotlinNativeTarget>().configureEach {
     val targetName = name
     val suffix = targetName.replaceFirstChar { it.uppercase() }
-    val variant = if (targetName.startsWith("ios")) iosVariant else "full"
-    if (variant == "lite") {
-        binaries.getFramework(RELEASE).binaryOption("smallBinary", "true")
-    }
+    val variant = "full"
     val rawManifest = layout.buildDirectory.file("generated/aboutLibraries/$variant/$targetName/dependencies.json")
     val exportDependencies =
         tasks.register<AboutLibrariesTask>("exportAppleLicenses$suffix") {

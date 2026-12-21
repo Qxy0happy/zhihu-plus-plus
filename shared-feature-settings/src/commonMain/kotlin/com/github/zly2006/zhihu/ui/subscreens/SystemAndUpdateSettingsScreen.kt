@@ -55,7 +55,6 @@ import com.github.zly2006.zhihu.markdown.RenderMarkdownText
 import com.github.zly2006.zhihu.navigation.LocalNavigator
 import com.github.zly2006.zhihu.platform.MACOS_QUIT_ON_WINDOW_CLOSE_PREFERENCE_KEY
 import com.github.zly2006.zhihu.platform.isJvm
-import com.github.zly2006.zhihu.platform.isLiteVariant
 import com.github.zly2006.zhihu.platform.isNative
 import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.runtime.account.rememberZhihuAccountStore
@@ -151,7 +150,6 @@ fun SystemAndUpdateSettingsScreen(
         browserPlatform -> SettingsStrings.webEdition
         isJvm -> SettingsStrings.desktopEdition
         isNative -> SettingsStrings.platformEdition(platformName)
-        isLiteVariant -> SettingsStrings.liteEdition
         else -> SettingsStrings.fullEdition
     }
 

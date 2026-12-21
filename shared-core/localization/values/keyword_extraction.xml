@@ -5,7 +5,7 @@
     <string name="hanlp_engine">HanLP word segmentation and TextRank, as on Android Full.</string>
     <string name="apple_engine">Apple Natural Language word segmentation and TextRank. System dictionaries and the lack of HanLP part-of-speech filtering can produce different candidates from Android Full.</string>
     <string name="web_engine">Browser Intl.Segmenter word segmentation and TextRank. Browser dictionaries and the lack of HanLP part-of-speech filtering can produce different candidates from Android Full.</string>
-    <string name="unavailable">Automatic extraction requires a supported word segmenter. On the web, use a browser with Chinese Intl.Segmenter support. Lite does not include NLP; manual rules are unaffected.</string>
+    <string name="unavailable">Automatic extraction requires a supported word segmenter. On the web, use a browser with Chinese Intl.Segmenter support. Manual rules are unaffected.</string>
     <string name="hint">Analyzes the first %1$d UTF-16 characters. Results follow Android Full's minimum length of two UTF-16 characters; single-character words may therefore be omitted. MMR ranking uses only an already loaded model. Extraction never downloads a model.</string>
     <string name="choose">Select keywords to combine into one semantic blocking phrase. Nothing is saved until you confirm.</string>
     <string name="save">Combine and add phrase</string>

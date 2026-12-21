@@ -21,7 +21,6 @@ package com.github.zly2006.zhihu.updater
 
 import androidx.compose.runtime.Composable
 import com.github.zly2006.zhihu.i18n.SettingsStrings
-import com.github.zly2006.zhihu.platform.isLiteVariant
 import com.github.zly2006.zhihu.platform.nativeIsDesktop
 import com.github.zly2006.zhihu.platform.platformName
 import com.github.zly2006.zhihu.runtime.account.rememberZhihuAccountStore
@@ -77,7 +76,7 @@ actual fun rememberSystemUpdateChecker(auto: Boolean): suspend () -> Unit {
             selectAsset = { release ->
                 val deviceBuild = nativeIsDesktop ||
                     (NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleSupportedPlatforms") as? List<*>)?.contains("iPhoneOS") == true
-                if (deviceBuild) release.assetFor(platformName, Platform.cpuArchitecture.name, nativeHost = true, lite = isLiteVariant) else null
+                if (deviceBuild) release.assetFor(platformName, Platform.cpuArchitecture.name, nativeHost = true) else null
             },
             unsignedIos = !nativeIsDesktop,
         )

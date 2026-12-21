@@ -29,10 +29,6 @@ expect val isJvm: Boolean
 
 expect val isNative: Boolean
 
-expect val isLiteVariant: Boolean
-
-expect val isBlocklistNlpSupported: Boolean
-
 /** 开放桌面手势能力不改变此前默认关闭的阅读行为。 */
 expect val defaultAnswerSwitchMode: String
 

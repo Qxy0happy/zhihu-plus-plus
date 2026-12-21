@@ -15,10 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import buildlogic.configureAndroidVariant
 import buildlogic.configureAppleTargets
-import buildlogic.configureIosVariant
-import buildlogic.zhihuIosVariant
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinWasmJsTargetDsl
 
@@ -68,8 +65,7 @@ kotlin {
                     dependsOn(systemKeywordMain)
                 }
             getByName("macosMain").dependsOn(appleFullMain)
-            getByName("iosMain").configureIosVariant()
-            if (project.zhihuIosVariant == "full") getByName("iosMain").dependsOn(appleFullMain)
+            getByName("iosMain").dependsOn(appleFullMain)
         }
         val jvmAndAndroidMain = create("jvmAndAndroidMain") { dependsOn(commonMain.get()) }
         androidMain.get().dependsOn(jvmAndAndroidMain)
@@ -98,7 +94,6 @@ kotlin {
             implementation(libs.ktor.client.mock)
         }
         androidMain {
-            configureAndroidVariant()
             dependencies {
                 implementation(libs.androidx.activity.compose)
                 implementation(libs.androidx.core.ktx)
@@ -150,10 +145,8 @@ if (providers.systemProperty("os.name").get().startsWith("Mac", ignoreCase = tru
                 appleRuntime.get().asFile.absolutePath,
             )
         }
-    val iosFull = zhihuIosVariant == "full"
     kotlin.targets.withType<KotlinNativeTarget>().configureEach {
         val targetName = name
-        if (targetName.startsWith("ios") && !iosFull) return@configureEach
         require(targetName in setOf("macosArm64", "iosArm64", "iosSimulatorArm64")) { "Unsupported Apple ONNX Runtime target: $targetName" }
         val interop =
             compilations.getByName("main").cinterops.create("onnxruntime") {

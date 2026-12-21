@@ -93,8 +93,6 @@ private class DesktopSettingsStore(
     }
 }
 
-actual val isLiteVariant: Boolean = false
-
 actual val platformBottomBarItemLimit: Int? = null
 
 actual val platformName: String = "JVM"
@@ -102,7 +100,5 @@ actual val platformName: String = "JVM"
 actual val isJvm: Boolean = true
 
 actual val isNative: Boolean = false
-
-actual val isBlocklistNlpSupported: Boolean = true
 
 actual val defaultAnswerSwitchMode: String = "off"

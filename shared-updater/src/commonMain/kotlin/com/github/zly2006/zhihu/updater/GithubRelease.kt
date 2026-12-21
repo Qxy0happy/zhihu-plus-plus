@@ -57,7 +57,7 @@ data class GithubAsset(
 )
 
 /** 与发布工作流的宿主和文件名逐字匹配；macOS 公开包属于 Native，不能更新 JVM 宿主。 */
-internal fun releaseAssetName(platform: String, architecture: String, nativeHost: Boolean, lite: Boolean = false): String? {
+internal fun releaseAssetName(platform: String, architecture: String, nativeHost: Boolean): String? {
     val arch = when (architecture.lowercase()) {
         "amd64", "x86_64", "x64" -> "x64"
         "aarch64", "arm64" -> "arm64"
@@ -67,13 +67,13 @@ internal fun releaseAssetName(platform: String, architecture: String, nativeHost
         "Windows" if !nativeHost -> "zhihu++-desktop-windows-$arch.msi"
         "Linux" if !nativeHost -> "zhihu++-desktop-linux-$arch.AppImage"
         "macOS" if nativeHost && arch == "arm64" -> "zhihu++-desktop-macos-arm64.app.zip"
-        "iOS" if nativeHost && arch == "arm64" -> "ZhihuPlusPlus${if (lite) "Lite" else ""}-ios-${if (lite) "lite" else "full"}-arm64-unsigned.ipa"
+        "iOS" if nativeHost && arch == "arm64" -> "ZhihuPlusPlus-ios-full-arm64-unsigned.ipa"
         else -> null
     }
 }
 
-internal fun GithubRelease.assetFor(platform: String, architecture: String, nativeHost: Boolean, lite: Boolean = false): GithubAsset? {
-    val name = releaseAssetName(platform, architecture, nativeHost, lite) ?: return null
+internal fun GithubRelease.assetFor(platform: String, architecture: String, nativeHost: Boolean): GithubAsset? {
+    val name = releaseAssetName(platform, architecture, nativeHost) ?: return null
     return assets.singleOrNull { it.name == name && it.size > 0 && it.hasValidDownloadMetadata() }
 }
 
@@ -165,10 +165,9 @@ internal data class AndroidReleaseDownloadInfo(
     val asset: GithubAsset? = null,
 )
 
-internal fun GithubRelease.extractAndroidDownloadInfo(isLiteVariant: Boolean): AndroidReleaseDownloadInfo {
-    val variant = if (isLiteVariant) "lite" else "full"
-    // CI 发布通用 ABI 包；缺少本变体时绝不能回退到另一 APK。
-    val selectedAsset = assets.singleOrNull { it.name == "zhihu++-$variant.apk" }
+internal fun GithubRelease.extractAndroidDownloadInfo(): AndroidReleaseDownloadInfo {
+    // CI 发布通用 ABI 包；仅接受 Full APK，不匹配 Lite 或其它变体。
+    val selectedAsset = assets.singleOrNull { it.name == "zhihu++-full.apk" }
     if (selectedAsset != null) {
         if (!selectedAsset.hasValidDownloadMetadata()) {
             throw DisplayFailure("发布资产下载信息无效") { SettingsStrings.updateFileInvalid }

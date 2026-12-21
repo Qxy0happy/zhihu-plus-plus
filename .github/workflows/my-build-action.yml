@@ -81,8 +81,7 @@ jobs:
             printf '%s\n' 'A signing key is required to publish Android release artifacts.' >&2
             exit 1
           fi
-          bash ./gradlew ${{inputs.args}} assembleFullRelease
-          bash ./gradlew ${{inputs.args}} assembleLiteRelease
+          bash ./gradlew ${{inputs.args}} assembleRelease
         env:
           PUBLISH_RELEASE: ${{ inputs.release || inputs.nightly_release }}
           signingKey: ${{ secrets.ANDROID_SIGNING_KEY }}
@@ -92,12 +91,7 @@ jobs:
       - name: Move files
         run: |
           mkdir -p app/build/upload
-          mv app/build/outputs/apk/full/release/app-full-release*.apk app/build/upload/zhihu++-full.apk
-          mv app/build/outputs/apk/lite/release/app-lite-release*.apk app/build/upload/zhihu++-lite.apk
-      - name: Compress lite mapping file
-        run: |
-          mkdir -p app/build/upload
-          zip app/build/upload/mapping-lite.zip app/build/outputs/mapping/liteRelease/mapping.txt
+          mv app/build/outputs/apk/release/app-release*.apk app/build/upload/zhihu++-full.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
@@ -236,8 +230,6 @@ jobs:
 
             ${{ steps.nightly_changelog.outputs.result }}
           files: |
-            app/build/upload/zhihu++-lite.apk
-            app/build/upload/mapping-lite.zip
             app/build/upload/zhihu++-full.apk
           fail_on_unmatched_files: true
           prerelease: true
@@ -264,16 +256,11 @@ jobs:
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
           body: |
-            如果要使用，请下载最新的 APK 文件进行安装。不需要下载 mapping.zip，除非你是开发人员且需要调试混淆后的代码。
-            Android 提供 Full/Lite 包型，请按当前包型选择本次发布的实际产物；下载大小以附件标注为准。
-
-            > Full 支持离线语义过滤；模型是否随包提供以具体版本为准。
-            > Lite 不提供 NLP 语义过滤。具体能力以包型及发布产物为准。
+            如果要使用，请下载最新的 APK 文件进行安装。
+            Android 仅提供 Full APK，支持离线语义过滤；模型是否随包提供以具体版本为准。
 
             ${{ steps.release_notes.outputs.result }}
           files: |
-            app/build/upload/zhihu++-lite.apk
-            app/build/upload/mapping-lite.zip
             app/build/upload/zhihu++-full.apk
           fail_on_unmatched_files: true
           prerelease: false

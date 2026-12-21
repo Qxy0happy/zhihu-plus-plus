@@ -28,7 +28,6 @@ import com.github.zly2006.zhihu.platform.UserMessageSink
 import com.github.zly2006.zhihu.ui.components.AppDropdownMenuItem
 import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockRequest
 import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockType
-import com.github.zly2006.zhihu.ui.components.feedKeywordExtractionAvailable
 import com.github.zly2006.zhihu.viewmodel.PaginationEnvironment
 import com.github.zly2006.zhihu.viewmodel.feed.BaseFeedViewModel
 
@@ -43,7 +42,7 @@ internal fun FeedBlockMenuItems(
     onBlockByKeywords: ((title: String, excerpt: String?) -> Unit)? = null,
     onAuthorBlockRequest: (FeedAuthorBlockRequest) -> Unit,
 ) {
-    if (onBlockByKeywords != null && feedKeywordExtractionAvailable) {
+    if (onBlockByKeywords != null) {
         AppDropdownMenuItem(
             text = { Text(FeedStrings.blockByKeyword) },
             onClick = {

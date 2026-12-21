@@ -32,7 +32,6 @@ enum class OfflineNlpErrorCode {
     CLOSE_FAILED,
     RULE_FAILED,
     ANDROID_SEPARATE,
-    IOS_LITE,
     WINDOWS_ARCH,
     LINUX_ARCH,
     MACOS_ARCH,
@@ -97,7 +96,6 @@ data class OfflineNlpFailure(
             OfflineNlpErrorCode.CLOSE_FAILED -> OfflineNlpStrings.closeFailed
             OfflineNlpErrorCode.RULE_FAILED -> OfflineNlpStrings.ruleFailed
             OfflineNlpErrorCode.ANDROID_SEPARATE -> OfflineNlpStrings.androidSeparate
-            OfflineNlpErrorCode.IOS_LITE -> OfflineNlpStrings.iosLite
             OfflineNlpErrorCode.WINDOWS_ARCH -> OfflineNlpStrings.windowsArch
             OfflineNlpErrorCode.LINUX_ARCH -> OfflineNlpStrings.linuxArch
             OfflineNlpErrorCode.MACOS_ARCH -> OfflineNlpStrings.macosArch

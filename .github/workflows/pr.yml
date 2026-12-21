@@ -49,7 +49,7 @@ jobs:
               case "$path" in
                 README.md|CONTRIBUTING.md|CHANGELOG.md|CLAUDE.md|AGENTS.md|docs/*.md|.agents/skills/*.md|.github/PULL_REQUEST_TEMPLATE.md)
                   : ;;
-                app/src/full/*|rs-hf-tokenizer/*|sentence_embeddings/*)
+                app/src/main/java/com/github/zly2006/zhihu/nlp/*|rs-hf-tokenizer/*|sentence_embeddings/*)
                   docs_only=false
                   rust=true ;;
                 app/src/*|shared*/src/*)
@@ -96,15 +96,15 @@ jobs:
       - name: Prepare build inputs
         uses: ./.github/actions/setup-build-inputs
 
-      - name: Check formatting and build Lite APK
-        run: ./gradlew ktlintCheck :app:assembleLiteDebug --continue --max-workers=2
+      - name: Check formatting and build debug APK
+        run: ./gradlew ktlintCheck :app:assembleDebug --continue --max-workers=2
 
-      - name: Prepare Lite debug APK
+      - name: Prepare debug APK
         run: |
           mkdir -p app/build/upload
-          cp app/build/outputs/apk/lite/debug/app-lite-debug.apk app/build/upload/zhihu++-lite-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/upload/zhihu++-debug.apk
 
-      - name: Upload Lite debug APK
+      - name: Upload debug APK
         uses: actions/upload-artifact@v7
         with:
           name: PR Debug artifacts
@@ -147,7 +147,7 @@ jobs:
               printf '%s\n' "$module:jvmTest: NO-SOURCE，不计为测试通过" >> "$GITHUB_STEP_SUMMARY"
             fi
           done
-          ./gradlew "${tasks[@]}" -PzhihuAndroidVariant=lite --continue --max-workers=2 --no-configuration-cache
+          ./gradlew "${tasks[@]}" --continue --max-workers=2 --no-configuration-cache
           python3 -I .github/scripts/verify-test-results.py "${reports[@]}"
 
       - name: Upload test reports
@@ -212,7 +212,7 @@ jobs:
       - name: Build tokenizer AAR and test APK
         if: ${{ !cancelled() }}
         id: tokenizer_apks
-        run: ./gradlew :sentence_embeddings:assembleDebug :sentence_embeddings:assembleDebugAndroidTest -PzhihuAndroidVariant=full --max-workers=2
+        run: ./gradlew :sentence_embeddings:assembleDebug :sentence_embeddings:assembleDebugAndroidTest --max-workers=2
 
       - name: Enable KVM
         if: ${{ !cancelled() && steps.tokenizer_apks.outcome == 'success' }}
@@ -231,7 +231,7 @@ jobs:
           profile: pixel_7
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: ./gradlew :sentence_embeddings:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.ml.shubham0204.sentence_embeddings.HFTokenizerInstrumentedTest -PzhihuAndroidVariant=full --max-workers=2
+          script: ./gradlew :sentence_embeddings:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.ml.shubham0204.sentence_embeddings.HFTokenizerInstrumentedTest --max-workers=2
 
       - name: Verify JNI tests ran
         if: ${{ !cancelled() && steps.tokenizer_apks.outcome == 'success' }}

@@ -25,46 +25,7 @@ import org.gradle.api.tasks.testing.Test
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
-import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSet
 import org.jetbrains.kotlin.gradle.targets.jvm.KotlinJvmTarget
-
-/** Android 未指定包型时使用 Lite。 */
-val Project.zhihuAndroidVariant: String
-    get() {
-        val explicitVariant = providers.gradleProperty("zhihuAndroidVariant").orNull?.lowercase()
-        require(explicitVariant == null || explicitVariant == "full" || explicitVariant == "lite") {
-            "zhihuAndroidVariant 只能为 full 或 lite"
-        }
-        val variantTaskPattern = Regex("^(?:assemble|bundle|install|test|connected|compile|verify)(Full|Lite)")
-        val requestedVariants = gradle.startParameter.taskNames
-            .mapNotNull { taskName ->
-                variantTaskPattern
-                    .find(taskName.substringAfterLast(':'))
-                    ?.groupValues
-                    ?.get(1)
-                    ?.lowercase()
-            }.toSet()
-        require(requestedVariants.size <= 1) {
-            "Android Full 和 Lite 任务必须分两次 Gradle 调用"
-        }
-        val requestedVariant = requestedVariants.singleOrNull()
-        require(explicitVariant == null || requestedVariant == null || explicitVariant == requestedVariant) {
-            "zhihuAndroidVariant=$explicitVariant 与请求的 Android $requestedVariant 任务冲突"
-        }
-        return explicitVariant ?: requestedVariant ?: "lite"
-    }
-
-/** iOS 默认完整构建，独立于 Android 的变体选择。 */
-val Project.zhihuIosVariant: String
-    get() {
-        val variant = providers
-            .gradleProperty("zhihuIosVariant")
-            .orElse("full")
-            .get()
-            .lowercase()
-        require(variant == "full" || variant == "lite") { "zhihuIosVariant must be full or lite" }
-        return variant
-    }
 
 /** Apple 编译与资源任务只在 Mac 注册；framework 名称沿用各模块的公开契约。 */
 fun KotlinMultiplatformExtension.configureAppleTargets(frameworkBaseName: String? = null) {
@@ -78,19 +39,6 @@ fun KotlinMultiplatformExtension.configureAppleTargets(frameworkBaseName: String
         }
     }
     macosArm64()
-}
-
-/** Android 每次只编译一种变体，无 flavor 的任务和 IDE 同步默认使用 Lite。 */
-fun KotlinSourceSet.configureAndroidVariant(miuixThemeMain: KotlinSourceSet? = null) {
-    kotlin.srcDir(if (project.zhihuAndroidVariant == "full") "src/androidFull/kotlin" else "src/androidLite/kotlin")
-    if (miuixThemeMain != null) dependsOn(miuixThemeMain)
-}
-
-/** iOS 每次只编译一种变体；Full/Lite 共用皮肤实现。 */
-fun KotlinSourceSet.configureIosVariant(miuixThemeMain: KotlinSourceSet? = null) {
-    val full = project.zhihuIosVariant == "full"
-    kotlin.srcDir(if (full) "src/iosFullMain/kotlin" else "src/iosLiteMain/kotlin")
-    if (miuixThemeMain != null) dependsOn(miuixThemeMain)
 }
 
 @OptIn(ExperimentalWasmDsl::class)

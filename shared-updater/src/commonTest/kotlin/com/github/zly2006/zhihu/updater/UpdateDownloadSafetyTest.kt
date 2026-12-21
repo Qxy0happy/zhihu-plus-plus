@@ -31,16 +31,16 @@ import kotlin.test.fail
 
 class UpdateDownloadSafetyTest {
     private val officialAsset = GithubAsset(
-        name = "zhihu++-lite.apk",
+        name = "zhihu++-full.apk",
         contentType = "application/octet-stream",
-        browserDownloadUrl = "https://github.com/zly2006/zhihu-plus-plus/releases/download/v2.0.0/zhihu%2B%2B-lite.apk",
+        browserDownloadUrl = "https://github.com/zly2006/zhihu-plus-plus/releases/download/v2.0.0/zhihu%2B%2B-full.apk",
         size = 8,
     )
 
     @Test
     fun assetFromAnotherRepositoryNeverStartsDownloading() = runTest {
         val untrusted = officialAsset.copy(browserDownloadUrl = officialAsset.browserDownloadUrl.replace("/zly2006/", "/unrelated-owner/"))
-        assertFailsWith<DisplayFailure> { GithubRelease(assets = listOf(untrusted)).extractAndroidDownloadInfo(isLiteVariant = true) }
+        assertFailsWith<DisplayFailure> { GithubRelease(assets = listOf(untrusted)).extractAndroidDownloadInfo() }
 
         val client = HttpClient(MockEngine) {
             engine { addHandler { fail("Untrusted asset made an HTTP request") } }
@@ -52,6 +52,15 @@ class UpdateDownloadSafetyTest {
         } finally {
             client.close()
         }
+    }
+
+    @Test
+    fun liteAssetCannotSatisfyFullUpdate() = runTest {
+        val liteAsset = officialAsset.copy(
+            name = "zhihu++-lite.apk",
+            browserDownloadUrl = "https://github.com/zly2006/zhihu-plus-plus/releases/download/v2.0.0/zhihu%2B%2B-lite.apk",
+        )
+        assertFailsWith<DisplayFailure> { GithubRelease(assets = listOf(liteAsset)).extractAndroidDownloadInfo() }
     }
 
     @Test

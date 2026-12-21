@@ -106,7 +106,6 @@
     <string name="topic_blocking_description">Block content containing specific topics</string>
     <string name="manage_blocklist">Manage blocklist</string>
     <string name="manage_blocklist_nlp_description">Keywords and NLP phrases can target all content, questions, or answers. Also includes users, question authors, and topics</string>
-    <string name="manage_blocklist_description">Keywords can target all content, questions, or answers. Also includes users, question authors, and topics</string>
     <string name="promotional_content">Promotional content</string>
     <string name="block_ad_platform">Block Zhihu advertising content</string>
     <string name="block_ad_platform_description">Block promotions containing xg.zhihu.com</string>
@@ -391,7 +390,6 @@
     <string name="search_system_update_description">Check the current version, download a matching update and apply or open it when ready.</string>
     <string name="desktop_edition">Desktop edition</string>
     <string name="platform_edition">%1$s edition</string>
-    <string name="lite_edition">Lite edition</string>
     <string name="full_edition">Full edition</string>
     <string name="open_mirror_failed">Could not open the China download mirror: %1$s</string>
     <string name="update_channel">Update channel</string>
