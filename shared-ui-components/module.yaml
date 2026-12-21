@@ -1,0 +1,52 @@
+product:
+  type: kmp/lib
+  platforms: [android]
+
+apply:
+  - //templates/kmp-conventions.module-template.yaml
+
+settings:
+  kotlin:
+    serialization: enabled
+  android:
+    namespace: com.github.zly2006.zhihu.uicomponents
+  compose:
+    enabled: true
+    resources:
+      packageName: zhihu.uicomponents.generated.resources
+      exposedAccessors: true
+
+dependencies:
+  - //shared-design-system: exported
+  - //shared-domain: exported
+  - //shared-runtime
+  - $libs.jb.compose.runtime: exported
+  - $libs.jetbrains.lifecycle.common: exported
+  - $libs.jetbrains.lifecycle.viewmodel.core: exported
+  - $libs.jb.compose.foundation
+  - $libs.material3
+  - $libs.jb.material.icons.extended
+  - $libs.jb.compose.ui: exported
+  - $libs.jb.compose.components.resources
+  - $libs.coil.compose
+  - $libs.coil.network.core
+  - $libs.jetbrains.lifecycle.runtime.compose
+  - $libs.jetbrains.lifecycle.viewmodel.compose
+  - $libs.androidx.navigationevent.compose
+  - $libs.miuix.nav: exported
+  - $libs.kotlinx.coroutines.core
+  - $libs.kotlinx.serialization.json
+  - $libs.ktor.client.core
+  - $libs.ksoup
+  - $libs.markdown.renderer
+  - $libs.miuix.blur
+  - $libs.miuix.material
+  - $libs.miuix.core
+  - $libs.miuix.ui
+
+dependencies@android:
+  - $libs.androidx.activity.compose
+  - $libs.androidx.core.ktx
+  - $libs.androidx.webkit
+  - $libs.telephoto.zoomable.image.coil3
+  - $libs.ksoup

@@ -9,6 +9,7 @@ modules:
   - shared-reading
   - shared-runtime
   - shared-storage-api
+  - shared-ui-components
   - shared-updater
 
 plugins:
