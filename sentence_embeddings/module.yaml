@@ -1,0 +1,20 @@
+product:
+  type: kmp/lib
+  platforms: [android]
+
+apply:
+  - //templates/kmp-conventions.module-template.yaml
+
+settings:
+  android:
+    namespace: com.ml.shubham0204.sentence_embeddings
+
+dependencies:
+  - $libs.androidx.core.ktx
+  - $libs.androidx.appcompat
+  - $libs.onnxruntime.android
+  - $libs.kotlinx.coroutines.core
+
+test-dependencies@android:
+  - $libs.androidx.test.ext.junit
+  - $libs.androidx.test.runner

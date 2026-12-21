@@ -1,6 +1,6 @@
 # Zhihu++ 协作说明
 
-知乎++ 以 Android 为主，用 Kotlin Multiplatform 和 Compose Multiplatform 共享业务与界面；另有桌面 JVM、macOS 原生、[iOS](iosApp/README.md) 和 [Web](webApp/README.md) 宿主。各端能力以实际实现为准。
+知乎++ 是面向 Android 的知乎客户端，用 Kotlin Multiplatform 和 Compose Multiplatform 共享业务与界面。
 
 ## 改动范围
 
@@ -22,25 +22,25 @@
 
 | 位置 | 职责 |
 | --- | --- |
-| `app` | Android 宿主；Lite 包名 `com.github.zly2006.zhplus.lite`，Full 包名 `com.github.zly2006.zhplus` |
+| `app` | Android 宿主；应用 ID `com.github.zly2006.zhplus` |
 | `shared-core`、`shared-domain` | 基础模型与路由、账号及业务状态 |
-| `shared-storage-api`、`shared-local-db`、`shared-runtime` | 存储契约、Room/IndexedDB 实现、默认存储与页面环境装配 |
+| `shared-storage-api`、`shared-local-db`、`shared-runtime` | 存储契约、Room 实现、默认存储与页面环境装配 |
 | `shared-design-system`、`shared-ui-*` | 纯主题与基础控件、业务绑定组件及组合 UI |
 | `shared-export` | 文章与收藏夹导出、平台交付实现及导出资源 |
-| `shared-editor`、`shared-reading`、`shared-updater` | 共享编辑、阅读与跨端应用更新 |
+| `shared-editor`、`shared-reading`、`shared-updater` | 共享编辑、阅读与应用更新 |
 | `shared-feature-*`、`shared` | 功能页面与应用装配 |
-| `desktopApp`、`macosApp`、`macosUiDebug` | JVM、macOS 原生宿主及离屏调试工具 |
-| `iosApp`、`webApp` | SwiftUI/Xcode、Kotlin/Wasm 宿主 |
-| `sentence_embeddings` | Android Full 的 tokenizer 与句向量推理 |
+| `sentence_embeddings` | Android 的 tokenizer 与句向量推理 |
 | `rs-zse-sign` | zse96 签名的历史 Rust 实现，仅留档，不参与构建与打包 |
+| `plugins` | 本地 Toolchain 插件：应用文案、Android 资源与 Rust/JNI 打包、ktlint 检查 |
+| `tools` | 许可清单生成、仪器测试与静态扫描脚本 |
 
 ## 代码约定
 
 - 模型使用 `camelCase`；知乎入站 JSON 经 `ZhihuJson.decodeJson()` 转换 `snake_case`，不用手工改键或入站 `@SerialName` 绕过。已验证的出站字段和序列化类型标识不受此限。
-- 请求使用当前账号客户端，沿用接口的签名、请求头和 UA；字段与 include 按[知乎验证](.agents/skills/zhihu-reproduce/SKILL.md)核对，优先已有列表和详情，证据充分才加请求。浏览器通过[油猴桥](webApp/README.md#独立请求桥)执行具名操作，不暴露 Cookie/Token，不提供任意 URL 代理。Android APK 内的协议字符串可用 `python -I tools/decode_zhihu_strings.py <完整字面量>` 离线还原；适用样本与限制见脚本，不执行 APK、不读取登录数据。
+- 请求使用当前账号客户端，沿用接口的签名、请求头和 UA；字段与 include 按[知乎验证](.agents/skills/zhihu-reproduce/SKILL.md)核对，优先已有列表和详情，证据充分才加请求。Android APK 内的协议字符串可用 `python -I tools/decode_zhihu_strings.py <完整字面量>` 离线还原；适用样本与限制见脚本，不执行 APK、不读取登录数据。
 - 会话、客户端、数据库各有明确所有者；切账号时替换并关闭旧客户端，不维护第二份凭据或状态镜像。测试替身使用独立可关闭对象，不用进程级 override 改写生产规则。
-- 状态按不变量和生命周期组织；草稿、滚动位置和返回上下文由可跨关闭或导航保留的所有者持有。跨平台修改由同一负责人完整处理 common 声明、调用方和平台实现，不支持时明确禁用或失败，不用静默 no-op 冒充支持。
-- UI、导航、按钮和设置改动先读 [UI 开发指南](docs/ai-ui-design-guide.md)。修复责任组件及共享调用方，不绕开合法输入；新宿主复用共享页面，不复制业务模型。
+- 状态按不变量和生命周期组织；草稿、滚动位置和返回上下文由可跨关闭或导航保留的所有者持有。共享声明、调用方和 Android 平台实现由同一负责人完整处理，不支持时明确禁用或失败，不用静默 no-op 冒充支持。
+- UI、导航、按钮和设置改动先读 [UI 开发指南](docs/ai-ui-design-guide.md)。修复责任组件及共享调用方，不绕开合法输入；Android 宿主复用共享页面，不复制业务模型。
 - 通知修复不改变 opt-in 默认值。线上写入必须走获准的后台接口并读回，seed 或本地源码修改不算线上写入。质量过滤使用统一配置结构，每条既有规则保留配置入口。
 - 性能优化按[性能与行为回归](.agents/skills/zhihu-performance-regression-review/SKILL.md)检查真实路径成本，保留选择、导航与状态契约。依赖采用官方 Maven 制品和公开 API，不依赖私有 Maven 或未合并快照，维护流程见[依赖维护](docs/development.md#依赖维护)；Markdown 边界见[依赖说明](docs/markdown-library-dependency.md)。
 - 注释保留用途、原理、协议、安全和兼容原因，不写流水账或虚构来源。Kotlin 用 KDoc、Rust 用 rustdoc，字段语义用中文。自有 `.kt`、`.kts` 保留完整 AGPLv3 头；其他文件按用途判断，独立脚本和原生源码保留，翻译、资源、普通配置、文档和锁文件不逐文件加头。第三方署名、原许可及分发声明不删。
@@ -49,20 +49,20 @@
 
 ## 构建与验证
 
-- **按改动选择最小验证范围，只保留值得长期回归的测试。** 文档和注释核对内容、引用与 diff；代码按需编译受影响的模块和目标。不默认打包、安装、全仓格式化或新增测试。长期回归的准入和清理见[测试与 CI 职责](docs/development.md#测试与-ci-职责)，修复问题或允许 mock 不等于必须新增永久用例。
-- 构建环境见[开发说明](docs/development.md#构建环境)；确需验证两种 Android 变体时，Full/Lite [分开构建](docs/development.md#android-变体)。
-- 设备验证只用获准且匹配的 AVD，不用真机；明确 `ANDROID_SERIAL`，未指定时仅接受唯一连接设备。不自行创建 AVD、下载系统镜像、重启共享 ADB 或清应用数据。按需使用 [Android 部署](.agents/skills/launch-on-device/SKILL.md)、[UI 测试](.agents/skills/ui-test/SKILL.md)或 [macOS 离屏调试](.agents/skills/background-ui-debug/SKILL.md)。
+- **按改动选择最小验证范围，只保留值得长期回归的测试。** 文档和注释核对内容、引用与 diff（本地引用运行 `python3 -I .github/scripts/verify-markdown-links.py`）；代码按需编译受影响的模块和目标。不默认打包、安装、全仓格式化或新增测试。长期回归的准入和清理见[测试与 CI 职责](docs/development.md#测试与-ci-职责)，修复问题或允许 mock 不等于必须新增永久用例。
+- 构建环境见[开发说明](docs/development.md#构建环境)，Android 构建入口见[本地入口](docs/development.md#本地入口)。
+- 设备验证只用获准且匹配的 AVD，不用真机；明确 `ANDROID_SERIAL`，未指定时仅接受唯一连接设备。不自行创建 AVD、下载系统镜像、重启共享 ADB 或清应用数据。按需使用 [Android 部署](.agents/skills/launch-on-device/SKILL.md)或 [UI 测试](.agents/skills/ui-test/SKILL.md)。
 - UI 检查从实际入口开始，按当前语义定位并等待目标状态，不以固定延时代替业务终态。布局看目标截图，真实窗口和输入法不能用离屏回调替代。独立文案与操作评估使用[界面可用性评审](.agents/skills/ui-usability-review/SKILL.md)。
-- 发布桌面包需启动至初始化路径，核对资源、ServiceLoader、反射及 JNI 保留；图片导出检查实际绘制与 DPI。构建成功、进程存活、图片非空都不能代替行为通过。资源缺失查生成、聚合和 staging，不换图标或删调用掩盖。
+- 发布包需核对资源、ServiceLoader、反射及 JNI 保留；图片导出检查实际绘制与 DPI。构建成功、进程存活、图片非空都不能代替行为通过。资源缺失查生成、聚合和 staging，不换图标或删调用掩盖。
 - 登录、设备、网络和 CI 阻塞如实报告。获准触发的 CI 跟踪至终态，本地结果不报成远端通过；未验证的范围明确说明。
 
 ## 审查与 PR
 
 - 修改后 review 行为、默认值、调用方、平台实现、重复代码、测试价值及异常产物；未经本次明确指示不提交或合并。
 - 小任务直接完成。确需分工时先划定文件、交付物和验证范围，工具与模型沿用会话配置。主代理协调资源和验收，不接管用户已明确交给负责人的实现或发布。
-- 新建 worktree 前核实目标仓库的最新默认分支，不把 fork 的个人远端当上游；放在 `.worktrees/` 下。指定当前工作树时不搬动或回退；不提交个人 SDK 路径，不默认改 Gradle 缓存或编译策略。
+- 新建 worktree 前核实目标仓库的最新默认分支，不把 fork 的个人远端当上游；放在 `.worktrees/` 下。指定当前工作树时不搬动或回退；不提交个人 SDK 路径，不默认改 Toolchain/Kotlin 缓存或编译策略。
 - 仅清理能以会话、PID/父进程、worktree 或唯一命令确认属于本任务的进程，并确认终态；不按进程名批量停止，不运行影响其他构建的全局 daemon 停止命令。
-- 提交按可独立审阅和回退的完整改动拆分，不混无关内容，也不拆成无法编译的跨平台半套实现；共享提交用后续提交修正，不擅改历史。
+- 提交按可独立审阅和回退的完整改动拆分，不混无关内容，也不拆成无法编译的跨模块半套实现；共享提交用后续提交修正，不擅改历史。
 - PR 基于目标仓库确认的基线；中文标题和正文，前缀按变化选 `feat:`、`fix:` 或 `refactor:`，解决指定 issue 写 `Resolves #<编号>`。按 [PR 模板](.github/PULL_REQUEST_TEMPLATE.md)披露 AI 与实际验证，UI 证据按 [PR 截图](.agents/skills/github-pr-assets/SKILL.md)处理，提交后读回语言、分支、关联与资产。
 - 不提交账号、密钥、本地 Maven、修改后的上游源码、构建缓存或临时取证产物。
 
@@ -75,4 +75,22 @@ python3 tools/scan_low_call_functions.py --root . --max-calls 2 --output '<低�
 python3 tools/find_similar_kotlin_functions.py --root . --threshold 0.82 --output '<相似函数 TSV 路径>'
 ```
 
-扫描默认排除测试、构建输出和 worktree，`--include-tests` 可纳入测试。结果只是候选：删除前查真实调用，包括反射、框架、Java、生成代码、`expect/actual`、override、Room/序列化及导航；稳定测试 tag 和解释复杂语法的函数也不能只按次数删除。
+扫描覆盖 Toolchain 模块源集（`src`、`src@*`、`test`、`test@*`、`androidTest` 及 `plugins/*`），默认排除测试、构建输出和 worktree，`--include-tests` 可纳入测试。结果只是候选：删除前查真实调用，包括反射、框架、Java、生成代码、`expect/actual`、override、Room/序列化及导航；稳定测试 tag 和解释复杂语法的函数也不能只按次数删除。
+
+## Agent skills
+
+### Issue tracker
+
+Issue 与 spec 存放在本仓库的 GitHub Issues（`Qxy0happy/zhihu-plus-plus`），使用 `gh` CLI 操作。见 `docs/agents/issue-tracker.md`。
+
+### Triage labels
+
+使用默认 triage 标签词表：`needs-triage`、`needs-info`、`ready-for-agent`、`ready-for-human`、`wontfix`。见 `docs/agents/triage-labels.md`。
+
+### Domain docs
+
+采用单上下文布局：仓库根目录的 `GLOSSARY.md` 与 `docs/adr/`。见 `docs/agents/domain.md`。
+
+## 工作区技能
+
+技能安装与跨 agent 目录约定见 `docs/agents/skills.md`。

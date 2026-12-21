@@ -1,0 +1,43 @@
+product:
+  type: kmp/lib
+  platforms: [android]
+
+apply:
+  - //templates/kmp-conventions.module-template.yaml
+
+settings:
+  kotlin:
+    serialization: enabled
+  android:
+    namespace: com.github.zly2006.zhihu.domain
+
+dependencies:
+  - //shared-storage-api: exported
+  - //shared-core: exported
+  - $libs.jb.compose.runtime: exported
+  - $libs.jetbrains.lifecycle.viewmodel.core: exported
+  - $libs.atomicfu
+  - $libs.jb.compose.ui
+  - $libs.jb.compose.components.resources
+  - $libs.kotlinx.coroutines.core
+  - $libs.ktor.client.core
+  - $libs.ktor.client.content.negotiation
+  - $libs.ktor.serialization.kotlinx.json
+  - $libs.ksoup
+  - $libs.markdown.parser: exported
+  - $libs.kotlinx.datetime
+  - $libs.kotlinx.io.core
+  - $libs.kotlinx.serialization.json
+
+dependencies@android:
+  - $libs.androidx.activity.compose
+  - $libs.androidx.core.ktx
+  - $libs.androidx.lifecycle.livedata.ktx
+  - $libs.jetbrains.lifecycle.common
+  - $libs.androidx.webkit
+  - $libs.zxing.core
+  - $libs.ktor.client.android
+
+test-dependencies:
+  - $libs.kotlinx.coroutines.test
+  - $libs.ktor.client.mock

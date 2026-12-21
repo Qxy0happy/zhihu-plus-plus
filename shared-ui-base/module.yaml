@@ -1,0 +1,38 @@
+product:
+  type: kmp/lib
+  platforms: [android]
+
+apply:
+  - //templates/kmp-conventions.module-template.yaml
+
+settings:
+  android:
+    namespace: com.github.zly2006.zhihu.uibase
+  compose:
+    enabled: true
+
+dependencies:
+  - //shared-ui-components: exported
+  - //shared-reading
+  - //shared-runtime
+  - $libs.jb.compose.runtime
+  - $libs.jb.compose.foundation
+  - $libs.jb.compose.ui
+  - $libs.jb.compose.components.resources
+  - $libs.material3
+  - $libs.jb.material.icons.extended
+  - $libs.coil.compose
+  - $libs.coil.network.core
+  - $libs.jetbrains.lifecycle.runtime.compose
+  - $libs.jetbrains.lifecycle.viewmodel.compose
+  - $libs.kotlinx.coroutines.core
+  - $libs.ktor.client.core
+  - $libs.ksoup
+  - $libs.markdown.renderer
+  - $libs.kotlinx.io.core
+  - $libs.kotlinx.serialization.json
+
+dependencies@android:
+  - $libs.androidx.core.ktx
+  - $libs.coil.gif
+  - $libs.coil.network.ktor3.android

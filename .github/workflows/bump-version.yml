@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: 'Version name (e.g. 1.0-pre.1 or 1.0.0)'
+        description: "Version name (e.g. 1.0-pre.1 or 1.0.0)"
         required: true
         type: string
 
@@ -36,30 +36,44 @@ jobs:
       - name: Calculate version code
         id: ver
         run: |
-          CURRENT_CODE=$(sed -n 's/^app\.versionCode=//p' gradle.properties)
+          set -euo pipefail
+          CURRENT_CODE=$(sed -n 's/^[[:space:]]*versionCode:[[:space:]]*\([0-9][0-9]*\)[[:space:]]*$/\1/p' app/module.yaml)
           if ! [[ "$CURRENT_CODE" =~ ^[0-9]+$ ]] || (( CURRENT_CODE >= 2100000000 )); then
-            echo "Error: invalid or exhausted app.versionCode"
+            echo "Error: invalid or exhausted versionCode in app/module.yaml"
             exit 1
           fi
           VERSION_CODE=$((CURRENT_CODE + 1))
           echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
 
-      - name: Update gradle.properties
+      - name: Update app/module.yaml
         env:
           VERSION: ${{ inputs.version_name }}
+          VERSION_CODE: ${{ steps.ver.outputs.version_code }}
         run: |
-          sed -i "s/^app\.versionName=.*/app.versionName=$VERSION/" gradle.properties
-          sed -i "s/^app\.versionCode=.*/app.versionCode=${{ steps.ver.outputs.version_code }}/" gradle.properties
-          echo "Updated to versionName=$VERSION, versionCode=${{ steps.ver.outputs.version_code }}"
-          grep "app\.version" gradle.properties
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import re
+
+          path = pathlib.Path('app/module.yaml')
+          text = path.read_text(encoding='utf-8')
+          for field, value in (('versionName', os.environ['VERSION']), ('versionCode', os.environ['VERSION_CODE'])):
+              pattern = re.compile(rf'(?m)^([ \t]*){field}:[ \t]*[^\r\n]*$')
+              if len(pattern.findall(text)) != 1:
+                  raise SystemExit(f'Expected exactly one {field} in {path}')
+              text = pattern.sub(lambda match: f'{match.group(1)}{field}: {value}', text)
+          path.write_text(text, encoding='utf-8')
+          PY
+          grep -E '^[[:space:]]*(versionName|versionCode):' app/module.yaml
 
       - name: Commit and tag
         env:
           VERSION: ${{ inputs.version_name }}
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add gradle.properties
+          git add app/module.yaml
           git commit -m "bump version"
           git tag "$VERSION"
           git push origin master

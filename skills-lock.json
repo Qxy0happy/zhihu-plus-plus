@@ -1,0 +1,47 @@
+{
+  "skills": {
+    "chrome-extensions": {
+      "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
+      "computedHash": "802ef1e0135ebd69e0eec533914754ba8ed0f080af86e55400de6e7fb22e6bae",
+      "skillPath": "skills/chrome-extensions/SKILL.md",
+      "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github"
+    },
+    "gradle-to-kotlin-toolchain-plugin": {
+      "commit": "cf03da39a3339a74c6ab5d6139cb5aa970e9db94",
+      "computedHash": "24202704b32efce2939cbf182cf371cb6390ef23527dc0e43c6a05944825373d",
+      "skillPath": "skills/gradle-to-kotlin-toolchain-plugin/SKILL.md",
+      "source": "singleton11/kotlin-toolchain-skills",
+      "sourceType": "github"
+    },
+    "gradle-to-kotlin-toolchain-project": {
+      "commit": "cf03da39a3339a74c6ab5d6139cb5aa970e9db94",
+      "computedHash": "646c19e6b8491a73670f2bc1a3107a155e12e694fa8811c1d21807f532e03881",
+      "skillPath": "skills/gradle-to-kotlin-toolchain-project/SKILL.md",
+      "source": "singleton11/kotlin-toolchain-skills",
+      "sourceType": "github"
+    },
+    "kotlin-toolchain": {
+      "commit": "cf03da39a3339a74c6ab5d6139cb5aa970e9db94",
+      "computedHash": "506f2ea93363092642a8b09b01c0342fe0ef07c96478c2ef37b0cf91c540a8cb",
+      "skillPath": "skills/kotlin-toolchain/SKILL.md",
+      "source": "singleton11/kotlin-toolchain-skills",
+      "sourceType": "github"
+    },
+    "kotlin-toolchain-plugin-authoring": {
+      "commit": "cf03da39a3339a74c6ab5d6139cb5aa970e9db94",
+      "computedHash": "94a80abcc10ba4a3ceb3e095ee3da441b9ac2ddbf6ebb9ccc997b67eebe31b3e",
+      "skillPath": "skills/kotlin-toolchain-plugin-authoring/SKILL.md",
+      "source": "singleton11/kotlin-toolchain-skills",
+      "sourceType": "github"
+    },
+    "kotlin-tooling-agp9-migration": {
+      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
+      "computedHash": "c5f205c9d223b1711e81e2dd3b56d02d24894507466582f987ded45ffd9a3d19",
+      "skillPath": "skills/kotlin-tooling-agp9-migration/SKILL.md",
+      "source": "Kotlin/kotlin-agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

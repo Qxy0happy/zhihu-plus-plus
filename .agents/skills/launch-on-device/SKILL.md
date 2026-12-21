@@ -16,14 +16,13 @@ export ANDROID_SERIAL='<目标设备序列号>'
 bash .agents/skills/launch-on-device/deploy.sh
 ```
 
-未指定 `ANDROID_SERIAL` 时，脚本只接受唯一连接设备。它构建 Lite 调试版、用 `install -r` 保留数据安装，解析实际 Launcher 后启动；安装失败立即停止，不自动卸载。
+未指定 `ANDROID_SERIAL` 时，脚本只接受唯一连接设备。它构建 debug APK、用 `install -r` 保留数据安装，解析实际 Launcher 后启动；安装失败立即停止，不自动卸载。
 
-| 变体 | 包名 | Debug APK |
-| --- | --- | --- |
-| Lite | `com.github.zly2006.zhplus.lite` | `app/build/outputs/apk/lite/debug/app-lite-debug.apk` |
-| Full | `com.github.zly2006.zhplus` | `app/build/outputs/apk/full/debug/app-full-debug.apk` |
+| 包名 | Debug APK |
+| --- | --- |
+| `com.github.zly2006.zhplus` | `build/tasks/_app_buildAndroidDebug/gradle-project-debug.apk` |
 
-Full 使用 `:app:assembleFullDebug`，两种变体分两次构建。手动安装和启动时，每条 ADB 命令都明确 `-s "$ANDROID_SERIAL"`。
+脚本使用 `./kotlin build -m app -v debug` 构建。手动安装和启动时，每条 ADB 命令都明确 `-s "$ANDROID_SERIAL"`。
 
 Launcher 的 `SplashActivity` 是指向 `MainActivity` 的别名。Android 12 及以上的开场由系统 `SplashScreen` 播放，应用内不重播。通过 `cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p <包名>` 获取组件，再以相同的 action/category 验收冷启动和重入；热重入不重播。
 
@@ -37,12 +36,12 @@ Launcher 的 `SplashActivity` 是指向 `MainActivity` 的别名。Android 12 �
 
 ## 登录数据
 
-账号 JSON 是运行时私密数据，不是构建输入，不加入 Gradle 任务、测试资源或 APK。真实登录缺失时先报告；只在用户明确授权并提供备份来源后恢复，不默认读取仓库密钥目录或用户账号。
+账号 JSON 是运行时私密数据，不是构建输入，不加入构建任务、测试资源或 APK。真实登录缺失时先报告；只在用户明确授权并提供备份来源后恢复，不默认读取仓库密钥目录或用户账号。
 
 获准恢复时，先备份目标数据，停止应用，再经 `adb push` 和 `run-as` 写入目标包的 `files/account.json`，权限设为 600，删除设备临时副本后启动。操作中不打印 Cookie、Token 或文件正文。验证默认使用合成数据；操作真实登录数据须另有明确授权。
 
 ## 参考
 
 - [ADB 文档](https://developer.android.com/tools/adb)
-- [Android 清单](../../../app/src/main/AndroidManifest.xml)
-- [KMP 变体](../../../docs/development.md#android-变体)
+- [Android 清单](../../../app/src/AndroidManifest.xml)
+- [Android 构建](../../../docs/development.md#android-构建)

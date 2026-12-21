@@ -25,8 +25,6 @@ import time
 import xml.etree.ElementTree as ET
 from typing import Optional
 
-PACKAGE_LITE = "com.github.zly2006.zhplus.lite"
-PACKAGE_FULL = "com.github.zly2006.zhplus"
 
 
 def adb(*args: str) -> subprocess.CompletedProcess:
@@ -34,8 +32,7 @@ def adb(*args: str) -> subprocess.CompletedProcess:
 
 
 def get_package() -> str:
-    result = adb("shell", "pm", "list", "packages")
-    return PACKAGE_LITE if PACKAGE_LITE in result.stdout else PACKAGE_FULL
+    return "com.github.zly2006.zhplus"
 
 
 def dump_ui() -> ET.Element:

@@ -1,0 +1,27 @@
+product:
+  type: kmp/lib
+  platforms: [android]
+
+apply:
+  - //templates/kmp-conventions.module-template.yaml
+
+settings:
+  android:
+    namespace: com.github.zly2006.zhihu.shared.localdb
+  kotlin:
+    ksp:
+      version: 2.3.15
+      processors:
+        - $libs.room.compiler
+      processorOptions:
+        room.schemaLocation: schemas
+
+dependencies:
+  - //shared-storage-api: exported
+  - $libs.kotlinx.coroutines.core
+  - $libs.kotlinx.serialization.json
+  - $libs.room.runtime
+  - $libs.sqlite.async
+
+dependencies@android:
+  - $libs.sqlite.framework

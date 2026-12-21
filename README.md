@@ -2,9 +2,9 @@
 
 [![Release](https://img.shields.io/github/v/release/zly2006/zhihu-plus-plus)](https://github.com/zly2006/zhihu-plus-plus/releases)
 [![License](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE)
-![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20iOS%20%7C%20Web-lightgrey)
+![Platform](https://img.shields.io/badge/platform-Android-lightgrey)
 
-去广告、去推广软文、去带货、去盐选专栏的知乎客户端。Android 版稳定可用；Windows、macOS 和 Web 经过测试，处于 Beta 阶段；Linux 和 iOS 缺乏实际测试，仍处于 Alpha 阶段。
+去广告、去推广软文、去带货、去盐选专栏的 Android 知乎客户端。其他平台已停止支持，历史版本见 [Releases](https://github.com/zly2006/zhihu-plus-plus/releases)。
 
 Zhihu++ 独创的本地推荐算法把内容推荐完全放在本地进行，独立于知乎算法，可自由定制各种推荐权重，把选择权交回用户。支持手机端 / 网页端 / 混合等多种推荐方案，以及屏蔽词、AI 屏蔽回答、屏蔽用户、屏蔽话题、搜索筛选、沉浸式阅读、AIGC 标记和内容创作。
 
@@ -35,28 +35,22 @@ Zhihu++ 独创的本地推荐算法把内容推荐完全放在本地进行，独
 
 ## 下载
 
-告别知乎 110MB+ 的 Android 客户端，Lite APK 约 5 MB。
+告别知乎 110MB+ 的 Android 客户端，提供单一 Full APK。
 
 - [正式版](https://github.com/zly2006/zhihu-plus-plus/releases)
 - [最新开发版（nightly）](https://github.com/zly2006/zhihu-plus-plus/releases/tag/nightly)
 
 | 平台 | 产物 | 状态 |
 | --- | --- | --- |
-| Android | Full / Lite APK | 稳定 |
-| Windows | MSI 安装包，另提供可选 MSIX | Beta，已测试 |
-| macOS | arm64 原生应用与 JVM 版 | Beta，已测试 |
-| Web | 浏览器静态站点 | Beta，已测试 |
-| Linux | AppImage | Alpha，缺乏实际测试，仅验证可打包 |
-| iOS | Full / Lite，需自行签名 | Alpha，缺乏实际测试，仅验证可打包 |
+| Android | Full APK | 稳定 |
 
-桌面安装包内置 Java 运行时，下载安装即可使用，无需另外安装 Java。
+其他平台（桌面 JVM、macOS、iOS 与 Web）已停止支持，历史版本可在 [Releases](https://github.com/zly2006/zhihu-plus-plus/releases) 中查看。
 
-> **Full 与 Lite 的区别**
+> **关于 Lite 版**
 >
-> - **Full**：包含 ONNX 运行时，可在端侧离线推理，支持基于 LLM embedding 的智能内容过滤（功能仍在持续演进）。
-> - **Lite**：不支持智能内容过滤，体积更小、性能更轻快，按需选择即可。
+> Lite 版已停止提供，新版本只发布 Full APK。Full 版包含 ONNX 运行时，可在端侧离线推理，支持基于 LLM embedding 的智能内容过滤（功能仍在持续演进）。
 >
-> 各平台均可在外观设置中切换 Material 3 Expressive 与 Miuix 皮肤。
+> 应用可在外观设置中切换 Material 3 Expressive 与 Miuix 皮肤。
 
 ## 功能
 
@@ -97,7 +91,7 @@ Zhihu++ 独创的本地推荐算法把内容推荐完全放在本地进行，独
 - **导出内容**（PDF / 图片 / Markdown / HTML），支持导出整个收藏夹
 - 长按划线高亮与对选中内容发表句评
 - 图片查看器支持 GIF 与多图滑动切换
-- 数学公式渲染（LaTeX，字体按需下载）
+- 数学公式渲染（LaTeX，内置 KaTeX 字体）
 - 可调节正文段间距
 - 可拖动滚动条，上划 / 下划自动隐藏操作按钮
 
@@ -114,20 +108,20 @@ Zhihu++ 独创的本地推荐算法把内容推荐完全放在本地进行，独
 - 评论区（含子评论、句评、转发、排序、点赞、表情显示，支持 `@` 提及、插入链接，以及发送照片、贴纸与语音评论）
 - 通知（分类、红点设置、全部标记已读、自动标记已读、通知筛选与私信）
 - 可记名标记疑似 AIGC 内容，并查看有效标记和投票人
-- 表情包：经典表情 `[惊喜]` <img src="misc/emojis/emoji_1114211280118018048.png" height="18" style="display:inline"> 强势回归
+- 表情包：经典表情 `[惊喜]` 强势回归
 
 ### 屏蔽系统
 
 - 屏蔽词（支持正则表达式）
-- NLP 屏蔽词（基于 LLM embedding 与向量相似度，仅 Full 可用）
+- NLP 屏蔽词（基于 LLM embedding 与向量相似度）
 - 屏蔽用户（含评论、问题回答等场景）
 - 屏蔽话题（含想法流）
 - **导出 / 导入屏蔽词**，支持跨设备迁移
 - 屏蔽历史记录
 
-### 跨平台与体验
+### 体验
 
-- 基于 Kotlin Multiplatform 共享核心代码，覆盖 Android、Windows、macOS、Linux、iOS 与 Web
+- 基于 Kotlin Multiplatform 与 Compose Multiplatform 共享业务与界面，面向 Android 构建
 - 支持 Material 3 Expressive 与 Miuix（HyperOS 风格）双皮肤切换、自定义主题色、AMOLED 纯黑与玻璃模糊效果
 - WebDAV 同步备份与恢复屏蔽列表和应用设置
 - 支持 zse96 v2 签名算法，可调用约 99% 的网页端 API
@@ -151,8 +145,15 @@ Zhihu++ 独创的本地推荐算法把内容推荐完全放在本地进行，独
 ## 开发
 
 - 协作约定与构建、验证边界见 [CLAUDE.md](CLAUDE.md)
-- 构建环境、变体与测试职责见 [开发说明](docs/development.md)
+- 构建环境、本地入口与测试职责见 [开发说明](docs/development.md)
 - 平台能力与验收边界见 [平台能力](docs/platform-capabilities.md)
+
+本地构建使用仓库根目录的 Kotlin Toolchain wrapper：
+
+```bash
+./kotlin build -m app -v debug
+./kotlin test
+```
 
 ## 其他客户端
 

@@ -1,16 +1,16 @@
 # Markdown 依赖
 
-各库的 Maven 坐标与直接请求版本见[版本目录](../gradle/libs.versions.toml)。
+各库的 Maven 坐标与直接请求版本见[版本目录](../libs.versions.toml)。
 
 - HRM Markdown：官方 Maven 的 `io.github.huarangmeng:markdown-parser`、`markdown-renderer`，包名 `com.hrm.markdown.*`；编译和打包均不替换为本地源码项目。图片通过 `MarkdownRenderKeys.Image` 注册应用渲染器，与视频指令插件同时保留；页头、页尾和选区工具栏使用 `MarkdownComponents`。
-- Android Lite 和 Full 将 Mermaid 围栏作为代码块显示。两者保留普通正文所需的 `diagram-core` 默认主题，省去图表的解析、布局和绘制模块。
-- HRM LaTeX：`io.github.huarangmeng:latex-parser`、`latex-renderer`，包名 `com.hrm.latex.*`。默认公式使用 KaTeX。Android Lite 首次显示含公式的文档时，按固定 SHA-256 校验官方纯字体包。HRM 在字体就绪前显示 TeX 原式，读取失败时提供重试。字体就绪后通过 `LatexConfig.fontFamilies` 排版，后续离线使用本地副本。其他包型使用随库字体。不开放自定义公式字体导入或切换；历史字体文件和选择记录不参与 WebDAV 同步。
+- Android 将 Mermaid 围栏作为代码块显示，不启用图表渲染，保留普通正文所需的 `diagram-core` 默认主题；由于 Toolchain 0.15 无法声明传递依赖排除，图表解析、布局和绘制模块仍随依赖进入 APK，见 [ADR 0007](adr/0007-toolchain-android-app-alternatives.md)。
+- HRM LaTeX：`io.github.huarangmeng:latex-parser`、`latex-renderer`，包名 `com.hrm.latex.*`。默认公式使用 KaTeX，Android 使用随库字体。HRM 在字体就绪前显示 TeX 原式，读取失败时提供重试。字体就绪后通过 `LatexConfig.fontFamilies` 排版。不开放自定义公式字体导入或切换；历史字体文件和选择记录不参与 WebDAV 同步。
 
-用目标变体的 `dependencyInsight` 核对最终传递依赖与 HRM 官方来源。
+用 `./kotlin show dependencies -m app --exclude-tests --scope runtime` 核对最终传递依赖与 HRM 官方来源。
 
 ## 属性、事件与导出边界
 
-[MdAst.kt](../shared-domain/src/commonMain/kotlin/com/github/zly2006/zhihu/markdown/MdAst.kt) 将原始块属性、段落 `data-pid` 和图片尺寸保存到 AST；Figure 保留容器属性与带 `img.` 前缀的原图属性。内容源属性仍不可信：宿主事件与导出按用途校验，区分原文和应用注入标记，不因属性透传而执行脚本。容量与安全约束以实际 API 和消费路径为准。
+[MdAst.kt](../shared-domain/src/com/github/zly2006/zhihu/markdown/MdAst.kt) 将原始块属性、段落 `data-pid` 和图片尺寸保存到 AST；Figure 保留容器属性与带 `img.` 前缀的原图属性。内容源属性仍不可信：宿主事件与导出按用途校验，区分原文和应用注入标记，不因属性透传而执行脚本。容量与安全约束以实际 API 和消费路径为准。
 
 ## 缓存与布局契约
 

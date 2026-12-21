@@ -1,0 +1,43 @@
+product:
+  type: kmp/lib
+  platforms: [android]
+
+apply:
+  - //templates/kmp-conventions.module-template.yaml
+
+settings:
+  kotlin:
+    serialization: enabled
+  android:
+    namespace: com.github.zly2006.zhihu.feature.comments
+  compose:
+    enabled: true
+
+dependencies:
+  - //shared-core
+  - //shared-design-system
+  - //shared-domain
+  - //shared-editor
+  - //shared-reading
+  - //shared-runtime
+  - //shared-ui-base
+  - //shared-ui-components
+  - $libs.jb.compose.runtime
+  - $libs.jb.compose.foundation
+  - $libs.material3
+  - $libs.jb.material.icons.extended
+  - $libs.jb.compose.ui
+  - $libs.coil.compose
+  - $libs.jetbrains.lifecycle.runtime.compose
+  - $libs.jetbrains.lifecycle.viewmodel.compose
+  - $libs.androidx.navigationevent.compose
+  - $libs.kotlinx.coroutines.core
+  - $libs.kotlinx.serialization.json
+  - $libs.kotlinx.datetime
+  - $libs.ksoup
+  - $libs.ktor.http
+  - $libs.markdown.renderer
+
+dependencies@android:
+  - $libs.androidx.activity.compose
+  - $libs.androidx.core.ktx

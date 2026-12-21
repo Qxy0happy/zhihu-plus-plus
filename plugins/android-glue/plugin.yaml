@@ -1,0 +1,23 @@
+tasks:
+  generateAppResources:
+    action:
+      !com.github.zly2006.zhihu.toolchain.androidglue.tasks.generateAppResources
+      versionName: ${module.settings.android.versionName}
+      versionCode: ${module.settings.android.versionCode}
+      projectRoot: ${project.rootDir}
+      externalResourcesDir: ${project.rootDir}/shared-export/resources
+      outputDir: ${taskOutputDir}
+  buildRustJni:
+    action: !com.github.zly2006.zhihu.toolchain.androidglue.tasks.buildRustJni
+      rustSrcDir: ${project.rootDir}/rs-hf-tokenizer/src
+      cargoToml: ${project.rootDir}/rs-hf-tokenizer/Cargo.toml
+      cargoLock: ${project.rootDir}/rs-hf-tokenizer/Cargo.lock
+      rustProjectDir: ${project.rootDir}/rs-hf-tokenizer
+      ndkVersion: ${pluginSettings.ndkVersion}
+      jniLibsDir: ${module.rootDir}/jniLibs
+      markerDir: ${taskOutputDir}
+
+generated:
+  resources:
+    - directory: ${tasks.generateAppResources.action.outputDir}
+    - directory: ${tasks.buildRustJni.action.markerDir}

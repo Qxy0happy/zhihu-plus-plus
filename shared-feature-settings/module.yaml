@@ -1,0 +1,58 @@
+product:
+  type: kmp/lib
+  platforms: [android]
+
+apply:
+  - //templates/kmp-conventions.module-template.yaml
+
+settings:
+  kotlin:
+    serialization: enabled
+  android:
+    namespace: com.github.zly2006.zhihu.feature.settings
+  compose:
+    enabled: true
+    resources:
+      packageName: zhihu.shared_feature_settings.generated.resources
+
+dependencies:
+  - //shared-ui-base
+  - //shared-ui-components
+  - //shared-domain
+  - //shared-editor
+  - //shared-reading
+  - //shared-runtime
+  - //shared-updater
+  - $libs.jb.compose.runtime
+  - $libs.jb.compose.foundation
+  - $libs.material3
+  - $libs.jb.material.icons.extended
+  - $libs.jb.compose.ui
+  - $libs.jb.compose.components.resources
+  - $libs.coil.compose
+  - $libs.jetbrains.lifecycle.runtime.compose
+  - $libs.jetbrains.lifecycle.viewmodel.compose
+  - $libs.kotlinx.coroutines.core
+  - $libs.kotlinx.serialization.json
+  - $libs.kotlinx.datetime
+  - $libs.kotlinx.io.core
+  - $libs.ktor.client.core
+  - $libs.ksoup
+  - $libs.markdown.parser
+  - $libs.markdown.renderer
+  - $libs.aboutlibraries.compose.m3
+
+dependencies@android:
+  - $libs.androidx.activity.compose
+  - $libs.androidx.core.ktx
+  - $libs.androidx.webkit
+  - $libs.androidx.work.runtime
+  - $libs.zxing.core
+
+test-dependencies:
+  - $libs.kotlinx.coroutines.test
+  - $libs.ktor.client.mock
+
+test-dependencies@android:
+  - //shared-local-db
+  - $libs.sqlite.jvm.bundled

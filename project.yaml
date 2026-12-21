@@ -1,0 +1,28 @@
+modules:
+  - app
+  - plugins/android-glue
+  - plugins/app-strings
+  - plugins/quality
+  - sentence_embeddings
+  - shared
+  - shared-core
+  - shared-design-system
+  - shared-domain
+  - shared-editor
+  - shared-export
+  - shared-feature-comments
+  - shared-feature-content
+  - shared-feature-feed
+  - shared-feature-settings
+  - shared-local-db
+  - shared-reading
+  - shared-runtime
+  - shared-storage-api
+  - shared-ui-base
+  - shared-ui-components
+  - shared-updater
+
+plugins:
+  - ./plugins/android-glue
+  - ./plugins/app-strings
+  - ./plugins/quality

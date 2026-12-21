@@ -1,0 +1,26 @@
+# 共享 KMP 模块的公共 Toolchain 配置。
+settings:
+  jvm:
+    jdk:
+      version: 25
+    release: 25
+  kotlin:
+    version: 2.5.0
+    freeCompilerArgs:
+      - -Xexpect-actual-classes
+  android:
+    compileSdk:
+      apiLevel: 37
+      minorApiLevel: 2
+    minSdk: 27
+test-settings:
+  jvm:
+    test:
+      freeJvmArgs:
+        - -Xmx1g
+      systemProperties:
+        user.language: zh
+        user.country: CN
+        user.home: build/test-home
+        java.util.prefs.userRoot: build/test-home/prefs
+        java.util.prefs.systemRoot: build/test-home/system-prefs

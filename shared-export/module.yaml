@@ -1,0 +1,28 @@
+product:
+  type: kmp/lib
+  platforms: [android]
+
+apply:
+  - //templates/kmp-conventions.module-template.yaml
+
+settings:
+  kotlin:
+    serialization: enabled
+  android:
+    namespace: com.github.zly2006.zhihu.export
+  compose:
+    enabled: true
+
+dependencies:
+  - //shared-domain: exported
+  - //shared-runtime
+  - $libs.jb.compose.runtime
+  - $libs.kotlinx.coroutines.core
+  - $libs.kotlinx.serialization.json
+  - $libs.kotlinx.io.core
+  - $libs.ktor.client.core
+  - $libs.ksoup
+
+dependencies@android:
+  - $libs.jb.compose.ui
+  - $libs.androidx.core.ktx

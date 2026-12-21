@@ -36,12 +36,12 @@ if [[ $(adb -s "$serial" get-state | tr -d '\r') != device ]]; then
     exit 1
 fi
 
-printf '构建 Lite debug APK。\n'
-./gradlew :app:assembleLiteDebug --quiet
-apk=app/build/outputs/apk/lite/debug/app-lite-debug.apk
-package=com.github.zly2006.zhplus.lite
-if [[ ! -f "$apk" ]]; then
-    printf '找不到 APK：%s\n' "$apk" >&2
+printf '构建 debug APK。\n'
+./kotlin build -m app -v debug
+apk=$(find build/tasks/_app_buildAndroidDebug -type f -name '*-debug.apk' | sort | head -n 1)
+package=com.github.zly2006.zhplus
+if [[ -z "$apk" || ! -s "$apk" ]]; then
+    printf '找不到 APK：build/tasks/_app_buildAndroidDebug 下的 debug APK\n' >&2
     exit 1
 fi
 
