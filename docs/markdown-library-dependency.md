@@ -10,7 +10,7 @@
 
 ## 属性、事件与导出边界
 
-[MdAst.kt](../shared-domain/src/commonMain/kotlin/com/github/zly2006/zhihu/markdown/MdAst.kt) 将原始块属性、段落 `data-pid` 和图片尺寸保存到 AST；Figure 保留容器属性与带 `img.` 前缀的原图属性。内容源属性仍不可信：宿主事件与导出按用途校验，区分原文和应用注入标记，不因属性透传而执行脚本。容量与安全约束以实际 API 和消费路径为准。
+[MdAst.kt](../shared-domain/src/com/github/zly2006/zhihu/markdown/MdAst.kt) 将原始块属性、段落 `data-pid` 和图片尺寸保存到 AST；Figure 保留容器属性与带 `img.` 前缀的原图属性。内容源属性仍不可信：宿主事件与导出按用途校验，区分原文和应用注入标记，不因属性透传而执行脚本。容量与安全约束以实际 API 和消费路径为准。
 
 ## 缓存与布局契约
 

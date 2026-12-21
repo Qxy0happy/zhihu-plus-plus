@@ -15,61 +15,26 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import buildlogic.configureAppleTargets
-import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
-import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinWasmJsTargetDsl
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.attributes.Attribute
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    id("zhihu.kmp-conventions")
-    alias(libs.plugins.kotlin.plugin.compose)
+    id("zhihu.android-kmp-library")
     alias(libs.plugins.kotlin.plugin.serialization)
     alias(libs.plugins.android.kmp.library)
-    alias(libs.plugins.compose)
     id("zhihu.formatting")
 }
 
 kotlin {
     android {
         namespace = "com.github.zly2006.zhihu.domain"
-        minSdk = 27
-
         androidResources {
             enable = false
         }
     }
-    jvm {
-    }
-
-    targets.named<KotlinWasmJsTargetDsl>("wasmJs") {
-        binaries.executable()
-        browser()
-    }
-    configureAppleTargets("SharedDomain")
-
-    applyDefaultHierarchyTemplate()
 
     sourceSets {
-        val nonAndroidMain = create("nonAndroidMain") { dependsOn(commonMain.get()) }
-        val systemKeywordMain = create("systemKeywordMain") { dependsOn(commonMain.get()) }
-        jvmMain { dependsOn(nonAndroidMain) }
-        wasmJsMain {
-            dependsOn(nonAndroidMain)
-            dependsOn(systemKeywordMain)
-        }
-        findByName("nativeMain")?.dependsOn(nonAndroidMain)
-        findByName("appleMain")?.let { appleMain ->
-            val appleFullMain =
-                create("appleFullMain") {
-                    dependsOn(appleMain)
-                    dependsOn(systemKeywordMain)
-                }
-            getByName("macosMain").dependsOn(appleFullMain)
-            getByName("iosMain").dependsOn(appleFullMain)
-        }
-        val jvmAndAndroidMain = create("jvmAndAndroidMain") { dependsOn(commonMain.get()) }
-        androidMain.get().dependsOn(jvmAndAndroidMain)
-        jvmMain.get().dependsOn(jvmAndAndroidMain)
         commonMain.dependencies {
             api(project(":shared-storage-api"))
             api(project(":shared-core"))
@@ -93,89 +58,182 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.ktor.client.mock)
         }
-        androidMain {
-            dependencies {
-                implementation(libs.androidx.activity.compose)
-                implementation(libs.androidx.core.ktx)
-                implementation(libs.androidx.lifecycle.livedata.ktx)
-                implementation(libs.jetbrains.lifecycle.common)
-                implementation(libs.androidx.webkit)
-                implementation(libs.zxing.core)
-                implementation(libs.ktor.client.android)
-            }
-        }
-        jvmMain.dependencies {
-            implementation(libs.onnxruntime.jvm)
-            implementation(libs.hanlp)
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.core.ktx)
+            implementation(libs.androidx.lifecycle.livedata.ktx)
+            implementation(libs.jetbrains.lifecycle.common)
+            implementation(libs.androidx.webkit)
             implementation(libs.zxing.core)
-            implementation(libs.ktor.client.cio)
-            implementation(libs.kotlinx.coroutines.swing)
+            implementation(libs.ktor.client.android)
         }
-        findByName("appleMain")?.dependencies {
-            implementation(libs.ktor.client.darwin)
-        }
-        wasmJsMain.dependencies {
-            npm("onnxruntime-web", libs.versions.onnxRuntimeWeb.get())
-            npm("@noble/hashes", libs.versions.nobleHashes.get())
+        findByName("androidHostTest")?.dependencies {
+            implementation(kotlin("test"))
         }
     }
 }
 
-if (providers.systemProperty("os.name").get().startsWith("Mac", ignoreCase = true)) {
-    val appleRuntime = layout.buildDirectory.dir("generated/onnxruntime-apple")
-    val prepareAppleOnnxRuntime =
-        tasks.register<Exec>("prepareAppleOnnxRuntime") {
-            val script = layout.projectDirectory.file("tools/prepare_apple_onnxruntime.py")
-            val lock = layout.projectDirectory.file("onnxruntime-apple.lock.json")
-            val cache = layout.buildDirectory.dir("onnxruntime-apple-downloads")
-            val python = providers.environmentVariable("ZHIHU_PYTHON").orElse("python3")
-            inputs.files(script, lock)
-            inputs.property("pythonCommand", python)
-            outputs.dir(appleRuntime)
-            localState.register(cache)
-            commandLine(
-                python.get(),
-                "-I",
-                script.asFile.absolutePath,
-                "--lock",
-                lock.asFile.absolutePath,
-                "--cache",
-                cache.get().asFile.absolutePath,
-                "--output",
-                appleRuntime.get().asFile.absolutePath,
-            )
-        }
-    kotlin.targets.withType<KotlinNativeTarget>().configureEach {
-        val targetName = name
-        require(targetName in setOf("macosArm64", "iosArm64", "iosSimulatorArm64")) { "Unsupported Apple ONNX Runtime target: $targetName" }
-        val interop =
-            compilations.getByName("main").cinterops.create("onnxruntime") {
-                definitionFile.set(layout.projectDirectory.file("src/nativeInterop/cinterop/onnxruntime.def"))
-                includeDirs(layout.projectDirectory.dir("src/nativeInterop/cinterop"), appleRuntime.map { it.dir("include") })
-                // cinterop 只绑定头文件；ORT 由最终 macOS binary 或 Xcode Full 宿主链接。
-            }
-        tasks.named(interop.interopProcessingTaskName) {
-            dependsOn(prepareAppleOnnxRuntime)
-            inputs.dir(appleRuntime)
-        }
-        if (targetName == "macosArm64") {
-            val onnxRuntimeLibrary = appleRuntime.map { it.file("macosArm64/libonnxruntime.1.dylib") }
-            binaries.all {
-                // 内联参数值，避免 konanc 将独立的 @executable_path token 当作 argfile。
-                freeCompilerArgs += listOf("-linker-option=-rpath", "-linker-option=@executable_path/../Frameworks")
-                linkerOpts(
-                    onnxRuntimeLibrary.get().asFile.absolutePath,
-                    "-rpath",
-                    appleRuntime
-                        .get()
-                        .dir("macosArm64")
-                        .asFile.absolutePath,
-                )
-                linkTaskProvider.configure {
-                    dependsOn(prepareAppleOnnxRuntime)
-                    inputs.file(onnxRuntimeLibrary)
+// Gradle 过渡期 jvm 适配层复用 src@android，需要 Android 外部依赖解析后的 classes.jar。
+val transitionAndroidClasspath =
+    configurations.named("androidCompileClasspath").map { classpath ->
+        val incoming = classpath.incoming
+        val androidClasses =
+            incoming.artifactView {
+                componentFilter { it is ModuleComponentIdentifier }
+                attributes {
+                    attribute(Attribute.of("artifactType", String::class.java), "android-classes-jar")
                 }
             }
+        androidClasses.files
+    }
+dependencies {
+    add("jvmMainCompileOnly", files(transitionAndroidClasspath))
+    add("jvmMainRuntimeOnly", files(transitionAndroidClasspath))
+}
+
+// 未迁移模块的 Gradle jvmTest 仍引用原桌面 helper；仅为过渡期 jvm 变体生成，Toolchain 模块不使用。
+val transitionJvmCompatDir = layout.buildDirectory.dir("generated/transitionJvmCompat")
+val generateTransitionJvmCompat =
+    tasks.register("generateTransitionJvmCompat") {
+        val outputDir = transitionJvmCompatDir
+        outputs.dir(outputDir)
+        doLast {
+            val root = outputDir.get().asFile
+
+            fun writeCompat(
+                relativePath: String,
+                source: String,
+            ) {
+                root.resolve(relativePath).apply {
+                    parentFile.mkdirs()
+                    writeText(source.trimIndent() + "\n")
+                }
+            }
+            writeCompat(
+                "com/github/zly2006/zhihu/desktop/DesktopInfra.kt",
+                """
+                package com.github.zly2006.zhihu.desktop
+
+                import com.github.zly2006.zhihu.i18n.DomainStrings
+                import java.io.File
+
+                fun desktopZhihuDataDir(): File =
+                    File(System.getProperty("user.home"), ".zhihu-plus")
+
+                fun desktopZhihuDataFile(relativePath: String): File =
+                    File(desktopZhihuDataDir(), relativePath)
+
+                fun desktopZhihuDownloadsDir(errorMessage: String = DomainStrings.cannotCreateDownloadDirectory): File =
+                    File(System.getProperty("user.home"), "Downloads/Zhihu++").also { directory ->
+                        if (!directory.exists() && !directory.mkdirs()) {
+                            throw IllegalStateException(errorMessage)
+                        }
+                    }
+                """,
+            )
+            writeCompat(
+                "com/github/zly2006/zhihu/platform/DesktopSettingsStore.kt",
+                """
+                package com.github.zly2006.zhihu.platform
+
+                import com.github.zly2006.zhihu.desktop.desktopZhihuDataFile
+                import java.io.File
+                import java.nio.ByteBuffer
+                import java.nio.channels.FileChannel
+                import java.nio.file.Files
+                import java.nio.file.LinkOption.NOFOLLOW_LINKS
+                import java.nio.file.NoSuchFileException
+                import java.nio.file.StandardCopyOption
+                import java.nio.file.StandardOpenOption.CREATE
+                import java.nio.file.StandardOpenOption.WRITE
+                import java.util.Properties
+
+                private val transitionDesktopSettingsOwners = mutableMapOf<File, SettingsStore>()
+
+                fun desktopSettingsStore(relativePath: String = "settings.properties"): SettingsStore = synchronized(transitionDesktopSettingsOwners) {
+                    val file = desktopZhihuDataFile(relativePath).canonicalFile
+                    transitionDesktopSettingsOwners.getOrPut(file) { TransitionDesktopSettingsStore(file) }
+                }
+
+                private class TransitionDesktopSettingsStore(
+                    private val file: File,
+                ) : FileSettingsStore() {
+                    override fun <T> withFileLock(block: () -> T): T {
+                        val target = file.toPath()
+                        Files.createDirectories(target.parent)
+                        return FileChannel.open(target.resolveSibling(file.name + ".lock"), CREATE, WRITE, NOFOLLOW_LINKS).use { channel ->
+                            channel.lock(0L, 1L, false).use { block() }
+                        }
+                    }
+
+                    override fun loadEntries(): Map<String, SettingValue> {
+                        val bytes = try {
+                            Files.readAllBytes(file.toPath())
+                        } catch (_: NoSuchFileException) {
+                            return emptyMap()
+                        }
+                        return SettingsFileCodec.decode(bytes.toString(Charsets.UTF_8)) ?: Properties().run {
+                            bytes.inputStream().use(::load)
+                            stringPropertyNames().associateWith { decodeLegacySetting(it, getProperty(it)) }
+                        }
+                    }
+
+                    override fun saveEntries(entries: Map<String, SettingValue>) {
+                        val target = file.toPath()
+                        val temporary = Files.createTempFile(target.parent, ".settings-", ".tmp")
+                        try {
+                            FileChannel.open(temporary, WRITE).use { channel ->
+                                val buffer = ByteBuffer.wrap(SettingsFileCodec.encode(entries).encodeToByteArray())
+                                while (buffer.hasRemaining()) channel.write(buffer)
+                                channel.force(true)
+                            }
+                            Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+                        } finally {
+                            Files.deleteIfExists(temporary)
+                        }
+                    }
+                }
+                """,
+            )
+            writeCompat(
+                "com/github/zly2006/zhihu/notification/DesktopNotificationSettingsStore.kt",
+                """
+                package com.github.zly2006.zhihu.notification
+
+                import com.github.zly2006.zhihu.platform.desktopSettingsStore
+
+                fun desktopNotificationSettingsStore(): NotificationSettingsStore =
+                    StoredNotificationSettings(desktopSettingsStore("notification_settings.properties"))
+                """,
+            )
+            writeCompat(
+                "com/github/zly2006/zhihu/nlp/TransitionOfflineKeyword.kt",
+                """
+                package com.github.zly2006.zhihu.nlp
+
+                enum class OfflineKeywordEngine {
+                    HANLP,
+                    APPLE_NATURAL_LANGUAGE,
+                    WEB_INTL_SEGMENTER,
+                    UNAVAILABLE,
+                }
+
+                val offlineKeywordEngine: OfflineKeywordEngine = OfflineKeywordEngine.UNAVAILABLE
+
+                const val MAX_KEYWORD_INPUT_LENGTH = 16_384
+
+                val offlineKeywordWeightExtractor = KeywordWeightExtractor { text, topN ->
+                    if (text.isBlank() || topN <= 0) return@KeywordWeightExtractor emptyList()
+                    check(offlineKeywordEngine != OfflineKeywordEngine.UNAVAILABLE) { "KEYWORD_EXTRACTION_UNAVAILABLE" }
+                    emptyList()
+                }
+                """,
+            )
         }
     }
-}
+
+val transitionJvmMain = kotlin.sourceSets.findByName("jvmMain")
+val transitionJvmKotlin = transitionJvmMain?.kotlin
+transitionJvmKotlin?.srcDir(transitionJvmCompatDir)
+val compileKotlinJvm = tasks.matching { it.name == "compileKotlinJvm" }
+compileKotlinJvm.configureEach { dependsOn(generateTransitionJvmCompat) }

@@ -16,8 +16,6 @@
  */
 
 import buildlogic.configureAppleTargets
-import com.mikepenz.aboutlibraries.plugin.AboutLibrariesTask
-import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -26,7 +24,6 @@ plugins {
     alias(libs.plugins.kotlin.plugin.serialization)
     alias(libs.plugins.android.kmp.library)
     alias(libs.plugins.compose)
-    id("com.mikepenz.aboutlibraries.plugin")
     id("zhihu.formatting")
 }
 
@@ -107,51 +104,6 @@ kotlin {
         }
         findByName("macosMain")?.dependencies {
             implementation(libs.ktor.client.darwin)
-        }
-    }
-}
-
-aboutLibraries { collect { all.set(true) } }
-kotlin.targets.withType<KotlinNativeTarget>().configureEach {
-    val targetName = name
-    val suffix = targetName.replaceFirstChar { it.uppercase() }
-    val variant = "full"
-    val rawManifest = layout.buildDirectory.file("generated/aboutLibraries/$variant/$targetName/dependencies.json")
-    val exportDependencies =
-        tasks.register<AboutLibrariesTask>("exportAppleLicenses$suffix") {
-            this.variant.set(compilations.getByName("main").compileDependencyConfigurationName)
-            configureOutputFile(rawManifest)
-            configure()
-        }
-    tasks.register<Exec>("prepare${suffix}LicenseManifest") {
-        dependsOn(exportDependencies)
-        val script = layout.projectDirectory.file("tools/merge_apple_licenses.py")
-        val output = layout.buildDirectory.file("generated/apple-licenses/$variant/$targetName/aboutlibraries.json")
-        val python = providers.environmentVariable("ZHIHU_PYTHON").orElse("python3")
-        inputs.files(script, rawManifest)
-        inputs.property("licenseVariant", variant)
-        outputs.file(output)
-        outputs.dir(output.map { it.asFile.parentFile.resolve("licenses") })
-        commandLine(
-            python.get(),
-            "-I",
-            script.asFile.absolutePath,
-            "--input",
-            rawManifest.get().asFile.absolutePath,
-            "--output",
-            output.get().asFile.absolutePath,
-        )
-        if (variant == "full") {
-            val notices = project(":shared-domain").layout.buildDirectory.dir("generated/onnxruntime-apple/licenses")
-            dependsOn(":shared-domain:prepareAppleOnnxRuntime")
-            inputs.dir(notices)
-            args("--ort-licenses", notices.get().asFile.absolutePath)
-            val textRankNotices =
-                rootProject.layout.projectDirectory.dir(
-                    "shared-domain/src/systemKeywordMain/resources/licenses/hanlp-textrank",
-                )
-            inputs.dir(textRankNotices)
-            args("--source-licenses", textRankNotices.asFile.absolutePath)
         }
     }
 }
