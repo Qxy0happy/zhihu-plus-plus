@@ -34,6 +34,10 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = REPO_ROOT / "app/assets/aboutlibraries.json"
 SPDX_DIR = REPO_ROOT / "app/tools/spdx"
 NATIVE_SCRIPT = REPO_ROOT / "app/tools/android_full_licenses.py"
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from toolchain_support import default_m2_cache, parse_dependency_graph
+
 SKIPPED_UNIQUE_IDS = {
     "com.mikepenz:aboutlibraries",
     "com.mikepenz:aboutlibraries-definitions",
@@ -49,61 +53,6 @@ SPDX_LICENSES = {
     ),
 }
 PLACEHOLDER = re.compile(r"\$\{([^{}]+)\}")
-TREE_PREFIX = " │├╰─\t"
-DEPENDENCY_MARKERS = (re.compile(r"\s+\(\*\)$"), re.compile(r"\s+\(c\)$"))
-
-
-def default_m2_cache() -> Path:
-    shared = os.environ.get("KOTLIN_CLI_SHARED_CACHE_DIR") or os.environ.get("KOTLIN_SHARED_CACHE_DIR")
-    if shared:
-        path = Path(shared).expanduser()
-        return path if path.name == ".m2.cache" else path / ".m2.cache"
-    cache_root = os.environ.get("XDG_CACHE_HOME")
-    base = Path(cache_root).expanduser() if cache_root else Path.home() / ".cache"
-    return base / "JetBrains" / "Kotlin" / ".m2.cache"
-
-
-def parse_dependency_graph(text: str) -> list[tuple[str, str, str]]:
-    """Extract first-seen Maven coordinates from `kotlin show dependencies` output.
-
-    Handles tree prefixes, `(*)` repeated markers, `(c)` constraint markers and
-    `old -> resolved` version rewrites. Non-Maven and local module lines are
-    skipped. A later non-constraint edge replaces the version of an earlier
-    constraint-only edge while keeping the first-seen position.
-    """
-    order: list[str] = []
-    resolved: dict[str, tuple[str, str, str, bool]] = {}
-    for line in text.splitlines():
-        stripped = line.strip(TREE_PREFIX)
-        if not stripped or stripped.startswith(("Module ", "- ", "Dependencies ")):
-            continue
-        constraint = stripped.endswith("(c)")
-        for pattern in DEPENDENCY_MARKERS:
-            stripped = pattern.sub("", stripped)
-        if " -> " in stripped:
-            coordinate, final_version = stripped.rsplit(" -> ", 1)
-            version_override = final_version.split(",", 1)[0].strip()
-        else:
-            coordinate = stripped
-            version_override = None
-        # Toolchain appends implicit-dependency annotations after a comma.
-        coordinate = coordinate.split(",", 1)[0]
-        parts = coordinate.split(":")
-        if len(parts) not in (3, 5):
-            continue
-        group, artifact, version = parts[-3], parts[-2], parts[-1]
-        if version_override:
-            version = version_override
-        if not group or not artifact or not version or any(" " in part for part in (group, artifact, version)):
-            continue
-        unique_id = f"{group}:{artifact}"
-        if unique_id not in resolved:
-            order.append(unique_id)
-            resolved[unique_id] = (group, artifact, version, constraint)
-        elif not constraint and (resolved[unique_id][3] or resolved[unique_id][2] == "unspecified"):
-            previous = resolved[unique_id]
-            resolved[unique_id] = (previous[0], previous[1], version, False)
-    return [(resolved[unique_id][0], resolved[unique_id][1], resolved[unique_id][2]) for unique_id in order]
 
 
 def local_name(tag: str) -> str:

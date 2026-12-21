@@ -49,10 +49,10 @@ jobs:
               case "$path" in
                 README.md|CONTRIBUTING.md|CHANGELOG.md|CLAUDE.md|AGENTS.md|docs/*.md|.agents/skills/*.md|.github/PULL_REQUEST_TEMPLATE.md)
                   : ;;
-                app/src/com/github/zly2006/zhihu/nlp/*|rs-hf-tokenizer/*|sentence_embeddings/*|plugins/android-glue/*)
+                app/src/com/github/zly2006/zhihu/nlp/*|rs-hf-tokenizer/*|sentence_embeddings/*|plugins/android-glue/*|project.yaml)
                   docs_only=false
                   rust=true ;;
-                app/src/*|shared*/src/*|plugins/quality/*|tools/generate_android_licenses.py|project.yaml)
+                app/src/*|shared*/src/*|plugins/quality/*|tools/generate_android_licenses.py)
                   docs_only=false ;;
                 *)
                   docs_only=false
@@ -114,6 +114,8 @@ jobs:
           cp "$apk" app/build/upload/zhihu++-debug.apk
           echo "Debug APK: $apk"
 
+      - name: Verify debug APK package
+        run: python3 -I .github/scripts/verify-package-resources.py --android-apk app/build/upload/zhihu++-debug.apk --app-module-yaml app/module.yaml --apk-variant debug --require-signed
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
         with:

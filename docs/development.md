@@ -4,10 +4,10 @@
 
 - 使用正式版 Eclipse Temurin JDK 25；Java/Kotlin 工具链及 JVM 字节码目标由[版本目录](../libs.versions.toml)的 `jvm` 与模块/模板 `jdk`/`release` 统一为 25。`JAVA_HOME` 可指向本地完整安装，本地 Android SDK 通过 `ANDROID_HOME` 配置；Toolchain 自动下载 JDK 或 SDK 时需要网络与代理。
 - Android 仍由 D8/R8 转为 DEX，JDK 升级不改变 `minSdk`，也不表示 Android 提供全部 Java 25 API。JNI 编译和 Compose 打包使用 Toolchain 所在 JDK。
-- 构建另需 Python 3.11+、Git、Android SDK（API 37.2、Build-Tools 37.0.0）、NDK `29.0.14206865`，以及 Rust 工具链与 `cargo-ndk`（含 `aarch64-linux-android`、`x86_64-linux-android` 目标）。
+- 构建另需 Python 3.11+、Git、Android SDK（API 37.2、Build-Tools 37.0.0）、NDK `29.0.14206865`，以及 Rust 工具链与 `cargo-ndk`（含 `aarch64-linux-android`、`x86_64-linux-android` 目标）；全新环境无 Cargo 缓存时先执行 `cargo fetch --locked --manifest-path rs-hf-tokenizer/Cargo.toml`。
 - Kotlin 固定正式版 2.5.0；`app`、共享模块、模板和本地插件共用根目录版本目录中的 Kotlin/Compose 版本。当前使用 Compose Multiplatform 1.13.0、KSP 2.3.15、kotlinx.serialization 1.13.0；[Compose 兼容规则](https://kotlinlang.org/docs/multiplatform/compose-compatibility-and-versioning.html#kotlin-compatibility)要求编译插件与 Kotlin 同版，不要求运行库跟随编号。KSP 2 使用独立分析实现，不能按编号推断兼容；升级仍须实际编译 Room 生成代码及相关 serialization 消费者。
 - Maven 依赖版本只固定在根目录[版本目录](../libs.versions.toml)，`module.yaml` 以 `$libs.*` 引用别名；最终解析用 `./kotlin show dependencies -m app --exclude-tests` 核对，不互换 JetBrains 与 AndroidX 版本号。
-  `module.yaml` 与共享模板不支持 `${...}` 插值，JDK、Kotlin、compileSdk、KSP、ktlint 等版本字面量需与版本目录保持同步，修改版本时两边一起更新。应用版本、独立脚本和平台目标不是依赖，版本留在各自所有者；具体工具版本和 CI 参数以[构建工作流](../.github/workflows/other-branches-test.yml)为准。
+  `module.yaml` 与共享模板不支持 `${...}` 插值，JDK、Kotlin、compileSdk、KSP、ktlint 等版本字面量需与版本目录保持同步，修改版本时两边一起更新。应用版本、独立脚本和平台目标不是依赖，版本留在各自所有者；具体工具版本以[构建输入 action](../.github/actions/setup-build-inputs/action.yml)、[android-glue 设置](../plugins/android-glue/src/Settings.kt)为准，手动构建参数见[构建工作流](../.github/workflows/other-branches-test.yml)。
 
 ## 本地入口
 
@@ -23,6 +23,8 @@
 | 许可清单校验 | `python3 -I tools/generate_android_licenses.py --check` |
 | 仪器测试 | `python3 -I tools/run_android_instrumentation.py` |
 | 文档链接 | `python3 -I .github/scripts/verify-markdown-links.py` |
+
+全新环境（无 Cargo 缓存）运行许可清单 `--check` 或生成前，需先执行 `cargo fetch --locked --manifest-path rs-hf-tokenizer/Cargo.toml`（或先 `./kotlin build -m app -v debug` 由插件拉取）；CI 由 `setup-build-inputs` action 执行。
 
 Android 静态协议取证可用 [H.d 字符串解码器](../tools/decode_zhihu_strings.py)：`python -I tools/decode_zhihu_strings.py <完整字面量>`，`--self-test` 运行离线自检；不执行 APK、不读取登录数据，适用版本见脚本。
 
@@ -86,7 +88,7 @@ Cookie 持久化和账号状态共用 `shared-core` 的 `AccountSessionLock`。�
 - 共享模块均为 Android-only `kmp/lib`（`platforms: [android]`），共享代码放 `src/`，平台实现放 `src@android/`，设计系统的换肤实现随 Android 源集提供；`sentence_embeddings` 保留原包名与 JNI API。
 - `./kotlin build -m app -v debug` 输出 `build/tasks/_app_buildAndroidDebug/gradle-project-debug.apk`；`./kotlin build -m app -v release` 未提供签名材料时输出 `build/tasks/_app_buildAndroidRelease/gradle-project-release-unsigned.apk`，由 `.github/scripts/ci-signing.sh` 写入 `build/signing/keystore.jks` 与 `keystore.properties` 后输出 `gradle-project-release.apk`，R8 映射在 `build/tasks/_app_buildAndroidRelease/gradle-project/build/_app/outputs/mapping/release/mapping.txt`。
 - 本地插件 `zhihu-android-glue` 用 `cargo-ndk` 构建 `rs-hf-tokenizer` 到 `app/jniLibs/`（`arm64-v8a`、`x86_64`），生成 `assets/zhihu-build-info.properties` 并复制 `shared-export/resources` 到 `assets/`；`zhihu-app-strings` 生成应用文案。
-- 许可清单 `assets/aboutlibraries.json` 由 `python3 -I tools/generate_android_licenses.py` 从 `./kotlin show dependencies -m app --exclude-tests` 与 Toolchain Maven 缓存生成，并合入 `app/tools/android_full_licenses.py` 的 Full/Rust 许可；生成结果提交仓库，CI 用 `--check` 校验同步。
+- 许可清单 `assets/aboutlibraries.json` 由 `python3 -I tools/generate_android_licenses.py` 从 `./kotlin show dependencies -m app --exclude-tests` 与 Toolchain Maven 缓存生成，并合入 `app/tools/android_full_licenses.py` 的 Full/Rust 许可；生成结果提交仓库，CI 用 `--check` 校验同步。相对旧 Gradle 基线 295 个库，当前约 293 个库/47 个许可：去重 KMP 平台变体、省略 debug ui-tooling 并新增 3 个 Kotlin 运行时条目，许可文本一致；详见 [ADR 0007](adr/0007-toolchain-android-app-alternatives.md)。
 - `app` 使用 `app/proguard-rules.pro` 与 `resourcePackaging.excludes/merges`；Release 默认启用 R8 与资源收缩，行为差异见 [ADR 0007](adr/0007-toolchain-android-app-alternatives.md)。
 
 需要更小的分发包时，用 Android SDK Build Tools 的 `zipalign -z -P 16 4 <未签名.apk> <压缩.apk>` 生成副本。用 `zipalign -c -P 16 4 <压缩.apk>` 检查对齐，正式签名放在压缩之后。

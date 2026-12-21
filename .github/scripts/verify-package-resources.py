@@ -23,8 +23,12 @@ import re
 from pathlib import Path, PurePosixPath
 import subprocess
 import shutil
+import sys
 import tempfile
 from zipfile import ZipFile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
+from toolchain_support import version_key
 
 
 def relative_name(name):
@@ -71,12 +75,9 @@ def find_android_tool(name):
     if sdk:
         build_tools = Path(sdk) / 'build-tools'
         if build_tools.is_dir():
-            def version_key(entry):
-                return tuple(int(part) for part in re.findall(r'\d+', entry.name))
-
             for directory in sorted(
                 (entry for entry in build_tools.iterdir() if entry.is_dir()),
-                key=version_key,
+                key=lambda entry: version_key(entry.name),
                 reverse=True,
             ):
                 candidate = directory / name

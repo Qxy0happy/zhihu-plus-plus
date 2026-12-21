@@ -44,6 +44,8 @@ for directory in args.directories:
                 executed += 1
             else:
                 skipped += 1
+    if skipped:
+        raise SystemExit(f'目标测试存在跳过项：{directory}（{skipped} 项跳过）')
     if executed == 0:
         raise SystemExit(f'没有实际执行的目标测试：{directory}')
     print(f'{directory}: {executed} 项测试通过，{skipped} 项跳过')

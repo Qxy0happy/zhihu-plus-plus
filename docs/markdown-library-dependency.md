@@ -3,10 +3,10 @@
 各库的 Maven 坐标与直接请求版本见[版本目录](../libs.versions.toml)。
 
 - HRM Markdown：官方 Maven 的 `io.github.huarangmeng:markdown-parser`、`markdown-renderer`，包名 `com.hrm.markdown.*`；编译和打包均不替换为本地源码项目。图片通过 `MarkdownRenderKeys.Image` 注册应用渲染器，与视频指令插件同时保留；页头、页尾和选区工具栏使用 `MarkdownComponents`。
-- Android 将 Mermaid 围栏作为代码块显示，保留普通正文所需的 `diagram-core` 默认主题，省去图表的解析、布局和绘制模块。
+- Android 将 Mermaid 围栏作为代码块显示，不启用图表渲染，保留普通正文所需的 `diagram-core` 默认主题；由于 Toolchain 0.15 无法声明传递依赖排除，图表解析、布局和绘制模块仍随依赖进入 APK，见 [ADR 0007](adr/0007-toolchain-android-app-alternatives.md)。
 - HRM LaTeX：`io.github.huarangmeng:latex-parser`、`latex-renderer`，包名 `com.hrm.latex.*`。默认公式使用 KaTeX，Android 使用随库字体。HRM 在字体就绪前显示 TeX 原式，读取失败时提供重试。字体就绪后通过 `LatexConfig.fontFamilies` 排版。不开放自定义公式字体导入或切换；历史字体文件和选择记录不参与 WebDAV 同步。
 
-用目标构建的 `dependencyInsight` 核对最终传递依赖与 HRM 官方来源。
+用 `./kotlin show dependencies -m app --exclude-tests --scope runtime` 核对最终传递依赖与 HRM 官方来源。
 
 ## 属性、事件与导出边界
 

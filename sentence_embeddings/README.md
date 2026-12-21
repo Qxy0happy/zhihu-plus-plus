@@ -1,6 +1,6 @@
 # Android 句向量库
 
-本模块构建 Android AAR，包含基于 Rust 的 HuggingFace tokenizer 和 ONNX 句向量推理能力，供 Zhihu++ Full 使用。代码来源为 Shubham Panchal 的 [Sentence-Embeddings-Android](https://github.com/shubham0204/Sentence-Embeddings-Android)，保留原包名与 JNI API。
+本模块是 Android-only `kmp/lib` 模块，包含基于 Rust 的 HuggingFace tokenizer 和 ONNX 句向量推理能力，供 Zhihu++ Full 使用；不单独产出 AAR。代码来源为 Shubham Panchal 的 [Sentence-Embeddings-Android](https://github.com/shubham0204/Sentence-Embeddings-Android)，保留原包名与 JNI API。
 
 ## 开发依赖
 
@@ -25,11 +25,11 @@ rustup target add aarch64-linux-android x86_64-linux-android
 ./kotlin build -m sentence_embeddings
 ```
 
-应用构建（`./kotlin build -m app`）通过 `zhihu-android-glue` 插件编译 `rs-hf-tokenizer`，并将原生库写入 `app/jniLibs/` 后随 APK 打包。
+该命令只编译模块的 Kotlin 代码，不生成或打包 Rust 原生库。原生库由应用构建（`./kotlin build -m app`）中的 `zhihu-android-glue` 插件编译 `rs-hf-tokenizer` 并写入 `app/jniLibs/` 后随 APK 打包。
 
 ## 故障排查
 
-找不到 NDK 时，确认已安装插件设置的版本；需要显式指定时，将 `ANDROID_NDK_HOME` 或 `ANDROID_NDK_ROOT` 设为该 NDK 的安装目录，否则使用 `ANDROID_HOME` 下对应版本。缺少 Rust 目标或 cargo-ndk 时，按上面的开发依赖补齐。
+仅构建本模块时不会调用 NDK 或 Rust 工具链。构建包含原生库的应用时，找不到 NDK 请确认已安装插件设置的版本；需要显式指定时，将 `ANDROID_NDK_HOME` 或 `ANDROID_NDK_ROOT` 设为该 NDK 的安装目录，否则使用 `ANDROID_HOME` 下对应版本。缺少 Rust 目标或 cargo-ndk 时，按上面的开发依赖补齐。
 
 ## 许可
 

@@ -33,6 +33,9 @@ from urllib.request import Request, urlopen
 from xml.etree import ElementTree as ET
 from zipfile import BadZipFile, ZipFile
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from toolchain_support import default_m2_cache, parse_dependency_graph, version_key
+
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 TEST_SOURCE_RELATIVE = Path(
     "sentence_embeddings/androidTest/java/com/ml/shubham0204/sentence_embeddings/HFTokenizerInstrumentedTest.java"
@@ -43,20 +46,20 @@ RUNNER = "androidx.test.runner.AndroidJUnitRunner"
 TEST_CLASS = "com.ml.shubham0204.sentence_embeddings.HFTokenizerInstrumentedTest"
 EXPECTED_TEST_COUNT = 4
 
-# Fixed runtime closure matching
-# `./kotlin show dependencies -m sentence_embeddings --include-tests` after
-# `test-dependencies@android` in sentence_embeddings/module.yaml.
-DEPENDENCIES = (
-    ("androidx.test.ext", "junit", "1.3.0", "aar"),
-    ("androidx.test", "runner", "1.7.0", "aar"),
-    ("androidx.test", "monitor", "1.8.0", "aar"),
-    ("androidx.test.services", "storage", "1.6.0", "aar"),
-    ("androidx.tracing", "tracing", "1.2.0", "aar"),
-    ("androidx.annotation", "annotation", "1.10.0", "jar"),
-    ("junit", "junit", "4.13.2", "jar"),
-    ("org.hamcrest", "hamcrest-core", "1.3", "jar"),
-    ("org.jetbrains.kotlin", "kotlin-stdlib", "2.5.0", "jar"),
+# Test runtime closure resolved from `./kotlin show dependencies -m sentence_embeddings
+# --include-tests --scope runtime`; versions are required to match the Toolchain graph.
+REQUIRED_DEPENDENCIES = (
+    ("androidx.test.ext", "junit", "aar"),
+    ("androidx.test", "runner", "aar"),
+    ("androidx.test", "monitor", "aar"),
+    ("androidx.test.services", "storage", "aar"),
+    ("androidx.tracing", "tracing", "aar"),
+    ("androidx.annotation", "annotation", "jar"),
+    ("junit", "junit", "jar"),
+    ("org.hamcrest", "hamcrest-core", "jar"),
+    ("org.jetbrains.kotlin", "kotlin-stdlib", "jar"),
 )
+
 MAVEN_REPOSITORIES = (
     "https://dl.google.com/dl/android/maven2",
     "https://repo1.maven.org/maven2",
@@ -67,25 +70,17 @@ class BuildError(RuntimeError):
     pass
 
 
-def default_m2_cache() -> Path:
-    shared = os.environ.get("KOTLIN_CLI_SHARED_CACHE_DIR") or os.environ.get("KOTLIN_SHARED_CACHE_DIR")
-    if shared:
-        path = Path(shared).expanduser()
-        return path if path.name == ".m2.cache" else path / ".m2.cache"
-    cache_root = os.environ.get("XDG_CACHE_HOME")
-    base = Path(cache_root).expanduser() if cache_root else Path.home() / ".cache"
-    return base / "JetBrains" / "Kotlin" / ".m2.cache"
-
-
 def redacted(command: list[Any]) -> str:
     parts = []
-    previous = ""
+    redact_next = False
     for part in command:
         text = str(part)
-        if previous in ("--ks-pass", "--key-pass", "-storepass", "-keypass") and text.startswith("pass:"):
-            text = "pass:***"
+        if redact_next:
+            text = "***"
+            redact_next = False
+        elif text in ("--ks-pass", "--key-pass", "-storepass", "-keypass"):
+            redact_next = True
         parts.append(text)
-        previous = str(part)
     return " ".join(parts)
 
 
@@ -134,10 +129,6 @@ def resolve_sdk(args: argparse.Namespace) -> Path:
     if not path.is_dir():
         raise BuildError(f"Android SDK directory does not exist: {path}")
     return path
-
-
-def version_key(name: str) -> tuple[int, ...]:
-    return tuple(int(part) for part in re.findall(r"\d+", name))
 
 
 def resolve_build_tools(sdk: Path, explicit: str | None) -> Path:
@@ -395,13 +386,15 @@ def fetch_url(url: str) -> bytes:
 
 def verify_remote_checksum(url: str, data: bytes) -> None:
     try:
-        digest_text = fetch_url(url + ".sha1").decode("utf-8", errors="replace").strip().split()[0]
+        checksum_text = fetch_url(url + ".sha1").decode("utf-8", errors="replace").strip()
     except HTTPError as error:
         if error.code == 404:
-            return
+            raise BuildError(f"Missing SHA-1 checksum for {url}: HTTP 404") from error
         raise
+    parts = checksum_text.split()
+    digest_text = parts[0] if parts else ""
     if not re.fullmatch(r"[0-9a-fA-F]{40}", digest_text):
-        return
+        raise BuildError(f"Invalid SHA-1 checksum for {url}: {checksum_text!r}")
     actual = hashlib.sha1(data).hexdigest()
     if actual != digest_text.lower():
         raise BuildError(f"SHA-1 mismatch for {url}: expected {digest_text}, got {actual}")
@@ -448,12 +441,71 @@ def resolve_dependency(
     )
 
 
-def resolve_dependencies(root: Path, m2_cache: Path) -> list[tuple[tuple[str, str, str, str], Path, str]]:
+def resolve_dependency_coordinates(root: Path, args: argparse.Namespace) -> list[tuple[str, str, str, str]]:
+    if args.dependencies_file is not None:
+        try:
+            dependency_text = args.dependencies_file.expanduser().read_text(encoding="utf-8")
+        except OSError as error:
+            raise BuildError(f"Cannot read dependency graph file {args.dependencies_file}: {error}") from error
+    else:
+        command = [
+            str(root / "kotlin"),
+            "show",
+            "dependencies",
+            "-m",
+            "sentence_embeddings",
+            "--include-tests",
+            "--scope",
+            "runtime",
+        ]
+        try:
+            result = subprocess.run(
+                command,
+                cwd=root,
+                text=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                check=False,
+                timeout=300,
+            )
+        except subprocess.TimeoutExpired as error:
+            raise BuildError(f"Timed out reading Toolchain dependency graph: {' '.join(command)}") from error
+        except OSError as error:
+            raise BuildError(f"Failed to run Toolchain dependency graph command: {error}") from error
+        if result.returncode != 0:
+            raise BuildError(
+                f"Failed to read Toolchain dependency graph (exit {result.returncode}): {result.stderr.strip()}"
+            )
+        dependency_text = result.stdout
+    versions = {
+        (group, artifact): version
+        for group, artifact, version in parse_dependency_graph(dependency_text)
+    }
+    coordinates = []
+    missing = []
+    for group, artifact, extension in REQUIRED_DEPENDENCIES:
+        version = versions.get((group, artifact))
+        if not version or version == "unspecified":
+            missing.append(f"{group}:{artifact}")
+            continue
+        coordinates.append((group, artifact, version, extension))
+    if missing:
+        raise BuildError(
+            "Toolchain dependency graph is missing required test coordinates: " + ", ".join(missing)
+        )
+    return coordinates
+
+
+def resolve_dependencies(
+    root: Path,
+    m2_cache: Path,
+    coordinates: list[tuple[str, str, str, str]],
+) -> list[tuple[tuple[str, str, str, str], Path, str]]:
     if not m2_cache.is_dir():
         raise BuildError(f"Toolchain Maven cache directory does not exist: {m2_cache}")
     download_root = root / "build" / "instrumentation-deps"
     resolved = []
-    for coordinate in DEPENDENCIES:
+    for coordinate in coordinates:
         path, source = resolve_dependency(coordinate, m2_cache, download_root)
         resolved.append((coordinate, path, source))
         print(f"Dependency {coordinate[0]}:{coordinate[1]}:{coordinate[2]} -> {path} [{source}]")
@@ -610,7 +662,8 @@ def build_test_apk(
     )
 
     m2_cache = args.m2_cache.expanduser() if args.m2_cache else default_m2_cache()
-    resolved = resolve_dependencies(root, m2_cache)
+    coordinates = resolve_dependency_coordinates(root, args)
+    resolved = resolve_dependencies(root, m2_cache, coordinates)
     dependency_jars = extract_dependency_jars(resolved, deps_dir)
 
     compile_classpath = os.pathsep.join(
@@ -906,6 +959,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--build-tools")
     parser.add_argument("--platform-jar")
     parser.add_argument("--m2-cache", type=Path)
+    parser.add_argument("--dependencies-file", type=Path, help="从文件读取 `kotlin show dependencies` 输出，不执行 Toolchain")
     parser.add_argument("--keystore", default=str(Path.home() / ".android" / "debug.keystore"))
     parser.add_argument("--ks-alias", default="androiddebugkey")
     parser.add_argument("--ks-pass", default="android")

@@ -75,7 +75,7 @@ python3 tools/scan_low_call_functions.py --root . --max-calls 2 --output '<低�
 python3 tools/find_similar_kotlin_functions.py --root . --threshold 0.82 --output '<相似函数 TSV 路径>'
 ```
 
-扫描默认排除测试、构建输出和 worktree，`--include-tests` 可纳入测试。结果只是候选：删除前查真实调用，包括反射、框架、Java、生成代码、`expect/actual`、override、Room/序列化及导航；稳定测试 tag 和解释复杂语法的函数也不能只按次数删除。
+扫描覆盖 Toolchain 模块源集（`src`、`src@*`、`test`、`test@*`、`androidTest` 及 `plugins/*`），默认排除测试、构建输出和 worktree，`--include-tests` 可纳入测试。结果只是候选：删除前查真实调用，包括反射、框架、Java、生成代码、`expect/actual`、override、Room/序列化及导航；稳定测试 tag 和解释复杂语法的函数也不能只按次数删除。
 
 ## Agent skills
 

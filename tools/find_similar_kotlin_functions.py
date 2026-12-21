@@ -31,6 +31,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kotlin_scan_common import (
     FUNCTION_RE,
     MODIFIER_RE,
@@ -43,9 +44,34 @@ from kotlin_scan_common import (
 )
 
 
-DEFAULT_SOURCE_ROOTS = ("*/src/*/java", "*/src/*/kotlin")
-TEST_SOURCE_SET_RE = re.compile(r"/src/(?:test[A-Za-z0-9_]*|[A-Za-z0-9_]*Test[A-Za-z0-9_]*)/")
-SKIP_DIRS = {".git", ".idea", ".worktrees", "build", ".kotlin"}
+DEFAULT_SOURCE_ROOTS = (
+    "*/src",
+    "*/src@*",
+    "*/test",
+    "*/test@*",
+    "*/androidTest",
+    "*/androidTest@*",
+    "plugins/*/src",
+    "plugins/*/test",
+    "plugins/*/test@*",
+    "plugins/*/androidTest",
+    "plugins/*/androidTest@*",
+)
+TEST_SOURCE_SET_RE = re.compile(r"(?:^|/)(?:test(?:@[^/]+)?|androidTest(?:@[^/]+)?)/")
+SKIP_DIRS = {
+    ".git",
+    ".jj",
+    ".idea",
+    ".worktrees",
+    ".cache",
+    ".gradle",
+    ".agents",
+    "build",
+    ".kotlin",
+    "node_modules",
+    ".venv",
+    "target",
+}
 
 KOTLIN_KEYWORDS = {
     "as",
