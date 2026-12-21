@@ -1,0 +1,57 @@
+product:
+  type: kmp/lib
+  platforms: [android]
+
+apply:
+  - //templates/kmp-conventions.module-template.yaml
+
+settings:
+  kotlin:
+    serialization: enabled
+  android:
+    namespace: com.github.zly2006.zhihu.shared
+  compose:
+    enabled: true
+
+dependencies:
+  - //shared-core: exported
+  - //shared-domain: exported
+  - //shared-design-system
+  - //shared-ui-components
+  - //shared-ui-base: exported
+  - //shared-reading
+  - //shared-runtime
+  - //shared-updater
+  - //shared-feature-settings
+  - //shared-feature-content
+  - //shared-feature-comments
+  - //shared-feature-feed
+  - $libs.jb.compose.runtime
+  - $libs.jb.compose.foundation
+  - $libs.material3
+  - $libs.jb.material.icons.extended
+  - $libs.jb.compose.ui
+  - $libs.jb.compose.components.resources
+  - $libs.coil.compose
+  - $libs.coil.network.core
+  - $libs.jetbrains.lifecycle.runtime.compose
+  - $libs.jetbrains.lifecycle.viewmodel.compose
+  - $libs.androidx.navigationevent.compose
+  - $libs.kotlinx.coroutines.core
+  - $libs.ktor.client.core
+  - $libs.ktor.client.content.negotiation
+  - $libs.ktor.serialization.kotlinx.json
+  - $libs.markdown.renderer
+  - $libs.kotlinx.datetime
+  - $libs.kotlinx.io.core
+  - $libs.kotlinx.serialization.json
+
+dependencies@android:
+  - $libs.androidx.activity.compose
+  - $libs.androidx.core.ktx
+  - $libs.androidx.lifecycle.livedata.ktx
+  - $libs.androidx.webkit
+  - $libs.zxing.core
+  - $libs.coil.gif
+  - $libs.coil.network.ktor3.android
+  - $libs.ktor.client.android

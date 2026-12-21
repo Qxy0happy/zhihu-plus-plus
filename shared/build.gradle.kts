@@ -14,12 +14,9 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-
-import buildlogic.configureAppleTargets
-
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    id("zhihu.kmp-conventions")
+    id("zhihu.android-kmp-library")
     alias(libs.plugins.kotlin.plugin.compose)
     alias(libs.plugins.kotlin.plugin.serialization)
     alias(libs.plugins.android.kmp.library)
@@ -30,18 +27,10 @@ plugins {
 kotlin {
     android {
         namespace = "com.github.zly2006.zhihu.shared"
-        minSdk = 27
-
         androidResources {
             enable = false
         }
     }
-    jvm {
-    }
-
-    configureAppleTargets("Shared")
-
-    applyDefaultHierarchyTemplate()
 
     sourceSets {
         commonMain.dependencies {
@@ -77,33 +66,15 @@ kotlin {
             implementation(libs.kotlinx.io.core)
             implementation(libs.kotlinx.serialization.json)
         }
-        wasmJsMain.dependencies {
-            implementation(libs.coil.network.ktor3)
-        }
-        androidMain {
-            dependencies {
-                implementation(libs.androidx.activity.compose)
-                implementation(libs.androidx.core.ktx)
-                implementation(libs.androidx.lifecycle.livedata.ktx)
-                implementation(libs.androidx.webkit)
-                implementation(libs.zxing.core)
-                implementation(libs.coil.gif)
-                implementation(libs.coil.network.ktor3.android)
-                implementation(libs.ktor.client.android)
-            }
-        }
-        jvmMain {
-        }
-        jvmMain.dependencies {
-            implementation(libs.jb.ui.backhandler.desktop)
-            implementation(libs.navigationevent)
-            implementation(libs.coil.network.ktor3)
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.core.ktx)
+            implementation(libs.androidx.lifecycle.livedata.ktx)
+            implementation(libs.androidx.webkit)
             implementation(libs.zxing.core)
-            implementation(libs.ktor.client.cio)
-            implementation(libs.kotlinx.coroutines.swing)
-        }
-        findByName("macosMain")?.dependencies {
-            implementation(libs.ktor.client.darwin)
+            implementation(libs.coil.gif)
+            implementation(libs.coil.network.ktor3.android)
+            implementation(libs.ktor.client.android)
         }
     }
 }

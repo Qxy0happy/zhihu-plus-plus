@@ -1,5 +1,6 @@
 modules:
   - plugins/app-strings
+  - shared
   - shared-core
   - shared-design-system
   - shared-domain
