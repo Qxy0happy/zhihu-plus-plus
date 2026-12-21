@@ -48,5 +48,5 @@ runs:
         if [[ ! -x "$HOME/.cargo/bin/cargo-ndk" ]]; then
           cargo install cargo-ndk --version 4.1.2 --locked
         fi
-        "$HOME/.cargo/bin/cargo-ndk" --version
+        PATH="$HOME/.cargo/bin:$PATH" cargo ndk --version
         echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
