@@ -1,0 +1,31 @@
+product:
+  type: kmp/lib
+  platforms: [android]
+
+apply:
+  - //templates/kmp-conventions.module-template.yaml
+
+settings:
+  android:
+    namespace: com.github.zly2006.zhihu.designsystem
+  compose:
+    enabled: true
+
+dependencies:
+  - //shared-core
+  - $libs.jb.compose.runtime
+  - $libs.androidx.navigationevent.compose
+  - $libs.jb.compose.foundation
+  - $libs.material3
+  - $libs.jb.material.icons.extended
+  - $libs.jb.compose.ui
+  - $libs.materialkolor.material3
+  - $libs.kotlinx.coroutines.core
+  - $libs.miuix.blur
+  - $libs.miuix.material
+  - $libs.miuix.nav: exported
+  - $libs.miuix.core
+  - $libs.miuix.ui
+  - $libs.miuix.preference
+  - $libs.miuix.icons.symbol
+  - $libs.miuix.glass

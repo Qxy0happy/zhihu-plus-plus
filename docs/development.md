@@ -83,7 +83,7 @@ Cookie 持久化和账号状态共用 `shared-core` 的 `AccountSessionLock`。�
 ## Android 构建
 
 `app` 为单一 Full 构建，最低 API 27，编译 SDK 从共享约定继承，以 [app 构建脚本](../app/build.gradle.kts)及共享约定为准；它不改变 targetSdk 或最低系统版本。
-Debug APK 在 `app/build/outputs/apk/debug/`，Release 使用 `./gradlew :app:assembleRelease`；共享 Android 代码放 `androidMain`，换肤实现从 `miuixThemeMain` 接入。
+Debug APK 在 `app/build/outputs/apk/debug/`，Release 使用 `./gradlew :app:assembleRelease`；Toolchain 模块的共享代码放 `src/`，平台实现放 `src@android/`，设计系统的换肤实现随 Android 源集提供。
 
 需要更小的分发包时，用 Android SDK Build Tools 的 `zipalign -z -P 16 4 <未签名.apk> <压缩.apk>` 生成副本。用 `zipalign -c -P 16 4 <压缩.apk>` 检查对齐，正式签名放在压缩之后。
 

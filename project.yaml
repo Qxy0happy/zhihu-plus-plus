@@ -1,7 +1,9 @@
 modules:
   - plugins/app-strings
   - shared-core
+  - shared-design-system
   - shared-domain
+  - shared-local-db
   - shared-storage-api
 
 plugins:

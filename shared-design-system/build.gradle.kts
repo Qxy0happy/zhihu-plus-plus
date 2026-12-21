@@ -15,13 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-@file:OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
-
-import buildlogic.configureAppleTargets
-
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    id("zhihu.kmp-conventions")
+    id("zhihu.android-kmp-library")
     alias(libs.plugins.kotlin.plugin.compose)
     alias(libs.plugins.android.kmp.library)
     alias(libs.plugins.compose)
@@ -30,26 +26,7 @@ plugins {
 
 kotlin {
     android { namespace = "com.github.zly2006.zhihu.designsystem" }
-    jvm()
-    configureAppleTargets()
-    applyDefaultHierarchyTemplate()
     sourceSets {
-        val miuixThemeMain =
-            create("miuixThemeMain") {
-                dependsOn(commonMain.get())
-                dependencies {
-                    implementation(libs.miuix.core)
-                    implementation(libs.miuix.ui)
-                    implementation(libs.miuix.preference)
-                    implementation(libs.miuix.icons.symbol)
-                    implementation(libs.miuix.glass)
-                }
-            }
-        androidMain { dependsOn(miuixThemeMain) }
-        wasmJsMain { dependsOn(miuixThemeMain) }
-        jvmMain.get().dependsOn(miuixThemeMain)
-        findByName("macosMain")?.dependsOn(miuixThemeMain)
-        findByName("iosMain")?.dependsOn(miuixThemeMain)
         commonMain.dependencies {
             implementation(project(":shared-core"))
             implementation(libs.jb.compose.runtime)
@@ -63,6 +40,11 @@ kotlin {
             implementation(libs.miuix.blur)
             implementation(libs.miuix.material)
             api(libs.miuix.nav)
+            implementation(libs.miuix.core)
+            implementation(libs.miuix.ui)
+            implementation(libs.miuix.preference)
+            implementation(libs.miuix.icons.symbol)
+            implementation(libs.miuix.glass)
         }
     }
 }
