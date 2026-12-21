@@ -19,7 +19,18 @@ package com.github.zly2006.zhihu.viewmodel.filter
 
 import android.content.Context
 import androidx.room3.Room
+import androidx.sqlite.SQLiteDriver
+import java.io.File
 
 fun openContentFilterDatabase(context: Context, name: String): ContentFilterDatabase = buildContentFilterDatabase(
     Room.databaseBuilder<RoomContentFilterDatabase>(context.applicationContext, name),
+)
+
+/**
+ * 以绝对文件路径打开内容过滤数据库，并显式选择驱动。
+ * Android 设备经 Context 工厂使用系统 SQLite；主机测试可传入自带的 SQLite 驱动。
+ */
+fun openContentFilterDatabase(databaseFile: File, driver: SQLiteDriver): ContentFilterDatabase = buildContentFilterDatabase(
+    Room.databaseBuilder<RoomContentFilterDatabase>(databaseFile.absolutePath),
+    driver,
 )

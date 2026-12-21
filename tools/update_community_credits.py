@@ -29,7 +29,7 @@ from pathlib import Path
 
 REPO = "zly2006/zhihu-plus-plus"
 OUTPUT = Path(__file__).resolve().parents[1] / (
-    "shared-feature-settings/src/commonMain/composeResources/files/community-credits.json"
+    "shared-feature-settings/composeResources/files/community-credits.json"
 )
 LOGIN = re.compile(r"[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*")
 # GitHub 的仓库 issues 列表也包含 PR；二者共用同一套编号。

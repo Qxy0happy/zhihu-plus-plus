@@ -18,6 +18,7 @@
 package com.github.zly2006.zhihu.viewmodel
 
 import androidx.lifecycle.viewModelScope
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.github.zly2006.zhihu.notification.NotificationSettingsStore
 import com.github.zly2006.zhihu.notification.NotificationType
 import com.github.zly2006.zhihu.platform.SettingValue
@@ -185,7 +186,10 @@ class BackupDataSafetyTest {
     ) {
         val directory = createTempDirectory("backup-safety-").toFile()
         try {
-            val database = openContentFilterDatabase(directory.resolve("content-filter.db"))
+            val database = openContentFilterDatabase(
+                databaseFile = directory.resolve("content-filter.db"),
+                driver = BundledSQLiteDriver(),
+            )
             try {
                 Dispatchers.setMain(StandardTestDispatcher(testScheduler))
                 val model = WebDavSyncViewModel(settings, database, UnusedNotificationSettings, client)

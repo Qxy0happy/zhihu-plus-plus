@@ -14,14 +14,9 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-
-import buildlogic.configureAppleTargets
-import org.gradle.api.tasks.testing.Test
-
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    id("zhihu.kmp-conventions")
-    id("zhihu.javafx")
+    id("zhihu.android-kmp-library")
     alias(libs.plugins.kotlin.plugin.compose)
     alias(libs.plugins.kotlin.plugin.serialization)
     alias(libs.plugins.android.kmp.library)
@@ -29,19 +24,125 @@ plugins {
     id("zhihu.formatting")
 }
 
+// 仅供尚未迁移的 Gradle jvm 变体过渡使用；
+// Toolchain 模块只包含 Android 源集，此实现不进入仓库源码。
+val jvmTransitionDirectory = layout.buildDirectory.dir("generated/jvmTransition")
+val generateJvmTransition =
+    tasks.register("generateJvmTransition") {
+        val outputDirectory = jvmTransitionDirectory
+        outputs.dir(outputDirectory)
+        doLast {
+            val root = outputDirectory.get().asFile
+
+            fun write(
+                relativePath: String,
+                content: String,
+            ) {
+                val file = root.resolve(relativePath)
+                file.parentFile.mkdirs()
+                file.writeText(content.trimIndent() + "\n")
+            }
+            write(
+                "com/github/zly2006/zhihu/account/JvmLoginTransition.kt",
+                """
+                package com.github.zly2006.zhihu.account
+
+                import androidx.compose.runtime.Composable
+                import androidx.compose.ui.Modifier
+                import androidx.compose.ui.graphics.ImageBitmap
+
+                @Composable
+                internal actual fun LoginMethodReady(method: LoginMethod): Boolean = false
+
+                @Composable
+                actual fun QrLoginPane() = Unit
+
+                @Composable
+                actual fun WebLoginPane() = Unit
+
+                actual fun decodePhoneLoginCaptchaImage(content: String): ImageBitmap? = null
+
+                internal actual val phoneLoginDeviceInfo: ZhihuPhoneLoginDeviceInfo
+                    get() = error("JVM transition does not provide phone login device info")
+
+                @Composable
+                internal actual fun AccountQrConfirmationPane(url: String, owner: ZhihuAccountClient, modifier: Modifier) = Unit
+
+                actual fun generateQrLoginBitmap(content: String): ImageBitmap =
+                    error("JVM transition does not generate QR login bitmaps")
+
+                @Composable
+                actual fun LoginRiskControlPane(
+                    url: String,
+                    cookies: Map<String, String>,
+                    onCookiesChanged: (Map<String, String>) -> Unit,
+                    onCookieReaderReady: ((suspend () -> Map<String, String>)?) -> Unit,
+                    onVerificationComplete: () -> Unit,
+                ) = Unit
+                """,
+            )
+            write(
+                "com/github/zly2006/zhihu/notification/JvmSystemNotificationsTransition.kt",
+                """
+                package com.github.zly2006.zhihu.notification
+
+                import androidx.compose.runtime.Composable
+
+                @Composable
+                actual fun rememberSystemNotificationControl(): SystemNotificationControl = UnsupportedSystemNotifications
+                """,
+            )
+            write(
+                "com/github/zly2006/zhihu/ui/JvmPlatformActionsTransition.kt",
+                """
+                package com.github.zly2006.zhihu.ui
+
+                import androidx.compose.runtime.Composable
+
+                @Composable
+                actual fun rememberAccountQrScanAction(): () -> Unit = {}
+
+                @Composable
+                internal actual fun rememberBlocklistRuleExporter(): suspend () -> String =
+                    { error("JVM transition does not export blocklist backups") }
+
+                @Composable
+                internal actual fun rememberPlatformClipboardReader(): suspend () -> String? = { null }
+
+                @Composable
+                actual fun PlatformNlpSettingsContent() = Unit
+                """,
+            )
+            write(
+                "com/github/zly2006/zhihu/ui/subscreens/JvmSettingsScreensTransition.kt",
+                """
+                package com.github.zly2006.zhihu.ui.subscreens
+
+                import androidx.compose.runtime.Composable
+
+                actual val isWebViewCustomFontSupported: Boolean = false
+
+                @Composable
+                actual fun WebViewCustomFontSettings(
+                    customFontName: String?,
+                    onCustomFontNameChange: (String?) -> Unit,
+                ) = Unit
+
+                @Composable
+                actual fun rememberLicenseManifestReader(): suspend () -> String =
+                    { error("JVM transition does not provide a license manifest") }
+                """,
+            )
+        }
+    }
+
 kotlin {
     android {
         namespace = "com.github.zly2006.zhihu.feature.settings"
         androidResources { enable = true }
     }
-    jvm()
-    configureAppleTargets()
-    applyDefaultHierarchyTemplate()
+
     sourceSets {
-        val nonAndroidMain = create("nonAndroidMain") { dependsOn(commonMain.get()) }
-        jvmMain { dependsOn(nonAndroidMain) }
-        wasmJsMain { dependsOn(nonAndroidMain) }
-        findByName("nativeMain")?.dependsOn(nonAndroidMain)
         commonMain.dependencies {
             implementation(project(":shared-ui-base"))
             implementation(project(":shared-ui-components"))
@@ -69,9 +170,6 @@ kotlin {
             implementation(libs.markdown.renderer)
             implementation(libs.aboutlibraries.compose.m3)
         }
-        wasmJsMain.dependencies {
-            npm("qrcode-generator", libs.versions.qrcodeGenerator.get())
-        }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.core.ktx)
@@ -79,21 +177,31 @@ kotlin {
             implementation(libs.androidx.work.runtime)
             implementation(libs.zxing.core)
         }
-        jvmMain.dependencies {
-            implementation(libs.dbus.java.core)
-            implementation(libs.zxing.core)
-        }
-        findByName("nativeMain")?.dependencies {
-            implementation(libs.atomicfu)
-        }
-        jvmTest.dependencies {
+        findByName("androidHostTest")?.dependencies {
             implementation(project(":shared-local-db"))
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.ktor.client.mock)
+            implementation(libs.sqlite.jvm.bundled)
         }
+        val jvmMain = findByName("jvmMain") ?: error("Gradle transition convention must register jvmMain")
+        jvmMain.kotlin.setSrcDirs(emptyList<Any>())
+        jvmMain.kotlin.srcDir(jvmTransitionDirectory)
+        // 保留 Compose resources 为 jvm 过渡变体生成的资源访问器与收集器。
+        jvmMain.kotlin.srcDir(layout.buildDirectory.dir("generated/compose/resourceGenerator/kotlin/jvmMainResourceAccessors"))
+        jvmMain.kotlin.srcDir(layout.buildDirectory.dir("generated/compose/resourceGenerator/kotlin/jvmMainResourceCollectors"))
     }
 }
 
-// JVM 回归使用 Room 的捆绑 SQLite 驱动，与桌面运行时一样显式放行本地库加载。
-tasks.withType<Test>().configureEach { jvmArgs("--enable-native-access=ALL-UNNAMED") }
+compose.resources {
+    packageOfResClass = "zhihu.shared_feature_settings.generated.resources"
+    customDirectory("commonMain", provider { layout.projectDirectory.dir("composeResources") })
+}
+
+tasks.matching { it.name == "compileKotlinJvm" }.configureEach {
+    dependsOn(
+        generateJvmTransition,
+        "generateResourceAccessorsForJvmMain",
+        "generateActualResourceCollectorsForJvmMain",
+    )
+}

@@ -24,6 +24,7 @@ import androidx.room3.RoomDatabase.Builder
 import androidx.room3.RoomDatabaseConstructor
 import androidx.room3.migration.Migration
 import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.SQLiteDriver
 import androidx.sqlite.async.executeSQL
 import com.github.zly2006.zhihu.data.applyPlatformDriver
 import kotlinx.coroutines.Dispatchers
@@ -186,8 +187,9 @@ private val migration8To9 = object : Migration(8, 9) {
 
 internal fun buildContentFilterDatabase(
     builder: Builder<RoomContentFilterDatabase>,
+    driver: SQLiteDriver? = null,
 ): RoomContentFilterDatabase = builder
     .addMigrations(migration2To3, migration3To4, migration4To5, migration5To6, migration6To7, migration7To8, migration8To9)
-    .applyPlatformDriver()
+    .let { if (driver == null) it.applyPlatformDriver() else it.setDriver(driver) }
     .setQueryCoroutineContext(Dispatchers.Default)
     .build()
