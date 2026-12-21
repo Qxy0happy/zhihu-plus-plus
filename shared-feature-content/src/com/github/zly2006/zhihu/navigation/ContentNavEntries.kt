@@ -30,6 +30,7 @@ import com.github.zly2006.zhihu.ui.WriteAnswerScreen
 import com.github.zly2006.zhihu.ui.WriteArticleScreen
 import com.github.zly2006.zhihu.ui.WritePinScreen
 import com.github.zly2006.zhihu.ui.WriteQuestionScreen
+import com.github.zly2006.zhihu.ui.components.ReadingPageTurnKeyboardScope
 import com.github.zly2006.zhihu.ui.components.WebPageScreen
 import com.github.zly2006.zhihu.ui.navigation.AppNavEntryBuilder
 import top.yukonga.miuix.kmp.nav.transition.NavSwipeDirection
@@ -79,7 +80,10 @@ fun AppNavEntryBuilder.contentBrowseEntries(
         PeopleScreen(person)
     }
     entry<Pin>(swipeDismiss = swipeBack) { pin ->
-        PinScreen(pin)
+        // 翻页目标仅在正文加载且无页面弹层时注册；此处只标记该路由接受键盘翻页。
+        ReadingPageTurnKeyboardScope(enabled = true) {
+            PinScreen(pin)
+        }
     }
 }
 

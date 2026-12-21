@@ -65,6 +65,7 @@ expect fun ArticleWebViewContent(
     rememberedScrollY: Int,
     rememberedScrollYSync: Boolean,
     onRememberedScrollYSyncChange: (Boolean) -> Unit,
+    onScrollRestoringChange: (Boolean) -> Unit,
     onImageLoadFailed: () -> Unit,
     onDoubleTap: () -> Unit,
 )
@@ -128,13 +129,5 @@ fun articleWebUrl(article: Article): String =
         ArticleType.Answer -> "https://www.zhihu.com/answer/${article.id}"
         ArticleType.Article -> "https://zhuanlan.zhihu.com/p/${article.id}"
     }
-
-/** 仅 Android 支持状态栏沉浸控制；Desktop/iOS 不执行此效果。 */
-@Composable
-expect fun ArticleImmersiveModeEffect(immersive: Boolean)
-
-/** 离开文章后恢复 Android 状态栏，避免沉浸状态留在其他页面。 */
-@Composable
-expect fun LeaveImmersiveModeCleanup()
 
 expect fun Modifier.questionSelectionWorkaround(): Modifier

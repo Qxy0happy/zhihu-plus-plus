@@ -35,6 +35,7 @@ internal data class ArticlePreferences(
     val pinAnswerDate: Boolean,
     val buttonSkipAnswer: Boolean,
     val autoHideSkipAnswerButton: Boolean,
+    val hideStatusBarOnScroll: Boolean,
     val doubleTapAction: AnswerDoubleTapAction,
     val useWebView: Boolean,
     val pageTurnSwitchAnswer: Boolean,
@@ -49,6 +50,7 @@ private val articleKeys = setOf(
     "pinAnswerDate",
     "buttonSkipAnswer",
     "autoHideSkipAnswerButton",
+    HIDE_STATUS_BAR_ON_SCROLL_PREFERENCE_KEY,
     ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY,
     ARTICLE_USE_WEBVIEW_PREFERENCE_KEY,
     PREF_PAGE_TURN_SWITCH_ANSWER,
@@ -61,10 +63,16 @@ internal fun rememberArticlePreferences(settings: SettingsStore) = rememberObser
         titleAutoHide = getBoolean("titleAutoHide", false),
         autoHideArticleBottomBar = getBoolean("autoHideArticleBottomBar", true),
         answerSwitchMode = getString("answerSwitchMode", defaultAnswerSwitchMode),
-        answerSwitchSensitivity = normalizedAnswerSwitchSensitivity(getFloat(ANSWER_SWITCH_SENSITIVITY_PREFERENCE_KEY, DEFAULT_ANSWER_SWITCH_SENSITIVITY)),
+        answerSwitchSensitivity = normalizedAnswerSwitchSensitivity(
+            getFloat(
+                ANSWER_SWITCH_SENSITIVITY_PREFERENCE_KEY,
+                DEFAULT_ANSWER_SWITCH_SENSITIVITY,
+            ),
+        ),
         pinAnswerDate = getBoolean("pinAnswerDate", false),
         buttonSkipAnswer = getBoolean("buttonSkipAnswer", true),
         autoHideSkipAnswerButton = getBoolean("autoHideSkipAnswerButton", true),
+        hideStatusBarOnScroll = getBoolean(HIDE_STATUS_BAR_ON_SCROLL_PREFERENCE_KEY, DEFAULT_HIDE_STATUS_BAR_ON_SCROLL),
         doubleTapAction = AnswerDoubleTapAction.fromPreference(
             getString(ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY, AnswerDoubleTapAction.None.preferenceValue),
         ),

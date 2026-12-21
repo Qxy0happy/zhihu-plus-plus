@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.PagerState
@@ -62,6 +61,7 @@ import com.github.zly2006.zhihu.ui.components.AppMoreMenu
 import com.github.zly2006.zhihu.ui.components.AppTabRow
 import com.github.zly2006.zhihu.ui.components.AppTopBar
 import com.github.zly2006.zhihu.ui.components.AppVerticalChevron
+import com.github.zly2006.zhihu.ui.components.appStableSafeDrawingWindowInsets
 import com.github.zly2006.zhihu.viewmodel.ProfileLoadEnvironment
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -87,11 +87,11 @@ internal fun PeopleScreenTopBar(
 ) {
     val skin = LocalAppSkinTokens.current
     val collapsed = headerState.heightOffset < headerState.heightOffsetLimit / 2f
-    val bottomInset = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding()
+    val bottomInset = appStableSafeDrawingWindowInsets().asPaddingValues().calculateBottomPadding()
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
+            .windowInsetsPadding(appStableSafeDrawingWindowInsets().only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
         contentAlignment = Alignment.TopCenter,
     ) {
         val availableHeight = (maxHeight - bottomInset).coerceAtLeast(0.dp)

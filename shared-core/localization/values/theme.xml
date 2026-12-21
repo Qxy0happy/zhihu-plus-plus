@@ -13,7 +13,6 @@
     <string name="double_tap_ask">Ask and remember</string>
     <string name="double_tap_vote_up">Upvote</string>
     <string name="double_tap_comments">Open comments</string>
-    <string name="double_tap_immersive">Toggle immersive mode</string>
     <string name="double_tap_top">Jump to top ↑</string>
     <string name="double_tap_bottom">Jump to bottom ↓</string>
 </resources>

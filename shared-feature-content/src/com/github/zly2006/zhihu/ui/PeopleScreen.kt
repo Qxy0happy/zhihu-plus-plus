@@ -18,11 +18,9 @@
 package com.github.zly2006.zhihu.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
@@ -50,6 +48,7 @@ import com.github.zly2006.zhihu.runtime.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.ui.components.AppDialog
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.RefreshShortcutScope
+import com.github.zly2006.zhihu.ui.components.appStableSafeDrawingWindowInsets
 import com.github.zly2006.zhihu.ui.state.AccountLaunchedEffect
 import com.github.zly2006.zhihu.ui.state.rememberAccountCoroutineScope
 import com.github.zly2006.zhihu.ui.state.rememberVisitViewModelStoreOwner
@@ -165,7 +164,7 @@ fun PeopleScreen(
         modifier = Modifier
             .testTag(PEOPLE_SCREEN_ROOT_TAG)
             .fillMaxSize(),
-        contentWindowInsets = WindowInsets.safeDrawing,
+        contentWindowInsets = appStableSafeDrawingWindowInsets(),
         topBar = {
             PeopleScreenTopBar(
                 viewModel = viewModel,

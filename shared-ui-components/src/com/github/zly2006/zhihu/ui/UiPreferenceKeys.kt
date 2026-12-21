@@ -22,4 +22,6 @@ const val AUTO_REFRESH_HOME_ON_STARTUP_PREFERENCE_KEY = "autoRefreshHomeOnStartu
 const val COMMENT_STYLE_PREFERENCE_KEY = "commentStyle"
 const val COMMENT_STYLE_DEFAULT = "default"
 const val COMMENT_STYLE_COMPACT = "compact"
+const val HIDE_STATUS_BAR_ON_SCROLL_PREFERENCE_KEY = "hideStatusBarOnScroll"
+const val DEFAULT_HIDE_STATUS_BAR_ON_SCROLL = true
 const val HOME_PIN_ANNOUNCEMENT_READ_KEY_PREFIX = "readHomePinAnnouncement_"

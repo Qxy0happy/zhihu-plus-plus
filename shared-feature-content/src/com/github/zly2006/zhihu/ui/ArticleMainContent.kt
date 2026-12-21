@@ -29,16 +29,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
@@ -99,6 +96,8 @@ import com.github.zly2006.zhihu.ui.components.SegmentSelectionTarget
 import com.github.zly2006.zhihu.ui.components.SkeletonLayout
 import com.github.zly2006.zhihu.ui.components.appPageActionColor
 import com.github.zly2006.zhihu.ui.components.appPageTitleBarScroll
+import com.github.zly2006.zhihu.ui.components.appStableSafeDrawingWindowInsets
+import com.github.zly2006.zhihu.ui.components.appStableSystemBars
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.parseEmphasizedHtmlText
 import com.github.zly2006.zhihu.ui.components.settingSkinIsMiuix
@@ -146,12 +145,11 @@ internal fun ArticleMainContent(
     topBarState: ArticleTopBarState,
     bottomBarState: ArticleBottomBarState,
     sharedData: ArticleAnswerSwitchData?,
-    isImmersiveMode: Boolean,
-    onToggleImmersiveMode: () -> Unit,
     scrollBehavior: AppPageTitleBarScrollState,
     pageTurnTarget: PageTurnTarget,
     articleBringIntoViewSpec: BringIntoViewSpec,
     onRememberedScrollYSyncChange: (Boolean) -> Unit,
+    onScrollRestoringChange: (Boolean) -> Unit,
     onContentReadyChange: (Boolean) -> Unit,
     answerDoubleTapModifier: Modifier,
     onAnswerDoubleTap: () -> Unit,
@@ -160,52 +158,43 @@ internal fun ArticleMainContent(
     val density = LocalDensity.current
     val useCards = usesFeedCards()
     ReadingPlayerBottomBarHeightEffect {
-        if (isImmersiveMode) 0.dp else with(density) { bottomBarState.visibleHeightPx.toDp() }
+        with(density) { bottomBarState.visibleHeightPx.toDp() }
     }
-    val showContentTitle = isImmersiveMode && displayTitle.isNotBlank()
     val questionId = viewModel.questionId.takeIf { it > 0 } ?: article.questionId
     val onOpenQuestion: (() -> Unit)? = if (article.type == ArticleType.Answer && questionId > 0 && displayTitle.isNotBlank()) {
         { navigator.onNavigate(Question(questionId, displayTitle)) }
     } else {
         null
     }
-    val titleScroll = if (!isImmersiveMode) Modifier.appPageTitleBarScroll(scrollBehavior) else Modifier
+    val titleScroll = Modifier.appPageTitleBarScroll(scrollBehavior)
     AppScaffold(
         modifier = Modifier.fillMaxSize().then(if (bodyViewport == null) titleScroll else Modifier),
-        contentWindowInsets = WindowInsets.safeDrawing,
-        topBar = if (isImmersiveMode) {
-            {}
-        } else {
-            {
-                ArticleMainTopBar(
-                    navigator = navigator,
-                    skin = skin,
-                    displayTitle = displayTitle,
-                    onOpenQuestion = onOpenQuestion,
-                    onTitleDoubleClick = onTitleDoubleClick,
-                    legacyWebViewActive = legacyWebViewActive,
-                    contentSearch = contentSearch,
-                    topBarState = topBarState,
-                    scrollBehavior = scrollBehavior,
-                    onWebViewLimitsVisibilityChange = onWebViewLimitsVisibilityChange,
-                    onActionsMenuVisibilityChange = onActionsMenuVisibilityChange,
-                )
-            }
+        contentWindowInsets = appStableSafeDrawingWindowInsets(),
+        topBar = {
+            ArticleMainTopBar(
+                navigator = navigator,
+                skin = skin,
+                displayTitle = displayTitle,
+                onOpenQuestion = onOpenQuestion,
+                onTitleDoubleClick = onTitleDoubleClick,
+                legacyWebViewActive = legacyWebViewActive,
+                contentSearch = contentSearch,
+                topBarState = topBarState,
+                scrollBehavior = scrollBehavior,
+                onWebViewLimitsVisibilityChange = onWebViewLimitsVisibilityChange,
+                onActionsMenuVisibilityChange = onActionsMenuVisibilityChange,
+            )
         },
-        bottomBar = if (isImmersiveMode) {
-            {}
-        } else {
-            @Composable {
-                ArticleMainBottomBar(
-                    viewModel = viewModel,
-                    onVote = onVote,
-                    userMessages = userMessages,
-                    bottomBarState = bottomBarState,
-                    readingPlayerOverlayPadding = readingPlayerOverlayPadding,
-                    onShowComments = onShowComments,
-                    onShowCollectionDialog = onShowCollectionDialog,
-                )
-            }
+        bottomBar = {
+            ArticleMainBottomBar(
+                viewModel = viewModel,
+                onVote = onVote,
+                userMessages = userMessages,
+                bottomBarState = bottomBarState,
+                readingPlayerOverlayPadding = readingPlayerOverlayPadding,
+                onShowComments = onShowComments,
+                onShowCollectionDialog = onShowCollectionDialog,
+            )
         },
     ) { innerPadding ->
         if (showWebViewLimits) {
@@ -220,12 +209,10 @@ internal fun ArticleMainContent(
             environment = environment,
             sharedData = sharedData,
             showActionsMenu = showActionsMenu,
-            userMessages = userMessages,
             onActionsMenuVisibilityChange = onActionsMenuVisibilityChange,
             onShowSummaryDialog = onShowSummaryDialog,
             onShowAigcFlagSheet = onShowAigcFlagSheet,
             onShowExportDialog = onShowExportDialog,
-            onToggleImmersiveMode = onToggleImmersiveMode,
         )
 
         CompositionLocalProvider(LocalBringIntoViewSpec provides articleBringIntoViewSpec) {
@@ -252,11 +239,8 @@ internal fun ArticleMainContent(
                         }.verticalScroll(scrollState)
                         .padding(innerPadding)
                         .consumeWindowInsets(innerPadding)
-                        .padding(top = AppDimens.Space4, bottom = if (isImmersiveMode) readingPlayerOverlayPadding else 0.dp),
+                        .padding(top = AppDimens.Space4),
                 ) {
-                    if (showContentTitle) {
-                        ArticleContentTitle(displayTitle, skin, onOpenQuestion, onTitleDoubleClick)
-                    }
                     if (viewModel.authorName.isNotBlank()) {
                         ArticleMainHeader(viewModel, navigator, environment, useCards)
                     }
@@ -334,6 +318,7 @@ internal fun ArticleMainContent(
                                     userMessages = userMessages,
                                     onWebViewLimitsVisibilityChange = onWebViewLimitsVisibilityChange,
                                     onRememberedScrollYSyncChange = onRememberedScrollYSyncChange,
+                                    onScrollRestoringChange = onScrollRestoringChange,
                                     onAnswerDoubleTap = onAnswerDoubleTap,
                                 )
                             }
@@ -361,24 +346,20 @@ internal fun ArticleMainContent(
                 if (bodyViewport == null) {
                     ScrollableContent()
                 } else {
-                    val safePadding = WindowInsets.safeDrawing.asPaddingValues()
+                    val safePadding = appStableSafeDrawingWindowInsets().asPaddingValues()
                     // 只扣仍可见的栏位；不缩短平时的正文滚动视口。
-                    val viewportPadding = if (isImmersiveMode) {
-                        innerPadding
-                    } else {
-                        object : PaddingValues by innerPadding {
-                            override fun calculateTopPadding(): Dp = maxOf(
-                                safePadding.calculateTopPadding(),
-                                innerPadding.calculateTopPadding() * (1f - topBarState.hiddenFraction.value),
-                            )
+                    val viewportPadding = object : PaddingValues by innerPadding {
+                        override fun calculateTopPadding(): Dp = maxOf(
+                            safePadding.calculateTopPadding(),
+                            innerPadding.calculateTopPadding() * (1f - topBarState.hiddenFraction.value),
+                        )
 
-                            override fun calculateBottomPadding(): Dp = maxOf(
-                                safePadding.calculateBottomPadding(),
-                                innerPadding.calculateBottomPadding() - with(density) {
-                                    if (bottomBarState.showSlot) bottomBarState.offset.value.toDp() else 0.dp
-                                },
-                            )
-                        }
+                        override fun calculateBottomPadding(): Dp = maxOf(
+                            safePadding.calculateBottomPadding(),
+                            innerPadding.calculateBottomPadding() - with(density) {
+                                if (bottomBarState.showSlot) bottomBarState.offset.value.toDp() else 0.dp
+                            },
+                        )
                     }
                     bodyViewport(viewportPadding) { ScrollableContent() }
                 }
@@ -528,12 +509,10 @@ private fun ArticleMainActionsMenu(
     environment: PageEnvironment,
     sharedData: ArticleAnswerSwitchData?,
     showActionsMenu: Boolean,
-    userMessages: UserMessageSink,
     onActionsMenuVisibilityChange: (Boolean) -> Unit,
     onShowSummaryDialog: () -> Unit,
     onShowAigcFlagSheet: () -> Unit,
     onShowExportDialog: () -> Unit,
-    onToggleImmersiveMode: () -> Unit,
 ) {
     ArticleActionsMenu(
         article = article,
@@ -553,10 +532,6 @@ private fun ArticleMainActionsMenu(
             viewModel.aigc.loadFlagStatus(environment)
         },
         onExportRequest = onShowExportDialog,
-        onSetImmersiveDoubleTap = {
-            onToggleImmersiveMode()
-            userMessages.showMessage(ContentStrings.immersiveEntered)
-        },
     )
 }
 
@@ -625,6 +600,7 @@ private fun ArticleMainWebView(
     userMessages: UserMessageSink,
     onWebViewLimitsVisibilityChange: (Boolean) -> Unit,
     onRememberedScrollYSyncChange: (Boolean) -> Unit,
+    onScrollRestoringChange: (Boolean) -> Unit,
     onAnswerDoubleTap: () -> Unit,
 ) {
     AppTextButton(
@@ -640,6 +616,7 @@ private fun ArticleMainWebView(
         rememberedScrollY = viewModel.visit.scrollY,
         rememberedScrollYSync = viewModel.visit.scrollSynchronized,
         onRememberedScrollYSyncChange = onRememberedScrollYSyncChange,
+        onScrollRestoringChange = onScrollRestoringChange,
         onImageLoadFailed = { userMessages.showMessage(ContentStrings.imageLoadReport) },
         onDoubleTap = onAnswerDoubleTap,
     )
@@ -761,7 +738,7 @@ private fun ArticleMainOverlays(
             .pageTurnViewportWithGuide(pageTurnTarget, PaddingValues()),
     )
     if (!showStatusBarScrim) return
-    val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val statusBarHeight = appStableSystemBars().asPaddingValues().calculateTopPadding()
     val surfaceColor = MaterialTheme.colorScheme.surfaceContainer
     Box(
         modifier = Modifier

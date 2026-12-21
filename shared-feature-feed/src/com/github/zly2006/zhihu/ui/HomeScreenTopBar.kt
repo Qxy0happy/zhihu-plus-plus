@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -50,6 +49,7 @@ import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppSearchBar
 import com.github.zly2006.zhihu.ui.components.appGlassBlur
 import com.github.zly2006.zhihu.ui.components.appGlassContainerColor
+import com.github.zly2006.zhihu.ui.components.appStableStatusBarsPadding
 import com.github.zly2006.zhihu.ui.components.settingSkinIsMiuix
 
 @Composable
@@ -122,7 +122,7 @@ internal fun HomeScreenTopBar(
                     ).copy(alpha = 0.30f),
                 ),
             ).background(appGlassContainerColor(pageBackground))
-            .statusBarsPadding()
+            .appStableStatusBarsPadding()
             .testTag(HOME_TOP_ACTIONS_TAG)
             .padding(top = AppDimens.Space8, bottom = AppDimens.Space4)
             .padding(horizontal = AppDimens.PageHorizontalPadding),

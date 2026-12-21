@@ -17,7 +17,6 @@
 
 package com.github.zly2006.zhihu.ui
 
-import android.app.Activity
 import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,9 +28,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -83,6 +79,7 @@ actual fun ArticleWebViewContent(
     rememberedScrollY: Int,
     rememberedScrollYSync: Boolean,
     onRememberedScrollYSyncChange: (Boolean) -> Unit,
+    onScrollRestoringChange: (Boolean) -> Unit,
     onImageLoadFailed: () -> Unit,
     onDoubleTap: () -> Unit,
 ) {
@@ -90,6 +87,7 @@ actual fun ArticleWebViewContent(
     val prepared = remember(url, html, title) { prepareContentDocument(html, title) }
     var pageReady by remember(prepared) { mutableStateOf(false) }
     val markSynchronized by rememberUpdatedState(onRememberedScrollYSyncChange)
+    val markRestoring by rememberUpdatedState(onScrollRestoringChange)
     LaunchedEffect(prepared) {
         if (prepared.missingImage) onImageLoadFailed()
     }
@@ -100,10 +98,15 @@ actual fun ArticleWebViewContent(
         if (!pageReady) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             if (restored) return@repeatOnLifecycle
-            val position = target
-            snapshotFlow { scrollState.maxValue }.first { it != Int.MAX_VALUE && it >= position }
-            scrollState.animateScrollTo(position)
-            markSynchronized(true)
+            val maxScroll = snapshotFlow { scrollState.maxValue }.first { it != Int.MAX_VALUE && it > 0 }
+            val position = target.coerceIn(0, maxScroll)
+            markRestoring(true)
+            try {
+                scrollState.animateScrollTo(position)
+            } finally {
+                markSynchronized(true)
+                markRestoring(false)
+            }
         }
     }
     WebviewComp(
@@ -140,33 +143,3 @@ actual fun QuestionDetailWebViewContent(
 }
 
 actual fun Modifier.questionSelectionWorkaround(): Modifier = filterUnsupportedProcessTextActions()
-
-@Composable
-actual fun ArticleImmersiveModeEffect(immersive: Boolean) {
-    val context = LocalContext.current
-    val window = remember(context) { (context as? Activity)?.window }
-    LaunchedEffect(window, immersive) {
-        window?.let { w ->
-            val ctrl = WindowInsetsControllerCompat(w, w.decorView)
-            if (immersive) {
-                ctrl.hide(WindowInsetsCompat.Type.statusBars())
-                ctrl.systemBarsBehavior =
-                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            } else {
-                ctrl.show(WindowInsetsCompat.Type.statusBars())
-            }
-        }
-    }
-}
-
-@Composable
-actual fun LeaveImmersiveModeCleanup() {
-    val context = LocalContext.current
-    val window = remember(context) { (context as? Activity)?.window }
-    LaunchedEffect(window) {
-        window?.let { w ->
-            WindowInsetsControllerCompat(w, w.decorView)
-                .show(WindowInsetsCompat.Type.statusBars())
-        }
-    }
-}

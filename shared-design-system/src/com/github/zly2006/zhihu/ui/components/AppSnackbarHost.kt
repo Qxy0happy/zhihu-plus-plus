@@ -19,7 +19,6 @@ package com.github.zly2006.zhihu.ui.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -69,7 +68,7 @@ class AppSnackbarHostState {
     /** 同帧能移动时保留动画；跨窗口关闭可能重建呈现，超时不归此 Host 所有。 */
     internal val content = movableContentOf<Modifier> { modifier ->
         Box(modifier) {
-            val hostModifier = Modifier.safeDrawingPadding().testTag(WINDOW_USER_MESSAGE_HOST_TAG)
+            val hostModifier = Modifier.appStableSafeDrawingPadding().testTag(WINDOW_USER_MESSAGE_HOST_TAG)
             if (settingSkinIsMiuix()) {
                 // Miuix 自带 live region，不放进也会播报的 Material Host。
                 Box(hostModifier) {

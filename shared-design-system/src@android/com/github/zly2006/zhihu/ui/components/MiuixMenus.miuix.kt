@@ -126,6 +126,7 @@ fun MiuixAnchoredMenu(
     val valueAnchor = if (os4 && anchorContent != null) rememberGlassPopupAnchor() else null
     anchorContent?.invoke(if (valueAnchor != null) Modifier.glassPopupAnchorValue(valueAnchor) else Modifier)
     if (!LocalAppOverlayVisibility.current()) return
+    if (expanded) RegisterOverlayVisibility()
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
     val dx = with(density) { offset.x.roundToPx() } * if (direction == LayoutDirection.Ltr) 1 else -1
@@ -139,8 +140,22 @@ fun MiuixAnchoredMenu(
                 native
             } else {
                 object : MiuixPopupPositionProvider by native {
-                    override fun calculatePosition(anchorBounds: IntRect, windowBounds: IntRect, layoutDirection: LayoutDirection, popupContentSize: IntSize, popupMargin: IntRect, alignment: MiuixPopupPositionProvider.Align): IntOffset =
-                        native.calculatePosition((explicitAnchor ?: anchorBounds).translate(IntOffset(dx, dy)), windowBounds, layoutDirection, popupContentSize, popupMargin, alignment)
+                    override fun calculatePosition(
+                        anchorBounds: IntRect,
+                        windowBounds: IntRect,
+                        layoutDirection: LayoutDirection,
+                        popupContentSize: IntSize,
+                        popupMargin: IntRect,
+                        alignment: MiuixPopupPositionProvider.Align,
+                    ): IntOffset =
+                        native.calculatePosition(
+                            (explicitAnchor ?: anchorBounds).translate(IntOffset(dx, dy)),
+                            windowBounds,
+                            layoutDirection,
+                            popupContentSize,
+                            popupMargin,
+                            alignment,
+                        )
 
                     private val explicitAnchor = anchorBounds?.let { IntRect(it.left.toInt(), it.top.toInt(), it.right.toInt(), it.bottom.toInt()) }
                 }
@@ -153,12 +168,34 @@ fun MiuixAnchoredMenu(
         // 原生显式 maxHeight 会覆盖窗口上限，文章动作面板在短窗口也不能越界。
         val height = maxHeight?.let {
             val padding = WindowInsets.safeDrawing.asPaddingValues()
-            minOf(it, LocalWindowInfo.current.containerDpSize.height - padding.calculateTopPadding() - padding.calculateBottomPadding() - AppDimens.Space8 * 2)
+            minOf(
+                it,
+                LocalWindowInfo.current.containerDpSize.height - padding.calculateTopPadding() - padding.calculateBottomPadding() - AppDimens.Space8 * 2,
+            )
         }
         if (layer == AppMenuLayer.SeparateWindow) {
-            WindowListPopup(show = expanded, popupPositionProvider = position, alignment = MiuixPopupPositionProvider.Align.End, enableWindowDim = selection, onDismissRequest = onDismissRequest, minWidth = minWidth, maxHeight = height, content = rows)
+            WindowListPopup(
+                show = expanded,
+                popupPositionProvider = position,
+                alignment = MiuixPopupPositionProvider.Align.End,
+                enableWindowDim = selection,
+                onDismissRequest = onDismissRequest,
+                minWidth = minWidth,
+                maxHeight = height,
+                content = rows,
+            )
         } else {
-            OverlayListPopup(show = expanded, popupPositionProvider = position, alignment = MiuixPopupPositionProvider.Align.End, enableWindowDim = selection, onDismissRequest = onDismissRequest, minWidth = minWidth, maxHeight = height, renderInRootScaffold = inRoot, content = rows)
+            OverlayListPopup(
+                show = expanded,
+                popupPositionProvider = position,
+                alignment = MiuixPopupPositionProvider.Align.End,
+                enableWindowDim = selection,
+                onDismissRequest = onDismissRequest,
+                minWidth = minWidth,
+                maxHeight = height,
+                renderInRootScaffold = inRoot,
+                content = rows,
+            )
         }
         return
     }
@@ -220,7 +257,12 @@ fun MiuixAnchoredMenu(
 }
 
 private object MenuWindowOrigin : PopupPositionProvider {
-    override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset = IntOffset.Zero
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize,
+    ): IntOffset = IntOffset.Zero
 }
 
 @Composable
@@ -257,7 +299,14 @@ internal actual object MiuixMenus {
     }
 
     @Composable
-    actual fun dropdownMenu(expanded: Boolean, onDismissRequest: () -> Unit, modifier: Modifier, offset: DpOffset, renderInRootScaffold: Boolean, content: @Composable ColumnScope.() -> Unit) {
+    actual fun dropdownMenu(
+        expanded: Boolean,
+        onDismissRequest: () -> Unit,
+        modifier: Modifier,
+        offset: DpOffset,
+        renderInRootScaffold: Boolean,
+        content: @Composable ColumnScope.() -> Unit,
+    ) {
         MiuixAnchoredMenu(expanded, onDismissRequest, modifier, offset, renderInRootScaffold, content = content)
     }
 
@@ -267,12 +316,24 @@ internal actual object MiuixMenus {
     }
 
     @Composable
-    actual fun contextMenu(popupPositionProvider: PopupPositionProvider, onDismissRequest: () -> Unit, properties: PopupProperties, content: @Composable () -> Unit) {
+    actual fun contextMenu(
+        popupPositionProvider: PopupPositionProvider,
+        onDismissRequest: () -> Unit,
+        properties: PopupProperties,
+        content: @Composable () -> Unit,
+    ) {
         MiuixContextMenu(popupPositionProvider, onDismissRequest, properties, content)
     }
 
     @Composable
-    actual fun dropdownMenuItem(text: @Composable () -> Unit, onClick: () -> Unit, modifier: Modifier, leadingIcon: (@Composable () -> Unit)?, trailingIcon: (@Composable () -> Unit)?, enabled: Boolean) {
+    actual fun dropdownMenuItem(
+        text: @Composable () -> Unit,
+        onClick: () -> Unit,
+        modifier: Modifier,
+        leadingIcon: (@Composable () -> Unit)?,
+        trailingIcon: (@Composable () -> Unit)?,
+        enabled: Boolean,
+    ) {
         val foreground = if (enabled) MiuixTheme.colorScheme.onSurfaceContainer else MiuixTheme.colorScheme.disabledOnSecondaryVariant
         CompositionLocalProvider(LocalContentColor provides foreground, MiuixContentColor provides foreground) {
             // content slot 保留独立尾部动作，同时支持 ListPopupColumn 的 intrinsic 宽度测量。
@@ -299,7 +360,15 @@ internal actual object MiuixMenus {
     }
 
     @Composable
-    actual fun glassDropdownMenuItem(text: String, onClick: () -> Unit, modifier: Modifier, icon: ImageVector?, enabled: Boolean, selected: Boolean, contentColor: Color) {
+    actual fun glassDropdownMenuItem(
+        text: String,
+        onClick: () -> Unit,
+        modifier: Modifier,
+        icon: ImageVector?,
+        enabled: Boolean,
+        selected: Boolean,
+        contentColor: Color,
+    ) {
         GlassPopupItem(
             text = text,
             onClick = onClick,
@@ -312,7 +381,18 @@ internal actual object MiuixMenus {
     }
 
     @Composable
-    actual fun selectionDropdown(options: List<AppSelectionOption>, selectedIndex: Int, enabled: Boolean, expanded: Boolean, onDismissRequest: () -> Unit, onSelect: (Int) -> Unit, renderInRootScaffold: Boolean, modifier: Modifier, offset: DpOffset, anchorContent: (@Composable (Modifier) -> Unit)?) {
+    actual fun selectionDropdown(
+        options: List<AppSelectionOption>,
+        selectedIndex: Int,
+        enabled: Boolean,
+        expanded: Boolean,
+        onDismissRequest: () -> Unit,
+        onSelect: (Int) -> Unit,
+        renderInRootScaffold: Boolean,
+        modifier: Modifier,
+        offset: DpOffset,
+        anchorContent: (@Composable (Modifier) -> Unit)?,
+    ) {
         val os4 = useMiuixHyperOS4Style()
         val interactive by rememberUpdatedState(enabled && expanded)
         val haptics = LocalHapticFeedback.current
@@ -323,7 +403,15 @@ internal actual object MiuixMenus {
                 onDismissRequest()
             }
         }
-        MiuixAnchoredMenu(expanded && enabled, onDismissRequest, modifier.selectableGroup(), offset, renderInRootScaffold, selection = true, anchorContent = anchorContent) {
+        MiuixAnchoredMenu(
+            expanded && enabled,
+            onDismissRequest,
+            modifier.selectableGroup(),
+            offset,
+            renderInRootScaffold,
+            selection = true,
+            anchorContent = anchorContent,
+        ) {
             options.forEachIndexed { index, option ->
                 val tag = option.testTag?.let { Modifier.testTag(it) } ?: Modifier
                 if (os4) {

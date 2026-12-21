@@ -18,13 +18,11 @@
 package com.github.zly2006.zhihu.ui
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -60,6 +58,7 @@ import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockConfirmDialog
 import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockRequest
 import com.github.zly2006.zhihu.ui.components.FeedAuthorBlockType
+import com.github.zly2006.zhihu.ui.components.appStableSafeDrawingWindowInsets
 import com.github.zly2006.zhihu.ui.state.AccountLaunchedEffect
 import com.github.zly2006.zhihu.ui.state.rememberAccountCoroutineScope
 import com.github.zly2006.zhihu.ui.state.rememberVisitViewModelStoreOwner
@@ -246,7 +245,7 @@ fun SearchScreen(
     }
 
     val outerEdges = if (LocalIsSplitListPane.current) WindowInsetsSides.Start else WindowInsetsSides.Horizontal
-    val safeInsets = WindowInsets.safeDrawing
+    val safeInsets = appStableSafeDrawingWindowInsets()
     AppScaffold(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = safeInsets.only(outerEdges + WindowInsetsSides.Vertical),

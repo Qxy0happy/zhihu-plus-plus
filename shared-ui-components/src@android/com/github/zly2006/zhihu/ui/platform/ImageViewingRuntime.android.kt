@@ -8,30 +8,43 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU Affero General Public License for more details.
  *
  * You should have received a copy of the GNU Affero General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 package com.github.zly2006.zhihu.ui.platform
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import com.github.zly2006.zhihu.platform.ImageGalleryOpener
 import com.github.zly2006.zhihu.runtime.account.rememberZhihuAccountStore
 import com.github.zly2006.zhihu.ui.components.OpenImageDialog
 
 @Composable
-actual fun rememberImageGalleryOpener(): ImageGalleryOpener {
+internal actual fun rememberPlatformImageGalleryOpener(
+    onOpened: () -> Unit,
+    onClosed: () -> Unit,
+): ImageGalleryOpener {
     val context = LocalContext.current
     val accountClient = rememberZhihuAccountStore().client
+    val currentOpened = rememberUpdatedState(onOpened)
+    val currentClosed = rememberUpdatedState(onClosed)
     return remember(context, accountClient) {
         object : ImageGalleryOpener {
             override fun invoke(urls: List<String>, initialIndex: Int) {
-                OpenImageDialog(context, accountClient, urls, initialIndex).show()
+                OpenImageDialog(
+                    context = context,
+                    accountClient = accountClient,
+                    urls = urls,
+                    initialIndex = initialIndex,
+                    onOpened = { currentOpened.value() },
+                    onClosed = { currentClosed.value() },
+                ).show()
             }
         }
     }

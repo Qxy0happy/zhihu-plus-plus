@@ -19,7 +19,6 @@ package com.github.zly2006.zhihu.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -90,13 +89,6 @@ internal fun ZhihuMainReadingPlayerEffects(
     LaunchedEffect(currentDestination) {
         ui.isExpandedByUser = false
         if (!isOnArticle) ui.overlayOffsetState.clearRoute()
-    }
-    var wasOnArticle by remember { mutableStateOf(false) }
-    if (!isOnArticle && wasOnArticle) {
-        LeaveImmersiveModeCleanup()
-    }
-    SideEffect {
-        wasOnArticle = isOnArticle
     }
 }
 

@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListState
@@ -113,6 +112,7 @@ import com.github.zly2006.zhihu.ui.components.NoOpPagerNestedScrollConnection
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.RefreshShortcutScope
 import com.github.zly2006.zhihu.ui.components.SkeletonLayout
+import com.github.zly2006.zhihu.ui.components.appStableStatusBarsPadding
 import com.github.zly2006.zhihu.ui.components.contentClickable
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
 import com.github.zly2006.zhihu.ui.components.rememberNavEntryOnTop
@@ -264,7 +264,7 @@ fun FollowScreen(
                         pagerState.animateScrollToPage(index)
                     }
                 },
-                modifier = Modifier.fillMaxWidth().background(background).statusBarsPadding(),
+                modifier = Modifier.fillMaxWidth().background(background).appStableStatusBarsPadding(),
             )
         },
     ) { scaffoldPadding ->
@@ -483,7 +483,10 @@ private fun FollowingUsersRow(
                         if (index == 1 && specialUsers.isNotEmpty() && group.isNotEmpty()) {
                             item(key = "special_follow_divider") {
                                 VerticalDivider(
-                                    modifier = Modifier.padding(top = AppDimens.Space4).height(AppDimens.Space56).testTag("following_users_special_follow_divider"),
+                                    modifier = Modifier
+                                        .padding(top = AppDimens.Space4)
+                                        .height(AppDimens.Space56)
+                                        .testTag("following_users_special_follow_divider"),
                                     thickness = AppDimens.DividerThickness,
                                     color = skin.outline,
                                 )
@@ -498,7 +501,8 @@ private fun FollowingUsersRow(
                                     .testTag("following_users_item_${user.actor.id}")
                                     .semantics {
                                         selected = isSelected
-                                        val readStatus = if (user.unreadCount > 0) FeedStrings.unreadActivity(user.unreadCount) else FeedStrings.activityRead
+                                        val readStatus =
+                                            if (user.unreadCount > 0) FeedStrings.unreadActivity(user.unreadCount) else FeedStrings.activityRead
                                         stateDescription = if (user.isSpecialFollow) FeedStrings.priorityActivityState(readStatus) else readStatus
                                     }.contentClickable(enabled = isActive, onClickLabel = FeedStrings.viewProfile.takeIf { isSelected }) {
                                         val actor = user.actor
@@ -724,11 +728,37 @@ private fun FollowActivityDetails(target: Feed.Target) {
         Text(target.description(), style = skin.footnote2, color = skin.onSurfaceVariantSummary)
         // 强制默认为零的字段无法区分未下发；不把缺失值画成真实计数。
         when (target) {
-            is Feed.AnswerTarget -> ActivityStatsRow(target.voteupCount.takeIf { it >= 0 }, target.favoriteCount.takeIf { it > 0 }, target.commentCount.takeIf { it >= 0 })
-            is Feed.ArticleTarget -> ActivityStatsRow(target.voteupCount.takeIf { it > 0 }, target.favoriteCount.takeIf { it > 0 }, target.commentCount.takeIf { it > 0 })
-            is Feed.PinTarget -> ActivityStatsRow(target.likeCount.takeIf { it > 0 }, target.favoriteCount.takeIf { it > 0 }, target.commentCount.takeIf { it > 0 })
-            is Feed.VideoTarget -> ActivityStatsRow(target.voteCount.takeIf { it >= 0 }, null, target.commentCount.takeIf { it >= 0 })
-            is Feed.QuestionTarget -> Unit
+            is Feed.AnswerTarget -> {
+                ActivityStatsRow(
+                    target.voteupCount.takeIf { it >= 0 },
+                    target.favoriteCount.takeIf { it > 0 },
+                    target.commentCount.takeIf { it >= 0 },
+                )
+            }
+
+            is Feed.ArticleTarget -> {
+                ActivityStatsRow(
+                    target.voteupCount.takeIf { it > 0 },
+                    target.favoriteCount.takeIf { it > 0 },
+                    target.commentCount.takeIf { it > 0 },
+                )
+            }
+
+            is Feed.PinTarget -> {
+                ActivityStatsRow(
+                    target.likeCount.takeIf { it > 0 },
+                    target.favoriteCount.takeIf { it > 0 },
+                    target.commentCount.takeIf { it > 0 },
+                )
+            }
+
+            is Feed.VideoTarget -> {
+                ActivityStatsRow(target.voteCount.takeIf { it >= 0 }, null, target.commentCount.takeIf { it >= 0 })
+            }
+
+            is Feed.QuestionTarget -> {
+                Unit
+            }
         }
     }
 }

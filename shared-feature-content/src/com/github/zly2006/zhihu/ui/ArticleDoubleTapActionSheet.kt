@@ -80,11 +80,6 @@ internal fun ArticleDoubleTapActionSheet(
                 onClick = { onSelect(AnswerDoubleTapAction.OpenComments) },
                 modifier = Modifier.fillMaxWidth(),
             )
-            AppButton(
-                text = ContentStrings.doubleTapImmersive,
-                onClick = { onSelect(AnswerDoubleTapAction.ToggleImmersive) },
-                modifier = Modifier.fillMaxWidth(),
-            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),

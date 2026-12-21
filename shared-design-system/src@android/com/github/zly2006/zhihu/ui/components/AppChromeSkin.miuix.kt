@@ -49,6 +49,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.compositeOver
@@ -252,8 +254,22 @@ internal actual fun MiuixPageTitleBar(
         )
     }
     val foreground = if (useGlass) glassTopBarContentPadding else Modifier
+    val stableTopInset = appStableSystemBars().only(WindowInsetsSides.Top)
+    val stableTopInsetPx = with(LocalDensity.current) { stableTopInset.getTop(this) }
+    val topBarColor = appGlassContainerColor(containerColor)
+    val statusBarBackground = if (topBarColor.alpha > 0f) topBarColor else containerColor.copy(alpha = 0.30f)
+    val topBarModifier = modifier
+        .then(if (!hasTitleAction && titleTag != null) Modifier.testTag(titleTag) else Modifier)
+        .drawBehind {
+            if (stableTopInsetPx > 0) {
+                drawRect(
+                    color = statusBarBackground,
+                    size = Size(size.width, stableTopInsetPx.toFloat().coerceAtMost(size.height)),
+                )
+            }
+        }
     Box(
-        modifier.then(if (!hasTitleAction && titleTag != null) Modifier.testTag(titleTag) else Modifier),
+        modifier = topBarModifier.windowInsetsPadding(stableTopInset),
         propagateMinConstraints = true,
     ) {
         if (useGlass) {
@@ -323,7 +339,7 @@ private fun BoxScope.MiuixTitleHitArea(
         .then(foreground)
         .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
         .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))
-        .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top))
+        .windowInsetsPadding(appStableSystemBars().only(WindowInsetsSides.Top))
     val titleModifier = (titleTag?.let { Modifier.testTag(it) } ?: Modifier)
         .semantics {
             if (expanded) heading()
@@ -367,6 +383,21 @@ internal actual fun MiuixCompactTopBar(
     val useGlass = useMiuixHyperOS4Style()
     val hasTitleAction = onTitleDoubleClick != null
     val foreground = if (useGlass) glassTopBarContentPadding else Modifier
+    val stableTopInset = appStableSystemBars().only(WindowInsetsSides.Top)
+    val stableTopInsetPx = with(LocalDensity.current) { stableTopInset.getTop(this) }
+    val surface = containerColor ?: LocalAppSkinTokens.current.surface
+    val topBarColor = appGlassContainerColor(surface)
+    val statusBarBackground = if (topBarColor.alpha > 0f) topBarColor else surface.copy(alpha = 0.30f)
+    val topBarModifier = modifier
+        .then(if (!hasTitleAction && titleTag != null) Modifier.testTag(titleTag) else Modifier)
+        .drawBehind {
+            if (stableTopInsetPx > 0) {
+                drawRect(
+                    color = statusBarBackground,
+                    size = Size(size.width, stableTopInsetPx.toFloat().coerceAtMost(size.height)),
+                )
+            }
+        }
     var navigationWidth by remember { mutableIntStateOf(-1) }
     var actionsWidth by remember { mutableIntStateOf(-1) }
     val navigation: @Composable () -> Unit = {
@@ -386,10 +417,12 @@ internal actual fun MiuixCompactTopBar(
         MiuixTopBarActions(measureActions, content = actions)
     }
     Box(
-        modifier.then(if (!hasTitleAction && titleTag != null) Modifier.testTag(titleTag) else Modifier),
+        modifier = topBarModifier
+            .windowInsetsPadding(stableTopInset)
+            .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal)),
         propagateMinConstraints = true,
     ) {
-        val surface = containerColor ?: LocalAppSkinTokens.current.surface
         if (useGlass) {
             val backdrop = miuixGlassBackdrop()
             GlassTopAppBar(
@@ -402,6 +435,7 @@ internal actual fun MiuixCompactTopBar(
                 progressiveBlur = true,
                 bandBrush = GlassTopAppBarDefaults.bandBrush(surface),
                 contentModifier = foreground,
+                defaultWindowInsetsPadding = false,
                 navigationIcon = navigation,
                 actions = actionRow,
             )
@@ -415,6 +449,7 @@ internal actual fun MiuixCompactTopBar(
                     tint = (containerColor ?: LocalAppSkinTokens.current.surfaceContainer).copy(alpha = 0.30f),
                 ),
                 color = appGlassContainerColor(surface),
+                defaultWindowInsetsPadding = false,
                 actions = actionRow,
             )
         }

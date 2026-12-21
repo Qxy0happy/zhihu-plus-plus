@@ -24,7 +24,6 @@ import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FilterCenterFocus
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.GetApp
 import androidx.compose.material.icons.filled.Refresh
@@ -94,7 +93,6 @@ fun ArticleActionsMenu(
     onSummaryRequest: () -> Unit,
     onAigcFlagRequest: () -> Unit,
     onExportRequest: () -> Unit,
-    onSetImmersiveDoubleTap: () -> Unit = {},
 ) {
     val environment = rememberPageEnvironment(allowGuestAccess = true)
     val openArticleInBrowser = rememberArticleBrowserOpener()
@@ -318,12 +316,6 @@ fun ArticleActionsMenu(
                     articleActionText(article, viewModel.questionId, viewModel.title, viewModel.authorName),
                 )
             },
-        )
-
-        MenuActionButton(
-            icon = Icons.Filled.FilterCenterFocus,
-            text = ContentStrings.enterImmersive,
-            onClick = onSetImmersiveDoubleTap,
         )
 
         MenuActionButton(

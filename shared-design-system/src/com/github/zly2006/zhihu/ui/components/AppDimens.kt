@@ -147,6 +147,9 @@ object AppDimens {
     val LoginHeroTopSpacing = 40.dp
     val DividerThickness = 1.dp
     val ArticleReadingMaxWidth = 720.dp
+
+    /** 阅读页滚动超过该距离才切换顶栏或系统状态栏显隐。 */
+    val ReadingScrollThreshold = 10.dp
     val OverlayBlurRadius = 16.dp
     val GlassBlurRadius = 40.dp
     val GlassContainerAlpha = 0.55f

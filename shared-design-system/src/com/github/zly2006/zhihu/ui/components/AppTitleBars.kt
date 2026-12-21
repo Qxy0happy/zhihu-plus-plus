@@ -24,12 +24,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.union
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -73,11 +69,7 @@ fun AppTopBar(
     actions: @Composable RowScope.() -> Unit = {},
     centered: Boolean = false,
     colors: TopAppBarColors? = null,
-    windowInsets: WindowInsets = if (settingSkinIsMiuix()) {
-        TopAppBarDefaults.windowInsets.union(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
-    } else {
-        TopAppBarDefaults.windowInsets
-    },
+    windowInsets: WindowInsets = appStableTopBarWindowInsets(),
     onTitleDoubleClick: (() -> Unit)? = LocalAppTitleDoubleClickAction.current(),
 ) {
     val leadingIcon: @Composable () -> Unit = {
@@ -246,6 +238,7 @@ fun AppPageTitleBar(
                 }
             },
             modifier = barModifier,
+            windowInsets = appStableTopBarWindowInsets(),
             navigationIcon = navigationIcon,
             actions = actions,
             collapsedHeight = collapsedHeight,
@@ -265,6 +258,7 @@ fun AppPageTitleBar(
         },
         subtitle = subtitle?.takeIf { it.isNotBlank() }?.let { text -> { Text(text) } },
         modifier = barModifier,
+        windowInsets = appStableTopBarWindowInsets(),
         navigationIcon = navigationIcon,
         actions = actions,
         colors = glassAwareColors,
@@ -393,6 +387,7 @@ fun AppCompactTopBar(
                 modifier = barModifier,
                 navigationIcon = navigationIcon,
                 actions = actions,
+                windowInsets = appStableTopBarWindowInsets(),
                 titleHorizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start,
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             )
@@ -404,6 +399,7 @@ fun AppCompactTopBar(
                 modifier = barModifier,
                 navigationIcon = navigationIcon,
                 actions = actions,
+                windowInsets = appStableTopBarWindowInsets(),
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             )
         }
@@ -414,6 +410,7 @@ fun AppCompactTopBar(
                 modifier = barModifier,
                 navigationIcon = navigationIcon,
                 actions = actions,
+                windowInsets = appStableTopBarWindowInsets(),
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             )
         }

@@ -45,9 +45,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -66,7 +63,6 @@ import com.github.zly2006.zhihu.ui.components.AppChip
 import com.github.zly2006.zhihu.ui.components.AppDimens
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.AuthorBadge
-import com.github.zly2006.zhihu.ui.components.appTitleClickActions
 import com.github.zly2006.zhihu.ui.components.contentClickable
 import com.github.zly2006.zhihu.util.formatCompactCount
 import com.github.zly2006.zhihu.util.formatFullDateTime
@@ -106,26 +102,6 @@ internal fun ReadingAuthorSurface(
             HorizontalDivider(thickness = AppDimens.DividerThickness)
         }
     }
-}
-
-@Composable
-internal fun ArticleContentTitle(
-    title: String,
-    skin: AppSkinTokens,
-    onOpenQuestion: (() -> Unit)?,
-    onTitleDoubleClick: () -> Unit,
-) {
-    Text(
-        text = title,
-        style = skin.title2,
-        fontWeight = FontWeight.SemiBold,
-        color = skin.onSurface,
-        modifier = Modifier
-            .padding(horizontal = AppDimens.PageHorizontalPadding, vertical = AppDimens.Space8)
-            .testTag(ARTICLE_FULL_TITLE_TAG)
-            .semantics { heading() }
-            .appTitleClickActions(onClick = onOpenQuestion, onDoubleClick = onTitleDoubleClick),
-    )
 }
 
 @Composable
@@ -269,8 +245,19 @@ private fun ArticleVotersSocialCredit(
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = when (article.type) {
-                ArticleType.Answer -> ContentStrings.answerAiVotes(viewModel.aigc.supportVoterCount, formatCompactCount(viewModel.aigc.supportVoterCount))
-                ArticleType.Article -> ContentStrings.articleAiVotes(viewModel.aigc.supportVoterCount, formatCompactCount(viewModel.aigc.supportVoterCount))
+                ArticleType.Answer -> {
+                    ContentStrings.answerAiVotes(
+                        viewModel.aigc.supportVoterCount,
+                        formatCompactCount(viewModel.aigc.supportVoterCount),
+                    )
+                }
+
+                ArticleType.Article -> {
+                    ContentStrings.articleAiVotes(
+                        viewModel.aigc.supportVoterCount,
+                        formatCompactCount(viewModel.aigc.supportVoterCount),
+                    )
+                }
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error,

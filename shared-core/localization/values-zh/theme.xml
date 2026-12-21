@@ -13,7 +13,6 @@
     <string name="double_tap_ask">询问并记住</string>
     <string name="double_tap_vote_up">点赞</string>
     <string name="double_tap_comments">打开评论区</string>
-    <string name="double_tap_immersive">开关沉浸式</string>
     <string name="double_tap_top">回到顶部 ↑</string>
     <string name="double_tap_bottom">跳到底部 ↓</string>
 </resources>

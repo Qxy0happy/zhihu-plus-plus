@@ -28,7 +28,6 @@
     <string name="webview_limitations">This mode does not support locating and highlighting search results, liking selected passages, sentence comments, or e-reader page turning. Regular comments, read aloud, sharing, and double-tap actions still work. Turn off WebView in Reading &amp; typography to use all features.</string>
     <string name="go_to_settings">Open settings</string>
     <string name="got_it">Got it</string>
-    <string name="immersive_entered">Immersive mode is on. Press Back to exit.</string>
     <string name="loading_content">Loading content…</string>
     <string name="refresh_failed_content_kept">Could not refresh. You can still read the loaded content.</string>
     <string name="content_load_failed">Could not load content</string>
@@ -61,7 +60,6 @@
     <string name="double_tap_none">Do nothing</string>
     <string name="double_tap_upvote">Upvote</string>
     <string name="double_tap_comments">Open comments</string>
-    <string name="double_tap_immersive">Toggle immersive mode</string>
     <string name="collections">Collections</string>
     <string name="switch_collection">Switch collection</string>
     <string name="shuffle_enabled">Switched to shuffle mode</string>
@@ -157,7 +155,6 @@
     <string name="start_continuous_reading">Start continuous reading</string>
     <string name="start_reading">Read aloud</string>
     <string name="copy_link">Copy link</string>
-    <string name="enter_immersive">Enter immersive mode</string>
     <string name="export_article_formats">Export article (Markdown, image, HTML, PDF)</string>
     <string name="share_markdown_body">Share Markdown content</string>
     <string name="open_on_computer">Open on computer</string>

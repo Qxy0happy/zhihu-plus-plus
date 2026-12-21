@@ -156,6 +156,8 @@
     <string name="restore_typography_basic">Resets only font size, line height, and paragraph spacing.</string>
     <string name="typography_restored">Default typography restored</string>
     <string name="answer_page">Answer page</string>
+    <string name="hide_status_bar_on_scroll">Hide status bar when scrolling up</string>
+    <string name="hide_status_bar_on_scroll_description">Hide the system status bar when scrolling up on answers, articles, and pin details.</string>
     <string name="auto_hide_answer_title">Auto-hide answer title</string>
     <string name="auto_hide_answer_title_description">Automatically hide the answer title bar while scrolling.</string>
     <string name="auto_hide_answer_toolbar">Auto-hide answer toolbar</string>
@@ -508,6 +510,7 @@
     <string name="search_feed_thumbnails_description">Choose whether feed cards show images.</string>
     <string name="search_legacy_webview_description">A compatibility fallback that is no longer updated. Disables Compose-only text search and highlighting, underlined likes, and sentence comments. Confirmation is required each time it is enabled.</string>
     <string name="search_hide_title_description">Automatically collapse the top title while reading.</string>
+    <string name="search_hide_status_bar_description">Hide the system status bar automatically while scrolling up through answers, articles, or pin details.</string>
     <string name="search_hide_toolbar_description">Automatically hide the bottom action bar while scrolling through content.</string>
     <string name="search_pin_date_description">Change the position of answer dates in the content.</string>
     <string name="search_answer_switch_description">Choose vertical or horizontal swipes to switch answers.</string>

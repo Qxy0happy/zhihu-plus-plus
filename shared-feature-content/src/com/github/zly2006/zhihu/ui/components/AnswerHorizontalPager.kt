@@ -23,14 +23,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -180,7 +178,7 @@ fun AnswerHorizontalOverscroll(
             Row(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + AppDimens.Space16)
+                    .padding(top = appStableSystemBars().asPaddingValues().calculateTopPadding() + AppDimens.Space16)
                     .background(tokens.secondaryVariant, MaterialTheme.shapes.extraLarge)
                     .testTag("answer_horizontal_preview_caption")
                     .semantics(mergeDescendants = true) {
@@ -209,7 +207,7 @@ fun AnswerHorizontalOverscroll(
                 modifier = Modifier
                     .align(if (previous) Alignment.CenterStart else Alignment.CenterEnd)
                     .padding(
-                        top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + AppDimens.Space96,
+                        top = appStableSystemBars().asPaddingValues().calculateTopPadding() + AppDimens.Space96,
                         bottom = AppDimens.Space96,
                         start = AppDimens.Space4,
                         end = AppDimens.Space4,

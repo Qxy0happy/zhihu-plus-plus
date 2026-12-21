@@ -73,6 +73,7 @@ import com.github.zly2006.zhihu.ui.ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.ARTICLE_USE_WEBVIEW_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.AUTO_REFRESH_HOME_ON_STARTUP_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.COMMENT_STYLE_PREFERENCE_KEY
+import com.github.zly2006.zhihu.ui.HIDE_STATUS_BAR_ON_SCROLL_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.LocalSharedMainNavigationBarAvailable
 import com.github.zly2006.zhihu.ui.components.ANSWER_SWITCH_SENSITIVITY_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.components.AppDimens
@@ -444,6 +445,16 @@ private fun buildSettingsSearchEntries(sharedMainNavigationBarAvailable: Boolean
             SettingsStrings.searchAnswerSwitchDescription,
             Account.ReadingSettings(setting = "answerSwitchMode"),
             searchAliases(SettingsSearchStrings::appearanceAnswerSwitchMode),
+        ),
+    )
+    add(
+        SettingsSearchEntry(
+            "appearance.hideStatusBarOnScroll",
+            SettingsStrings.hideStatusBarOnScroll,
+            SettingsSearchSection.Reading,
+            SettingsStrings.searchHideStatusBarDescription,
+            Account.ReadingSettings(setting = HIDE_STATUS_BAR_ON_SCROLL_PREFERENCE_KEY),
+            searchAliases(SettingsSearchStrings::appearanceHideStatusBarOnScroll),
         ),
     )
     add(

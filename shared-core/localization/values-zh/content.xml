@@ -28,7 +28,6 @@
     <string name="webview_limitations">当前模式不支持正文查找定位与高亮、正文内划线喜欢与句子评论交互，以及电纸书翻页。普通评论、朗读、分享和双击仍可使用。请在“阅读与排版”关闭 WebView 后使用完整功能。</string>
     <string name="go_to_settings">去设置</string>
     <string name="got_it">知道了</string>
-    <string name="immersive_entered">已进入沉浸式，按返回键即可退出</string>
     <string name="loading_content">正在加载内容…</string>
     <string name="refresh_failed_content_kept">更新失败，仍可阅读已加载内容</string>
     <string name="content_load_failed">内容加载失败</string>
@@ -61,7 +60,6 @@
     <string name="double_tap_none">设为无操作</string>
     <string name="double_tap_upvote">设为点赞</string>
     <string name="double_tap_comments">设为打开评论区</string>
-    <string name="double_tap_immersive">设为开关沉浸式</string>
     <string name="collections">收藏夹</string>
     <string name="switch_collection">切换收藏夹</string>
     <string name="shuffle_enabled">已切换为随机模式</string>
@@ -157,7 +155,6 @@
     <string name="start_continuous_reading">开始连续朗读</string>
     <string name="start_reading">开始朗读</string>
     <string name="copy_link">复制链接</string>
-    <string name="enter_immersive">进入沉浸式</string>
     <string name="export_article_formats">导出文章 (Markdown、图片、HTML、PDF)</string>
     <string name="share_markdown_body">分享 Markdown 正文</string>
     <string name="open_on_computer">在电脑打开</string>

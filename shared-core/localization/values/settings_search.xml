@@ -79,6 +79,13 @@
         <item>title bar</item>
         <item>auto hide title</item>
     </string-array>
+    <string-array name="appearance_hide_status_bar_on_scroll">
+        <item>status bar</item>
+        <item>hide status bar</item>
+        <item>system status bar</item>
+        <item>status bar on scroll</item>
+        <item>hide status bar on scroll</item>
+    </string-array>
     <string-array name="appearance_button_skip_answer">
         <item>next answer</item>
         <item>skip answer</item>

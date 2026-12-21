@@ -41,14 +41,11 @@ class ArticleAnswerSwitchData {
     @Volatile
     var navigatingFromAnswerSwitch = false
 
-    var isImmersiveMode by mutableStateOf(false)
-
     fun reset() {
         navigator = pendingNavigator
         pendingNavigator = null
         pendingInitialContent = null
         navigatingFromAnswerSwitch = false
-        isImmersiveMode = false
     }
 
     fun clear() {

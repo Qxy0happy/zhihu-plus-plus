@@ -82,6 +82,15 @@
     <string-array name="appearance_title_auto_hide">
         <item>标题栏</item>
     </string-array>
+    <string-array name="appearance_hide_status_bar_on_scroll">
+        <item>状态栏</item>
+        <item>隐藏状态栏</item>
+        <item>系统状态栏</item>
+        <item>向上滑动隐藏状态栏</item>
+        <item>滑动隐藏状态栏</item>
+        <item>状态栏隐藏</item>
+        <item>滚动隐藏状态栏</item>
+    </string-array>
     <string-array name="appearance_button_skip_answer">
         <item>下一个回答</item>
     </string-array>

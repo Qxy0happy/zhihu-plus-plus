@@ -35,8 +35,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
@@ -112,14 +110,17 @@ import com.github.zly2006.zhihu.ui.components.PageTurnFab
 import com.github.zly2006.zhihu.ui.components.RegisterRefreshShortcut
 import com.github.zly2006.zhihu.ui.components.VerticalReadingProgressBar
 import com.github.zly2006.zhihu.ui.components.VotersSheet
+import com.github.zly2006.zhihu.ui.components.appStableSafeDrawingWindowInsets
+import com.github.zly2006.zhihu.ui.components.appStableSystemBars
 import com.github.zly2006.zhihu.ui.components.floatingControlTouchSize
 import com.github.zly2006.zhihu.ui.components.listFloatingControlsEnabled
 import com.github.zly2006.zhihu.ui.components.rememberAppPageTitleBarScrollState
 import com.github.zly2006.zhihu.ui.components.rememberFloatingControlScale
+import com.github.zly2006.zhihu.ui.components.rememberNavEntryOnTop
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.components.settingSkinIsMiuix
 import com.github.zly2006.zhihu.ui.navigation.LocalAppNavEntry
-import com.github.zly2006.zhihu.ui.platform.PlatformBackHandler
+import com.github.zly2006.zhihu.ui.platform.LocalImagePreviewLifecycle
 import com.github.zly2006.zhihu.ui.state.AccountLaunchedEffect
 import com.github.zly2006.zhihu.util.formatCompactCount
 import com.github.zly2006.zhihu.viewmodel.ArticleViewModel
@@ -129,8 +130,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 private enum class ArticlePanel { Collection, Summary, Marking, Export }
-
-private val ScrollThresholdDp = 10.dp
 
 const val ARTICLE_AUTHOR_FOLLOW_TAG = "article_author_follow"
 
@@ -187,6 +186,7 @@ fun ArticleScreen(
         preferences = preferences.copy(doubleTapAction = action)
         settings.putString(ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY, action.preferenceValue)
     }
+
     val userMessages = rememberUserMessageSink()
     val density = LocalDensity.current
     val readingPlayerOverlayPaddingPx = with(density) { readingPlayerOverlayPadding.roundToPx() }
@@ -223,7 +223,7 @@ fun ArticleScreen(
     val bottomBarState = rememberArticleBottomBarState(
         scrollState = scrollState,
         autoHide = preferences.autoHideArticleBottomBar,
-        scrollDeltaThreshold = with(density) { ScrollThresholdDp.toPx() },
+        scrollDeltaThreshold = with(density) { AppDimens.ReadingScrollThreshold.toPx() },
         showSlot = articleNavHost == null || articleNavHost.top is Article,
         navigationBarHeightPx = density.run {
             WindowInsets.navigationBars
@@ -234,9 +234,6 @@ fun ArticleScreen(
         },
     )
     val sharedData = environment.answerSwitchState.takeIf { article.type == ArticleType.Answer }
-    var isImmersiveMode by remember(sharedData) {
-        mutableStateOf(sharedData?.isImmersiveMode ?: false)
-    }
     val answerNavigationState = key(viewModel) {
         rememberArticleAnswerNavigationState(
             switchState = sharedData,
@@ -251,6 +248,30 @@ fun ArticleScreen(
     val isAnswer = article.type == ArticleType.Answer
     val usesVerticalAnswerSwitch = isAnswer && preferences.answerSwitchMode == "vertical"
     var showSegmentComments by remember { mutableStateOf(false) }
+    val onTop = rememberNavEntryOnTop()
+    var scrollRestoring by remember(viewModel, scrollState) { mutableStateOf(false) }
+    var scrollBaselineKey by remember(viewModel, scrollState) { mutableIntStateOf(0) }
+    val overlayState = rememberReadingStatusBarOverlayState(
+        previewKey = article.type to article.id,
+        pageOverlayOpen = showComments ||
+            showSegmentComments ||
+            panel != null ||
+            showActionsMenu ||
+            showWebViewLimits ||
+            showDoubleTapActionDialog ||
+            showVoters ||
+            contentSearch.visible,
+    )
+    HideStatusBarOnScrollEffect(
+        scrollState = scrollState,
+        enabled = preferences.hideStatusBarOnScroll,
+        overlayOpen = overlayState.overlayOpen,
+        active = onTop,
+        resetKey = Triple(article.type, article.id, viewModel),
+        thresholdPx = overlayState.thresholdPx,
+        scrollRestoring = scrollRestoring,
+        scrollBaselineKey = scrollBaselineKey,
+    )
     val pageTurnActive = !legacyWebViewActive &&
         !showComments &&
         !showSegmentComments &&
@@ -267,7 +288,7 @@ fun ArticleScreen(
             .takeIf { article.type == ArticleType.Answer && preferences.pageTurnSwitchAnswer },
         onPageDownAtEnd = (answerNavigationState::navigateToNext)
             .takeIf { article.type == ArticleType.Answer && preferences.pageTurnSwitchAnswer },
-        titleBarScrollState = if (isImmersiveMode) null else scrollBehavior,
+        titleBarScrollState = scrollBehavior,
         showFabInViewport = true,
     )
     val hapticFeedback = LocalHapticFeedback.current
@@ -298,11 +319,6 @@ fun ArticleScreen(
         }
     }
 
-    LaunchedEffect(sharedData, isImmersiveMode) {
-        if (sharedData != null) sharedData.isImmersiveMode = isImmersiveMode
-    }
-    ArticleImmersiveModeEffect(isImmersiveMode)
-
     AccountLaunchedEffect(viewModel, article.type, article.id, environment) {
         environment.addReadHistory(
             contentToken = article.id.toString(),
@@ -330,10 +346,6 @@ fun ArticleScreen(
             AnswerDoubleTapAction.OpenComments -> {
                 hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
                 showComments = true
-            }
-
-            AnswerDoubleTapAction.ToggleImmersive -> {
-                isImmersiveMode = !isImmersiveMode
             }
 
             AnswerDoubleTapAction.JumpToTop -> {
@@ -369,9 +381,15 @@ fun ArticleScreen(
     }
     LaunchedEffect(viewModel, scrollState, contentReady, legacyWebViewActive, visit.scrollSynchronized) {
         if (!legacyWebViewActive && hasBody && contentReady && !visit.scrollSynchronized) {
-            scrollState.scrollTo(visit.scrollY)
-            visit.scrollY = scrollState.value
-            visit.scrollSynchronized = true
+            scrollRestoring = true
+            try {
+                scrollState.scrollTo(visit.scrollY)
+                visit.scrollY = scrollState.value
+                visit.scrollSynchronized = true
+            } finally {
+                scrollRestoring = false
+                scrollBaselineKey += 1
+            }
         }
     }
     val markingEnabled by rememberUpdatedState(preferences.aigcMarkingEnabled)
@@ -422,7 +440,10 @@ fun ArticleScreen(
 
     @Composable
     fun MainContent(bodyViewport: (@Composable (PaddingValues, @Composable () -> Unit) -> Unit)? = null) {
-        CompositionLocalProvider(LocalOnSegmentCommentsVisibleChange provides { showSegmentComments = it }) {
+        CompositionLocalProvider(
+            LocalOnSegmentCommentsVisibleChange provides { showSegmentComments = it },
+            LocalImagePreviewLifecycle provides overlayState.imagePreviewLifecycle,
+        ) {
             ArticleMainContent(
                 article = article,
                 viewModel = viewModel,
@@ -460,12 +481,14 @@ fun ArticleScreen(
                 topBarState = topBarState,
                 bottomBarState = bottomBarState,
                 sharedData = sharedData,
-                isImmersiveMode = isImmersiveMode,
-                onToggleImmersiveMode = { isImmersiveMode = !isImmersiveMode },
                 scrollBehavior = scrollBehavior,
                 pageTurnTarget = pageTurnTarget,
                 articleBringIntoViewSpec = articleBringIntoViewSpec,
-                onRememberedScrollYSyncChange = { visit.scrollSynchronized = it },
+                onRememberedScrollYSyncChange = { synchronized ->
+                    visit.scrollSynchronized = synchronized
+                    if (synchronized) scrollBaselineKey += 1
+                },
+                onScrollRestoringChange = { scrollRestoring = it },
                 onContentReadyChange = { ready ->
                     contentReady = ready
                     if (!ready) visit.scrollSynchronized = false
@@ -501,8 +524,9 @@ fun ArticleScreen(
             }
         }
     }
+
     val direction = LocalLayoutDirection.current
-    val safeDrawing = WindowInsets.safeDrawing.asPaddingValues()
+    val safeDrawing = appStableSafeDrawingWindowInsets().asPaddingValues()
     val floatingBottomBase = maxOf(safeDrawing.calculateBottomPadding(), WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()) +
         readingPlayerOverlayPadding
 
@@ -510,14 +534,14 @@ fun ArticleScreen(
         start = safeDrawing.calculateStartPadding(direction),
         top = maxOf(safeDrawing.calculateTopPadding(), with(density) { topBarState.heightPx.toDp() }),
         end = safeDrawing.calculateEndPadding(direction),
-        bottom = floatingBottomBase + if (isImmersiveMode) 0.dp else with(density) { bottomBarHeightPx.toDp() },
+        bottom = floatingBottomBase + with(density) { bottomBarHeightPx.toDp() },
     )
 
     val floatingInsets = floatingInsets(bottomBarState.visibleHeightPx)
     // 翻页按钮按完整底栏高度避让，底栏自动隐藏时位置保持不变。
     val pageTurnInsets = floatingInsets(bottomBarState.heightPx)
-    val hasNextAnswerButton = isAnswer && preferences.buttonSkipAnswer && !isImmersiveMode
-    val hasListNavigationButton = !legacyWebViewActive && !isImmersiveMode && listFloatingControlsEnabled()
+    val hasNextAnswerButton = isAnswer && preferences.buttonSkipAnswer
+    val hasListNavigationButton = !legacyWebViewActive && listFloatingControlsEnabled()
     val floatingTouchSize = floatingControlTouchSize(rememberFloatingControlScale())
     val navigationBottomGap = if (hasNextAnswerButton) floatingTouchSize + AppDimens.Space8 else 0.dp
     // 右侧进度条结束在默认浮钮槽上方，保留整个滑块的拖动热区。
@@ -526,7 +550,7 @@ fun ArticleScreen(
         hasNextAnswerButton -> floatingTouchSize
         else -> 0.dp
     }
-    val progressBarTopPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp
+    val progressBarTopPadding = appStableSystemBars().asPaddingValues().calculateTopPadding() + 64.dp
     val progressBarBottomPadding = maxOf(
         WindowInsets.systemBars.asPaddingValues().calculateBottomPadding() + 96.dp,
         if (trailingControlsHeight > 0.dp) floatingInsets.calculateBottomPadding() + AppDimens.Space16 + trailingControlsHeight + AppDimens.Space8 else 0.dp,
@@ -618,27 +642,13 @@ fun ArticleScreen(
                     animationSpec = tween(200),
                     label = "skipButtonAlpha",
                 )
-                var fabClickCount by remember(answerNavigationState) { mutableIntStateOf(0) }
-                LaunchedEffect(answerNavigationState, fabClickCount) {
-                    if (fabClickCount > 0) {
-                        delay(350)
-                        if (fabClickCount >= 2) {
-                            isImmersiveMode = !isImmersiveMode
-                        } else {
-                            if (showSkipButton) {
-                                answerNavigationState.navigateToNext()
-                            }
-                        }
-                        fabClickCount = 0
-                    }
-                }
                 val skipButtonVisible by remember { derivedStateOf { skipButtonAlpha > 0f } }
                 if (showReaderFloatingControls && skipButtonVisible) {
                     val miuix = settingSkinIsMiuix()
                     Box(Modifier.matchParentSize().padding(floatingInsets)) {
                         DraggableRefreshButton(
                             modifier = Modifier.graphicsLayer { alpha = skipButtonAlpha * controlsAlpha },
-                            onClick = { fabClickCount++ },
+                            onClick = { if (showSkipButton) answerNavigationState.navigateToNext() },
                             preferenceName = "buttonSkipAnswer",
                             initiallyOnLeft = direction == LayoutDirection.Rtl,
                             shape = if (miuix) CircleShape else null,
@@ -671,10 +681,6 @@ fun ArticleScreen(
             viewModel.summary.request(environment)
         },
     )
-
-    PlatformBackHandler(enabled = isImmersiveMode) {
-        isImmersiveMode = false
-    }
 
     AigcFlagSheet(
         showDialog = panel == ArticlePanel.Marking,
@@ -736,7 +742,6 @@ fun ArticleScreen(
                     AnswerDoubleTapAction.None, AnswerDoubleTapAction.Ask -> Unit
                     AnswerDoubleTapAction.VoteUp -> upVoteFromDoubleTap()
                     AnswerDoubleTapAction.OpenComments -> showComments = true
-                    AnswerDoubleTapAction.ToggleImmersive -> isImmersiveMode = !isImmersiveMode
                     AnswerDoubleTapAction.JumpToTop, AnswerDoubleTapAction.JumpToBottom -> performAnswerDoubleTapAction(action)
                 }
                 userMessages.showMessage(ContentStrings.doubleTapActionSaved(action.label))

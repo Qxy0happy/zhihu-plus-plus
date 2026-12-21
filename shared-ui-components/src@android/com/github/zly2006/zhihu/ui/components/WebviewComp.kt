@@ -45,6 +45,7 @@ import com.github.zly2006.zhihu.platform.androidSettingsStore
 import com.github.zly2006.zhihu.runtime.account.rememberZhihuAccountStore
 import com.github.zly2006.zhihu.theme.LocalAppTheme
 import com.github.zly2006.zhihu.ui.platform.openInSystemBrowser
+import com.github.zly2006.zhihu.ui.platform.rememberImagePreviewOpener
 import com.github.zly2006.zhihu.ui.platform.rememberImageSaver
 import com.github.zly2006.zhihu.ui.platform.rememberImageSharer
 import kotlinx.coroutines.Dispatchers
@@ -64,9 +65,8 @@ fun WebviewComp(
     val accountClient = rememberZhihuAccountStore().client
     val saveImage = rememberImageSaver(accountClient)
     val shareImage = rememberImageSharer(accountClient)
-    val openImage: (String) -> Unit = remember(context, accountClient) {
-        { url -> OpenImageDialog(context, accountClient, url).show() }
-    }
+    val imagePreviewOpener = rememberImagePreviewOpener()
+    val openImage = remember(imagePreviewOpener) { { url: String -> imagePreviewOpener(url) } }
     val darkTheme = LocalAppTheme.current.isDarkTheme
     val currentOnNavigate = rememberUpdatedState(LocalNavigator.current.onNavigate)
     val onNavigate = remember { { destination: NavDestination -> currentOnNavigate.value(destination) } }

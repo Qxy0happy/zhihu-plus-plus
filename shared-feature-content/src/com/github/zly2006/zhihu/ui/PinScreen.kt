@@ -67,9 +67,11 @@ import com.github.zly2006.zhihu.ui.components.PageTurnFab
 import com.github.zly2006.zhihu.ui.components.getShareText
 import com.github.zly2006.zhihu.ui.components.handleShareAction
 import com.github.zly2006.zhihu.ui.components.rememberAppPageTitleBarScrollState
+import com.github.zly2006.zhihu.ui.components.rememberNavEntryOnTop
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.components.rememberShareActionExecutor
 import com.github.zly2006.zhihu.ui.components.settingSkinIsMiuix
+import com.github.zly2006.zhihu.ui.platform.LocalImagePreviewLifecycle
 import com.github.zly2006.zhihu.ui.state.AccountLaunchedEffect
 import com.github.zly2006.zhihu.ui.state.rememberAccountCoroutineScope
 import com.github.zly2006.zhihu.util.raiseForStatus
@@ -136,6 +138,10 @@ fun PinScreen(
     val settings = rememberSettingsStore()
     val readingPreferences = loadReadingPreferences(settings)
     val readingPlaybackSpeed = loadReadingPlaybackSpeed(settings)
+    val hideStatusBarOnScroll by rememberObservedSetting(
+        settings,
+        HIDE_STATUS_BAR_ON_SCROLL_PREFERENCE_KEY,
+    ) { getBoolean(HIDE_STATUS_BAR_ON_SCROLL_PREFERENCE_KEY, DEFAULT_HIDE_STATUS_BAR_ON_SCROLL) }
     val readingPlayer = rememberReadingPlayerController()
     val readingPlayerState = readingPlayer?.state?.value
     val executeShareAction = rememberShareActionExecutor()
@@ -183,6 +189,19 @@ fun PinScreen(
             contentSearch.revealCurrent()
         }
     }
+    val onTop = rememberNavEntryOnTop()
+    val overlayState = rememberReadingStatusBarOverlayState(
+        previewKey = pin.id,
+        pageOverlayOpen = showComments || showShareDialog || showVoters || contentSearch.visible,
+    )
+    HideStatusBarOnScrollEffect(
+        scrollState = scrollState,
+        enabled = hideStatusBarOnScroll,
+        overlayOpen = overlayState.overlayOpen,
+        active = onTop,
+        resetKey = pin.id,
+        thresholdPx = overlayState.thresholdPx,
+    )
     val voters = remember(screenData, pin.id) { VotersPageState("https://www.zhihu.com/api/v4/pins/${pin.id}/upvoters?limit=10&offset=0") }
     val pageTurnActive = pinContent != null && !showComments && !showVoters && !showShareDialog
     val pageTurnTarget = rememberPageTurnTarget(
@@ -316,7 +335,10 @@ fun PinScreen(
                 } else {
                     fallback
                 }
-                CompositionLocalProvider(LocalBringIntoViewSpec provides bringIntoViewSpec) {
+                CompositionLocalProvider(
+                    LocalBringIntoViewSpec provides bringIntoViewSpec,
+                    LocalImagePreviewLifecycle provides overlayState.imagePreviewLifecycle,
+                ) {
                     PinContent(
                         pin = loadedPin,
                         scrollState = scrollState,
@@ -372,29 +394,31 @@ fun PinScreen(
                 }
             }
 
-            PinScreenOverlays(
-                pin = pin,
-                showComments = showComments,
-                isZhPlusAuthorContent = pinContent?.author?.id == DataHolder.ZH_PLUS_AUTHOR_USER_ID,
-                onCommentsDismiss = { showComments = false },
-                showShareDialog = showShareDialog,
-                onShareDismiss = { showShareDialog = false },
-                showVoters = showVoters,
-                likeCount = likeCount,
-                voters = voters.items,
-                votersLoading = voters.loading,
-                votersRefreshing = voters.refreshing,
-                votersError = voters.error,
-                canLoadMoreVoters = voters.canLoadMore,
-                onVotersDismiss = { showVoters = false },
-                onRefreshVoters = { loadMoreVoters(reset = true) },
-                onLoadMoreVoters = { loadMoreVoters() },
-                onRetryVoters = { loadMoreVoters(reset = voters.firstPage) },
-                onNavigateVoter = { person ->
-                    showVoters = false
-                    navigator.onNavigate(person)
-                },
-            )
+            CompositionLocalProvider(LocalImagePreviewLifecycle provides overlayState.imagePreviewLifecycle) {
+                PinScreenOverlays(
+                    pin = pin,
+                    showComments = showComments,
+                    isZhPlusAuthorContent = pinContent?.author?.id == DataHolder.ZH_PLUS_AUTHOR_USER_ID,
+                    onCommentsDismiss = { showComments = false },
+                    showShareDialog = showShareDialog,
+                    onShareDismiss = { showShareDialog = false },
+                    showVoters = showVoters,
+                    likeCount = likeCount,
+                    voters = voters.items,
+                    votersLoading = voters.loading,
+                    votersRefreshing = voters.refreshing,
+                    votersError = voters.error,
+                    canLoadMoreVoters = voters.canLoadMore,
+                    onVotersDismiss = { showVoters = false },
+                    onRefreshVoters = { loadMoreVoters(reset = true) },
+                    onLoadMoreVoters = { loadMoreVoters() },
+                    onRetryVoters = { loadMoreVoters(reset = voters.firstPage) },
+                    onNavigateVoter = { person ->
+                        showVoters = false
+                        navigator.onNavigate(person)
+                    },
+                )
+            }
         }
         Box(Modifier.fillMaxSize().padding(innerPadding)) {
             PageTurnFab(viewportTarget = pageTurnTarget)

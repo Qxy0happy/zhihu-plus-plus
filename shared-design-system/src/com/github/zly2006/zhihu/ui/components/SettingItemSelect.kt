@@ -150,6 +150,7 @@ fun SettingItemSelect(
             bringIntoViewRequester = bringIntoViewRequester,
         )
         Box(modifier = Modifier.align(Alignment.BottomEnd)) {
+            if (expanded && enabled) RegisterOverlayVisibility()
             DropdownMenuPopup(
                 expanded = expanded && enabled,
                 onDismissRequest = { expanded = false },

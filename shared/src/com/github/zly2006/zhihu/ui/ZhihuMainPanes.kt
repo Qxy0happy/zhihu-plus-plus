@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -61,6 +60,7 @@ import com.github.zly2006.zhihu.ui.components.CompactReadingPlayerButton
 import com.github.zly2006.zhihu.ui.components.PageTurnFab
 import com.github.zly2006.zhihu.ui.components.ReadingPlayerBar
 import com.github.zly2006.zhihu.ui.components.ReadingQueueSheet
+import com.github.zly2006.zhihu.ui.components.appStableSafeDrawingPadding
 import com.github.zly2006.zhihu.ui.components.settingSkinIsMiuix
 import com.github.zly2006.zhihu.ui.navigation.AppNavDisplay
 import com.github.zly2006.zhihu.ui.navigation.AppNavHost
@@ -166,7 +166,7 @@ internal fun ZhihuMainDetailPane(
 /** 滚动按钮按实际栏位摆放，只避让所属栏的朗读面板。 */
 @Composable
 internal fun BoxScope.PanePageTurnFab() {
-    Box(Modifier.matchParentSize().safeDrawingPadding().padding(bottom = LocalReadingPlayerOverlayPadding.current)) {
+    Box(Modifier.matchParentSize().appStableSafeDrawingPadding().padding(bottom = LocalReadingPlayerOverlayPadding.current)) {
         PageTurnFab()
     }
 }

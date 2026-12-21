@@ -41,10 +41,6 @@ enum class AnswerDoubleTapAction(
         preferenceValue = "openComments",
         actionLabel = ThemeStrings::doubleTapComments,
     ),
-    ToggleImmersive(
-        preferenceValue = "toggleImmersive",
-        actionLabel = ThemeStrings::doubleTapImmersive,
-    ),
     JumpToTop(
         preferenceValue = "jumpToTop",
         actionLabel = ThemeStrings::doubleTapTop,

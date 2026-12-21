@@ -136,7 +136,7 @@ fun ReadingPageTurnKeyboardScope(enabled: Boolean, content: @Composable () -> Un
                 navHost?.topEntryId == entryId &&
                 enabled &&
                 isAvailable() &&
-                (overlays?.openedOverlayCount ?: 0) == 0 &&
+                overlays?.hasOpenOverlay != true &&
                 textToolbar.status != TextToolbarStatus.Shown
         },
         content = content,

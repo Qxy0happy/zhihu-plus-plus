@@ -40,7 +40,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -111,6 +110,7 @@ import com.github.zly2006.zhihu.ui.components.FeedCard
 import com.github.zly2006.zhihu.ui.components.PaginatedList
 import com.github.zly2006.zhihu.ui.components.ShareDialog
 import com.github.zly2006.zhihu.ui.components.SkeletonLayout
+import com.github.zly2006.zhihu.ui.components.appStableSafeDrawingWindowInsets
 import com.github.zly2006.zhihu.ui.components.getShareText
 import com.github.zly2006.zhihu.ui.components.handleShareAction
 import com.github.zly2006.zhihu.ui.components.pageTurnViewportWithGuide
@@ -195,11 +195,11 @@ fun TopicScreen(topic: Topic) {
         modifier = Modifier.testTag(TOPIC_SCREEN_TAG),
         topBar = {
             val collapsed = headerState.heightOffset < headerState.heightOffsetLimit / 2f
-            val bottomInset = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding()
+            val bottomInset = appStableSafeDrawingWindowInsets().asPaddingValues().calculateBottomPadding()
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
+                    .windowInsetsPadding(appStableSafeDrawingWindowInsets().only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
                 contentAlignment = Alignment.TopCenter,
             ) {
                 val availableHeight = (maxHeight - bottomInset).coerceAtLeast(0.dp)
@@ -282,7 +282,15 @@ fun TopicScreen(topic: Topic) {
                             onFollowingChange = { following ->
                                 scope.launch {
                                     viewModel.setFollowing(environment, following).onFailure {
-                                        messages.showShortMessage(if (following) ContentStrings.followFailed(it.message) else ContentStrings.unfollowFailed(it.message))
+                                        messages.showShortMessage(
+                                            if (following) {
+                                                ContentStrings.followFailed(it.message)
+                                            } else {
+                                                ContentStrings.unfollowFailed(
+                                                    it.message,
+                                                )
+                                            },
+                                        )
                                     }
                                 }
                             },

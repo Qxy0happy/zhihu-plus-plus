@@ -45,6 +45,8 @@ import com.github.zly2006.zhihu.runtime.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.ui.ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.ARTICLE_USE_WEBVIEW_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.AnswerDoubleTapAction
+import com.github.zly2006.zhihu.ui.DEFAULT_HIDE_STATUS_BAR_ON_SCROLL
+import com.github.zly2006.zhihu.ui.HIDE_STATUS_BAR_ON_SCROLL_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.components.ANSWER_SWITCH_SENSITIVITY_PREFERENCE_KEY
 import com.github.zly2006.zhihu.ui.components.AppDialog
 import com.github.zly2006.zhihu.ui.components.AppDimens
@@ -94,6 +96,7 @@ val READING_LAYOUT_SETTINGS_KEYS: Set<String> = setOf(
     "pinAnswerDate",
     "buttonSkipAnswer",
     "autoHideSkipAnswerButton",
+    HIDE_STATUS_BAR_ON_SCROLL_PREFERENCE_KEY,
     ANSWER_SWITCH_MODE_PREFERENCE_KEY,
     ANSWER_SWITCH_SENSITIVITY_PREFERENCE_KEY,
     ANSWER_DOUBLE_TAP_ACTION_PREFERENCE_KEY,
@@ -285,6 +288,19 @@ fun ReadingSettingsScreen(
                 checked = autoHideArticleBottomBar,
                 onCheckedChange = { autoHideArticleBottomBar = it },
                 settingKey = "autoHideArticleBottomBar",
+            )
+
+            var hideStatusBarOnScroll by rememberSetting(
+                settings,
+                HIDE_STATUS_BAR_ON_SCROLL_PREFERENCE_KEY,
+                DEFAULT_HIDE_STATUS_BAR_ON_SCROLL,
+            )
+            SettingItemWithSwitch(
+                title = { Text(SettingsStrings.hideStatusBarOnScroll) },
+                description = { Text(SettingsStrings.hideStatusBarOnScrollDescription) },
+                checked = hideStatusBarOnScroll,
+                onCheckedChange = { hideStatusBarOnScroll = it },
+                settingKey = HIDE_STATUS_BAR_ON_SCROLL_PREFERENCE_KEY,
             )
 
             var pinAnswerDate by rememberSetting(settings, "pinAnswerDate", false)

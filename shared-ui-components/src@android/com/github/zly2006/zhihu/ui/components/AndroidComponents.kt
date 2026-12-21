@@ -71,19 +71,16 @@ internal actual val hrmSelectionToolbarPopupProperties = PopupProperties(
     dismissOnClickOutside = false,
 )
 
+/** 默认对话框主题是浮动窗口，只排在应用内容区内，隐藏系统栏后仍留出栏位；非浮动主题才能铺满整屏。 */
+
 class OpenImageDialog(
     context: Context,
     accountClient: ZhihuAccountClient,
     urls: List<String>,
     initialIndex: Int = 0,
+    private val onOpened: (() -> Unit)? = null,
+    private val onClosed: (() -> Unit)? = null,
 ) : ComponentDialog(context, android.R.style.Theme_DeviceDefault_NoActionBar) {
-    // 默认对话框主题是浮动窗口，只排在应用内容区内，隐藏系统栏后仍留出栏位；非浮动主题才能铺满整屏。
-    constructor(
-        context: Context,
-        accountClient: ZhihuAccountClient,
-        url: String,
-    ) : this(context, accountClient, listOf(url), 0)
-
     private val imageUrls = urls
         .filter { it.isNotBlank() && !it.startsWith("data") }
         .distinct()
@@ -91,10 +88,12 @@ class OpenImageDialog(
     private val initialPage = initialIndex.coerceIn(0, imageUrls.lastIndex)
     private var systemBarsHidden = false
     private var dismissPosted = false
+    private var closedNotified = false
 
     init {
         requestWindowFeature(Window.FEATURE_NO_TITLE)
         setCanceledOnTouchOutside(true)
+        setOnDismissListener { notifyClosed() }
         setContentView(
             // 使用 Dialog 的主题 Context，避免主题的系统栏副作用触及宿主 Activity。
             ComposeView(this.context).apply {
@@ -127,6 +126,11 @@ class OpenImageDialog(
                 }
             },
         )
+    }
+
+    override fun show() {
+        super.show()
+        onOpened?.invoke()
     }
 
     @Suppress("DEPRECATION")
@@ -170,8 +174,16 @@ class OpenImageDialog(
         systemBarsHidden = true
     }
 
+    private fun notifyClosed() {
+        if (!closedNotified) {
+            closedNotified = true
+            onClosed?.invoke()
+        }
+    }
+
     override fun dismiss() {
         if (dismissPosted) return
+        notifyClosed()
         val window = window
         if (!systemBarsHidden || window == null) {
             super.dismiss()
