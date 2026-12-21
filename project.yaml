@@ -5,6 +5,7 @@ modules:
   - shared-domain
   - shared-editor
   - shared-export
+  - shared-feature-comments
   - shared-feature-content
   - shared-feature-feed
   - shared-local-db
