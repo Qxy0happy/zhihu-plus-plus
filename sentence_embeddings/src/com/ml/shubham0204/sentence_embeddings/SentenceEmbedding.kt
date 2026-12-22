@@ -20,50 +20,39 @@
 
 package com.ml.shubham0204.sentence_embeddings
 
-import ai.onnxruntime.OnnxTensor
-import ai.onnxruntime.OrtEnvironment
-import ai.onnxruntime.OrtSession
-import ai.onnxruntime.providers.NNAPIFlags
+import android.content.Context
 import android.util.Log
+import com.google.ai.edge.litert.Accelerator
+import com.google.ai.edge.litert.CompiledModel
+import com.google.ai.edge.litert.Environment
+import com.google.ai.edge.litert.TensorBuffer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.nio.LongBuffer
-import java.util.EnumSet
-import kotlin.math.max
-import kotlin.math.sqrt
 
 class SentenceEmbedding {
     private lateinit var hfTokenizer: HFTokenizer
-    private lateinit var ortEnvironment: OrtEnvironment
-    private lateinit var ortSession: OrtSession
-    private var useTokenTypeIds: Boolean = false
-    private var normalizeEmbedding: Boolean = false
+    private lateinit var environment: Environment
+    private lateinit var model: CompiledModel
+    private var inputBuffers: List<TensorBuffer> = emptyList()
+    private var outputBuffers: List<TensorBuffer> = emptyList()
     private var closed = false
 
     val isModelReady: Boolean
-        get() = !closed && this::ortSession.isInitialized && this::hfTokenizer.isInitialized
+        get() = !closed && this::model.isInitialized && this::hfTokenizer.isInitialized
 
     suspend fun init(
+        context: Context,
         modelFilepath: String,
         tokenizerBytes: ByteArray,
-        useTokenTypeIds: Boolean,
-        useFP16: Boolean = false,
-        useXNNPack: Boolean = false,
-        normalizeEmbeddings: Boolean,
     ) = withContext(Dispatchers.IO) {
         hfTokenizer = HFTokenizer(tokenizerBytes)
         try {
-            ortEnvironment = OrtEnvironment.getEnvironment()
-            ortEnvironment.setTelemetry(false)
-            OrtSession.SessionOptions().use { options ->
-                if (useFP16) options.addNnapi(EnumSet.of(NNAPIFlags.USE_FP16, NNAPIFlags.CPU_DISABLED))
-                if (useXNNPack) options.addXnnpack(mapOf("intra_op_num_threads" to "2"))
-                ortSession = ortEnvironment.createSession(modelFilepath, options)
-            }
-            this@SentenceEmbedding.useTokenTypeIds = useTokenTypeIds
-            this@SentenceEmbedding.normalizeEmbedding = normalizeEmbeddings
-            Log.d(SentenceEmbedding::class.simpleName, "Input Names: ${ortSession.inputNames}")
-            Log.d(SentenceEmbedding::class.simpleName, "Output Names: ${ortSession.outputNames}")
+            environment = Environment.create(context)
+            model = createModel(modelFilepath)
+            inputBuffers = model.createInputBuffers()
+            outputBuffers = model.createOutputBuffers()
+            check(inputBuffers.size == INPUT_COUNT) { "Expected $INPUT_COUNT model inputs" }
+            check(outputBuffers.size == OUTPUT_COUNT) { "Expected $OUTPUT_COUNT model output" }
         } catch (error: Throwable) {
             try {
                 close()
@@ -74,74 +63,80 @@ class SentenceEmbedding {
         }
     }
 
+    private fun createModel(modelFilepath: String): CompiledModel {
+        val gpuAvailable = runCatching {
+            environment.getAvailableAccelerators().contains(Accelerator.GPU)
+        }.getOrDefault(false)
+        if (gpuAvailable) {
+            try {
+                return CompiledModel.create(
+                    modelFilepath,
+                    CompiledModel.Options(Accelerator.GPU, Accelerator.CPU),
+                    environment,
+                )
+            } catch (error: Exception) {
+                Log.w(TAG, "LiteRT GPU initialization failed; falling back to CPU", error)
+            }
+        }
+        return CompiledModel.create(modelFilepath, CompiledModel.Options(Accelerator.CPU), environment)
+    }
+
     suspend fun encode(sentence: String): FloatArray =
         withContext(Dispatchers.IO) {
             check(isModelReady) { "Sentence embedding model is not ready" }
-            val result = hfTokenizer.tokenize(sentence)
-            val inputTensorMap = mutableMapOf<String, OnnxTensor>()
-            try {
-                inputTensorMap["input_ids"] = OnnxTensor.createTensor(
-                    ortEnvironment,
-                    LongBuffer.wrap(result.ids),
-                    longArrayOf(1, result.ids.size.toLong()),
-                )
-                inputTensorMap["attention_mask"] = OnnxTensor.createTensor(
-                    ortEnvironment,
-                    LongBuffer.wrap(result.attentionMask),
-                    longArrayOf(1, result.attentionMask.size.toLong()),
-                )
-                if (useTokenTypeIds) {
-                    inputTensorMap["token_type_ids"] = OnnxTensor.createTensor(
-                        ortEnvironment,
-                        LongBuffer.wrap(result.tokenTypeIds),
-                        longArrayOf(1, result.tokenTypeIds.size.toLong()),
-                    )
-                }
-                ortSession.run(inputTensorMap).use { outputs ->
-                    val tokenEmbeddings3D = outputs.get(0).value as Array<*>
-                    val pooledEmbedding = meanPooling(tokenEmbeddings3D[0] as Array<*>, result.attentionMask)
-                    if (normalizeEmbedding) normalize(pooledEmbedding) else pooledEmbedding
-                }
-            } finally {
-                inputTensorMap.values.forEach(OnnxTensor::close)
+            val tokenized = hfTokenizer.tokenize(sentence)
+            val ids = IntArray(SEQ_LEN)
+            val attentionMask = IntArray(SEQ_LEN)
+            val tokenTypeIds = IntArray(SEQ_LEN)
+            val copyIdsLength = minOf(tokenized.ids.size, SEQ_LEN)
+            for (index in 0 until copyIdsLength) {
+                ids[index] = tokenized.ids[index].toInt()
             }
+            if (tokenized.ids.size > SEQ_LEN) {
+                ids[SEQ_LEN - 1] = SEP_TOKEN_ID
+                attentionMask.fill(1)
+            } else {
+                for (index in 0 until copyIdsLength) {
+                    attentionMask[index] = tokenized.attentionMask[index].toInt()
+                }
+            }
+            val copyTypeLength = minOf(tokenized.tokenTypeIds.size, SEQ_LEN)
+            for (index in 0 until copyTypeLength) {
+                tokenTypeIds[index] = tokenized.tokenTypeIds[index].toInt()
+            }
+            inputBuffers[0].writeInt(ids)
+            inputBuffers[1].writeInt(attentionMask)
+            inputBuffers[2].writeInt(tokenTypeIds)
+            model.run(inputBuffers, outputBuffers)
+            outputBuffers[0].readFloat()
         }
-
-    private fun meanPooling(
-        tokenEmbeddings: Array<*>,
-        attentionMask: LongArray,
-    ): FloatArray {
-        var pooledEmbeddings = FloatArray((tokenEmbeddings[0] as FloatArray).size) { 0f }
-        var validTokenCount = 0
-
-        tokenEmbeddings
-            .filterIndexed { index, _ -> attentionMask[index] == 1L }
-            .forEach { token ->
-                validTokenCount++
-                (token as FloatArray).forEachIndexed { j, value ->
-                    pooledEmbeddings[j] += value
-                }
-            }
-
-        val divisor = max(validTokenCount, 1)
-        pooledEmbeddings = pooledEmbeddings.map { it / divisor }.toFloatArray()
-
-        return pooledEmbeddings
-    }
-
-    private fun normalize(embeddings: FloatArray): FloatArray {
-        val norm = sqrt(embeddings.sumOf { it * it.toDouble() }).toFloat()
-        return embeddings.map { it / norm }.toFloatArray()
-    }
 
     @Synchronized
     fun close() {
         if (closed) return
         closed = true
         try {
-            if (this::ortSession.isInitialized) ortSession.close()
+            inputBuffers.forEach { buffer -> closeQuietly { buffer.close() } }
+            outputBuffers.forEach { buffer -> closeQuietly { buffer.close() } }
+            if (this::model.isInitialized) closeQuietly { model.close() }
+            if (this::environment.isInitialized) closeQuietly { environment.close() }
         } finally {
             if (this::hfTokenizer.isInitialized) hfTokenizer.close()
         }
+    }
+
+    private inline fun closeQuietly(action: () -> Unit) {
+        try {
+            action()
+        } catch (_: Exception) {
+        }
+    }
+
+    private companion object {
+        const val TAG = "SentenceEmbedding"
+        const val SEQ_LEN = 512
+        const val INPUT_COUNT = 3
+        const val OUTPUT_COUNT = 1
+        const val SEP_TOKEN_ID = 102
     }
 }

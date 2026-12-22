@@ -17,6 +17,8 @@ settings:
       minorApiLevel: 2
     minSdk: 27
     targetSdk: 35
+    abiFilters:
+      - arm64-v8a
     versionCode: 754
     versionName: 0.34.0
     signing:

@@ -30,7 +30,7 @@ runs:
         override: true
     - name: Add Android Rust targets
       shell: bash
-      run: rustup target add aarch64-linux-android x86_64-linux-android
+      run: rustup target add aarch64-linux-android
     - name: Fetch Rust dependencies
       shell: bash
       run: |

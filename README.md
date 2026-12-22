@@ -48,7 +48,7 @@ Zhihu++ 独创的本地推荐算法把内容推荐完全放在本地进行，独
 
 > **关于 Lite 版**
 >
-> Lite 版已停止提供，新版本只发布 Full APK。Full 版包含 ONNX 运行时，可在端侧离线推理，支持基于 LLM embedding 的智能内容过滤（功能仍在持续演进）。
+> Lite 版已停止提供，新版本只发布 Full APK。Full 版使用 LiteRT 在端侧执行离线推理，支持基于 LLM embedding 的智能内容过滤（功能仍在持续演进）。
 >
 > 应用可在外观设置中切换 Material 3 Expressive 与 Miuix 皮肤。
 

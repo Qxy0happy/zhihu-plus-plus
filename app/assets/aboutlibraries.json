@@ -2917,10 +2917,126 @@
       "funding": []
     },
     {
+      "uniqueId": "com.google.ai.edge.litert:litert",
+      "artifactVersion": "2.5.0",
+      "name": "LiteRT Android Implementation",
+      "description": "The LiteRT Android Implementation in Kotlin.",
+      "website": "https://ai.google.dev/edge/litert",
+      "developers": [
+        {
+          "name": "The MediaPipe Authors"
+        }
+      ],
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "funding": []
+    },
+    {
+      "uniqueId": "com.google.ai.edge.litert:litert-api",
+      "artifactVersion": "2.5.0",
+      "name": "LiteRT Android API",
+      "description": "The LiteRT Android API in Kotlin.",
+      "website": "https://ai.google.dev/edge/litert",
+      "developers": [
+        {
+          "name": "The MediaPipe Authors"
+        }
+      ],
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "funding": []
+    },
+    {
+      "uniqueId": "com.google.ai.edge.litert:litert-gpu",
+      "artifactVersion": "2.5.0",
+      "name": "LiteRT Android GPU Accelerator",
+      "description": "LiteRT GPU Accelerator (OpenCL/OpenGL) for Android",
+      "website": "https://ai.google.dev/edge/litert",
+      "developers": [
+        {
+          "name": "The MediaPipe Authors"
+        }
+      ],
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "funding": []
+    },
+    {
+      "uniqueId": "com.google.errorprone:error_prone_annotations",
+      "artifactVersion": "2.41.0",
+      "name": "error-prone annotations",
+      "description": "Error Prone is a static analysis tool for Java that catches common programming mistakes at compile-time.",
+      "website": "https://errorprone.info/error_prone_annotations",
+      "developers": [
+        {
+          "name": "Eddie Aftandilian"
+        }
+      ],
+      "organization": {
+        "name": "Google LLC",
+        "url": "https://www.google.com"
+      },
+      "scm": {
+        "connection": "scm:git:https://github.com/google/error-prone.git/error_prone_annotations",
+        "developerConnection": "scm:git:git@github.com:google/error-prone.git/error_prone_annotations",
+        "url": "https://github.com/google/error-prone/error_prone_annotations"
+      },
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "funding": []
+    },
+    {
+      "uniqueId": "com.google.guava:failureaccess",
+      "artifactVersion": "1.0.3",
+      "name": "Guava InternalFutureFailureAccess and InternalFutures",
+      "description": "Contains\n    com.google.common.util.concurrent.internal.InternalFutureFailureAccess and\n    InternalFutures. Most users will never need to use this artifact. Its\n    classes are conceptually a part of Guava, but they're in this separate\n    artifact so that Android libraries can use them without pulling in all of\n    Guava (just as they can use ListenableFuture by depending on the\n    listenablefuture artifact).",
+      "website": "https://github.com/google/guava/failureaccess",
+      "developers": [
+        {
+          "name": "Kevin Bourrillion",
+          "organisationUrl": "http://www.google.com"
+        }
+      ],
+      "scm": {
+        "connection": "scm:git:https://github.com/google/guava.git/failureaccess",
+        "developerConnection": "scm:git:git@github.com:google/guava.git/failureaccess",
+        "url": "https://github.com/google/guava/failureaccess"
+      },
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "funding": []
+    },
+    {
+      "uniqueId": "com.google.guava:guava",
+      "artifactVersion": "33.5.0-android",
+      "name": "Guava: Google Core Libraries for Java",
+      "description": "Guava is a suite of core and expanded libraries that include\n    utility classes, Google's collections, I/O classes, and\n    much more.",
+      "website": "https://github.com/google/guava",
+      "developers": [
+        {
+          "name": "Chris Povirk"
+        }
+      ],
+      "scm": {
+        "connection": "scm:git:https://github.com/google/guava.git/guava",
+        "developerConnection": "scm:git:git@github.com:google/guava.git/guava",
+        "url": "https://github.com/google/guava/guava"
+      },
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "funding": []
+    },
+    {
       "uniqueId": "com.google.guava:listenablefuture",
-      "artifactVersion": "1.0",
+      "artifactVersion": "9999.0-empty-to-avoid-conflict-with-guava",
       "name": "Guava ListenableFuture only",
-      "description": "Contains Guava's com.google.common.util.concurrent.ListenableFuture class,\n    without any of its other classes -- but is also available in a second\n    \"version\" that omits the class to avoid conflicts with the copy in Guava\n    itself. The idea is:\n\n    - If users want only ListenableFuture, they depend on listenablefuture-1.0.\n\n    - If users want all of Guava, they depend on guava, which, as of Guava\n    27.0, depends on\n    listenablefuture-9999.0-empty-to-avoid-conflict-with-guava. The 9999.0-...\n    version number is enough for some build systems (notably, Gradle) to select\n    that empty artifact over the \"real\" listenablefuture-1.0 -- avoiding a\n    conflict with the copy of ListenableFuture in guava itself. If users are\n    using an older version of Guava or a build system other than Gradle, they\n    may see class conflicts. If so, they can solve them by manually excluding\n    the listenablefuture artifact or manually forcing their build systems to\n    use 9999.0-....",
+      "description": "An empty artifact that Guava depends on to signal that it is providing\n    ListenableFuture -- but is also available in a second \"version\" that\n    contains com.google.common.util.concurrent.ListenableFuture class, without\n    any other Guava classes. The idea is:\n\n    - If users want only ListenableFuture, they depend on listenablefuture-1.0.\n\n    - If users want all of Guava, they depend on guava, which, as of Guava\n    27.0, depends on\n    listenablefuture-9999.0-empty-to-avoid-conflict-with-guava. The 9999.0-...\n    version number is enough for some build systems (notably, Gradle) to select\n    that empty artifact over the \"real\" listenablefuture-1.0 -- avoiding a\n    conflict with the copy of ListenableFuture in guava itself. If users are\n    using an older version of Guava or a build system other than Gradle, they\n    may see class conflicts. If so, they can solve them by manually excluding\n    the listenablefuture artifact or manually forcing their build systems to\n    use 9999.0-....",
       "website": "https://github.com/google/guava/listenablefuture",
       "developers": [
         {
@@ -2932,6 +3048,28 @@
         "connection": "scm:git:https://github.com/google/guava.git/listenablefuture",
         "developerConnection": "scm:git:git@github.com:google/guava.git/listenablefuture",
         "url": "https://github.com/google/guava/listenablefuture"
+      },
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "funding": []
+    },
+    {
+      "uniqueId": "com.google.j2objc:j2objc-annotations",
+      "artifactVersion": "3.1",
+      "name": "J2ObjC Annotations",
+      "description": "A set of annotations that provide additional information to the J2ObjC\n    translator to modify the result of translation.",
+      "website": "https://github.com/google/j2objc/",
+      "developers": [
+        {
+          "name": "Tom Ball",
+          "organisationUrl": "https://www.google.com"
+        }
+      ],
+      "scm": {
+        "connection": "scm:git:git://github.com/google/j2objc.git",
+        "developerConnection": "scm:git:ssh://git@github.com/google/j2objc.git",
+        "url": "http://github.com/google/j2objc"
       },
       "licenses": [
         "Apache-2.0"
@@ -3069,31 +3207,6 @@
       "licenses": [
         "MIT",
         "Apache-2.0"
-      ],
-      "funding": []
-    },
-    {
-      "uniqueId": "com.microsoft.onnxruntime:onnxruntime-android",
-      "artifactVersion": "1.32.0",
-      "name": "onnx-runtime",
-      "description": "ONNX Runtime is a performance-focused inference engine for ONNX (Open Neural Network Exchange) models. This package contains the Android (aar) build of ONNX Runtime. It includes support for all types and operators, for ONNX format models. All standard ONNX models can be executed with this package.",
-      "website": "https://microsoft.github.io/onnxruntime/",
-      "developers": [
-        {
-          "name": "ONNX Runtime"
-        }
-      ],
-      "organization": {
-        "name": "Microsoft",
-        "url": "http://www.microsoft.com"
-      },
-      "scm": {
-        "connection": "scm:git:git://github.com:microsoft/onnxruntime.git",
-        "developerConnection": "scm:git:ssh://github.com/microsoft/onnxruntime.git",
-        "url": "http://github.com/microsoft/onnxruntime"
-      },
-      "licenses": [
-        "MIT"
       ],
       "funding": []
     },
@@ -4928,6 +5041,26 @@
       "uniqueId": "org.jetbrains.kotlinx:kotlinx-coroutines-core",
       "artifactVersion": "1.11.0",
       "name": "kotlinx-coroutines-core",
+      "description": "Coroutines support libraries for Kotlin",
+      "website": "https://github.com/Kotlin/kotlinx.coroutines",
+      "developers": [
+        {
+          "name": "JetBrains Team",
+          "organisationUrl": "https://www.jetbrains.com"
+        }
+      ],
+      "scm": {
+        "url": "https://github.com/Kotlin/kotlinx.coroutines"
+      },
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "funding": []
+    },
+    {
+      "uniqueId": "org.jetbrains.kotlinx:kotlinx-coroutines-guava",
+      "artifactVersion": "1.11.0",
+      "name": "kotlinx-coroutines-guava",
       "description": "Coroutines support libraries for Kotlin",
       "website": "https://github.com/Kotlin/kotlinx.coroutines",
       "developers": [

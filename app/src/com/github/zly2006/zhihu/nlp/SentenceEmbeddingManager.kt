@@ -28,11 +28,22 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.io.File
 
 @SuppressLint("StaticFieldLeak")
 object SentenceEmbeddingManager {
-    private const val MODEL_URL = "https://huggingface.co/shibing624/text2vec-base-chinese/resolve/main/onnx/model_O4.onnx"
-    private const val TOKENIZER_URL = "https://huggingface.co/shibing624/text2vec-base-chinese/resolve/main/onnx/tokenizer.json"
+    private const val MODEL_FILE_NAME = "text2vec-base-chinese-fp16w-512.tflite"
+    private const val TOKENIZER_FILE_NAME = "tokenizer.json"
+    private const val MODEL_URL =
+        "https://huggingface.co/qxy0universe/text2vec-base-chinese-lite-rt/resolve/" +
+            "0f5b5545f8c7c438bd1d9467bc9addcaf2701b0e/$MODEL_FILE_NAME"
+    private const val TOKENIZER_URL =
+        "https://huggingface.co/shibing624/text2vec-base-chinese/resolve/" +
+            "8acc1289891d75f6b665ad623359798b55f86adb/onnx/$TOKENIZER_FILE_NAME"
+    private const val MODEL_BYTES = 204_931_408L
+    private const val MODEL_SHA256 = "ab9cabf063d12f3dd59559edc0c99c413e2b77bb0575822ed7d0d9807d2a716a"
+    private const val TOKENIZER_BYTES = 439_124L
+    private const val TOKENIZER_SHA256 = "7dfbf1966ebf99d471c3796e9b457329d2b2182b817e144f1e904b957745c839"
 
     private val mutex = Mutex()
     private val _state = MutableStateFlow<ModelState>(ModelState.Uninitialized)
@@ -62,8 +73,18 @@ object SentenceEmbeddingManager {
                     resolvedContext,
                     "text2vec-base-chinese",
                     listOf(
-                        ModelManager.RemoteFile(MODEL_URL, "model_O4.onnx"),
-                        ModelManager.RemoteFile(TOKENIZER_URL, "tokenizer.json"),
+                        ModelManager.RemoteFile(
+                            MODEL_URL,
+                            MODEL_FILE_NAME,
+                            MODEL_BYTES,
+                            MODEL_SHA256,
+                        ),
+                        ModelManager.RemoteFile(
+                            TOKENIZER_URL,
+                            TOKENIZER_FILE_NAME,
+                            TOKENIZER_BYTES,
+                            TOKENIZER_SHA256,
+                        ),
                     ),
                 ) { progress ->
                     _state.value = ModelState.Downloading(progress)
@@ -71,19 +92,22 @@ object SentenceEmbeddingManager {
 
                 _state.value = ModelState.Loading
 
-                val modelFile = downloadedFiles["model_O4.onnx"] ?: throw DisplayFailure("Model file not found") {
-                    AndroidNlpStrings.requiredModelFileMissing("model_O4.onnx")
+                val modelFile = downloadedFiles[MODEL_FILE_NAME] ?: throw DisplayFailure("Model file not found") {
+                    AndroidNlpStrings.requiredModelFileMissing(MODEL_FILE_NAME)
                 }
-                val tokenizerFile = downloadedFiles["tokenizer.json"] ?: throw DisplayFailure("Tokenizer file not found") {
-                    AndroidNlpStrings.requiredModelFileMissing("tokenizer.json")
+                val tokenizerFile = downloadedFiles[TOKENIZER_FILE_NAME] ?: throw DisplayFailure("Tokenizer file not found") {
+                    AndroidNlpStrings.requiredModelFileMissing(TOKENIZER_FILE_NAME)
                 }
 
                 model.init(
+                    context = resolvedContext,
                     modelFilepath = modelFile.absolutePath,
                     tokenizerBytes = tokenizerFile.readBytes(),
-                    useTokenTypeIds = true,
-                    normalizeEmbeddings = true,
                 )
+                modelFile.parentFile?.let { directory ->
+                    File(directory, "model_O4.onnx").delete()
+                    File(directory, "model_O4.onnx.tmp").delete()
+                }
                 embedding = model
                 _state.value = ModelState.Ready
                 model

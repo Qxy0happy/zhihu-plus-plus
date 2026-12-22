@@ -48,6 +48,8 @@ object ModelManager {
     data class RemoteFile(
         val url: String,
         val localFileName: String,
+        val expectedBytes: Long? = null,
+        val expectedSha256: String? = null,
     )
 
     suspend fun downloadModel(
@@ -76,11 +78,31 @@ object ModelManager {
                 val remoteSize = head.contentLength() ?: 0L
                 val storedSize = metadataPrefs.getLong(storedMetadataKey(modelId, file.localFileName, "size"), -1L)
                 val storedSha256 = metadataPrefs.getString(storedMetadataKey(modelId, file.localFileName, "sha256"), null)
+                val expectedSize = file.expectedBytes
+                val expectedSha256 = file.expectedSha256
 
+                if (expectedSize != null && remoteSize > 0L && remoteSize != expectedSize) {
+                    throw DisplayFailure(
+                        "Remote file size mismatch for ${file.localFileName}: expected=$expectedSize, actual=$remoteSize",
+                    ) {
+                        AndroidNlpStrings.downloadSizeMismatch(file.localFileName, expectedSize, remoteSize)
+                    }
+                }
+
+                val requiredSize = when {
+                    expectedSize != null -> expectedSize
+                    remoteSize > 0L -> remoteSize
+                    else -> null
+                }
+                val requiredSha256 = expectedSha256 ?: storedSha256
                 val needsRedownload =
                     if (destFile.exists()) {
                         val localSize = destFile.length()
-                        val sizeMatches = localSize == storedSize && localSize == remoteSize
+                        val sizeMatches = if (requiredSize != null) {
+                            localSize == requiredSize
+                        } else {
+                            localSize == storedSize
+                        }
 
                         if (!sizeMatches) {
                             Log.w(
@@ -88,13 +110,13 @@ object ModelManager {
                                 "File ${file.localFileName} size mismatch (local=$localSize, stored=$storedSize, remote=$remoteSize)",
                             )
                             true
-                        } else if (storedSha256 != null) {
+                        } else if (requiredSha256 != null) {
                             val localSha256 = calculateSha256(destFile)
-                            if (localSha256 != storedSha256) {
+                            if (localSha256 != requiredSha256) {
                                 Log.w(TAG, "File ${file.localFileName} SHA256 mismatch")
                                 true
                             } else {
-                                remoteEtag == null || storedEtag != remoteEtag
+                                expectedSha256 == null && (remoteEtag == null || storedEtag != remoteEtag)
                             }
                         } else {
                             remoteEtag == null || storedEtag != remoteEtag
@@ -110,13 +132,23 @@ object ModelManager {
                     Log.d(TAG, "File ${file.localFileName} needs download (local ETag=$storedEtag, remote=$remoteEtag).")
                     filesToDownload.add(file)
                     fileSizes[file.url] = remoteSize
-                    totalBytesToDownload += remoteSize
+                    totalBytesToDownload += expectedSize ?: remoteSize
                 }
+            } catch (e: DisplayFailure) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to check update for ${file.url}", e)
                 if (destFile.exists()) {
                     val storedSize = metadataPrefs.getLong(storedMetadataKey(modelId, file.localFileName, "size"), -1L)
-                    if (storedSize > 0 && destFile.length() == storedSize) {
+                    val localSize = destFile.length()
+                    val sizeMatches = if (file.expectedBytes != null) {
+                        localSize == file.expectedBytes
+                    } else {
+                        storedSize > 0 && localSize == storedSize
+                    }
+                    val shaMatches = file.expectedSha256 == null ||
+                        (sizeMatches && calculateSha256(destFile) == file.expectedSha256)
+                    if (sizeMatches && shaMatches) {
                         Log.w(TAG, "Using existing file ${file.localFileName} (network check failed)")
                         result[file.localFileName] = destFile
                     } else {
@@ -164,7 +196,7 @@ object ModelManager {
                         output.close()
                     }
 
-                    val expectedSize = fileSizes[file.url] ?: 0L
+                    val expectedSize = file.expectedBytes ?: fileSizes[file.url] ?: 0L
                     val actualSize = tempFile.length()
                     if (expectedSize > 0 && actualSize != expectedSize) {
                         tempFile.delete()
@@ -176,6 +208,15 @@ object ModelManager {
                     }
 
                     val sha256 = calculateSha256(tempFile)
+                    val expectedSha256 = file.expectedSha256
+                    if (expectedSha256 != null && sha256 != expectedSha256) {
+                        tempFile.delete()
+                        throw DisplayFailure(
+                            "Downloaded file SHA256 mismatch for ${file.localFileName}: expected=$expectedSha256, actual=$sha256",
+                        ) {
+                            AndroidNlpStrings.downloadHashMismatch(file.localFileName, expectedSha256, sha256)
+                        }
+                    }
                     metadataPrefs.edit {
                         putString(storedMetadataKey(modelId, file.localFileName, "sha256"), sha256)
                         httpResponse.etag()?.let { etag ->

@@ -12,5 +12,4 @@ JNI 接口从 `tokenizer.json` 的字节创建 tokenizer，对输入文本分词
 
 ```bash
 cargo build --manifest-path rs-hf-tokenizer/Cargo.toml --release --target aarch64-linux-android
-cargo build --manifest-path rs-hf-tokenizer/Cargo.toml --release --target x86_64-linux-android
 ```

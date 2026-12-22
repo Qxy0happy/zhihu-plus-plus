@@ -17,7 +17,7 @@
 """Generate the Android AboutLibraries manifest from Toolchain dependency data.
 
 The dependency graph comes from `kotlin show dependencies`, Maven metadata from
-the Toolchain Maven cache, and the Full native notices from `android_full_licenses.py`.
+the Toolchain Maven cache (falling back to Maven Central for missing parent POMs), and the Full native notices from `android_full_licenses.py`.
 """
 
 import argparse
@@ -27,6 +27,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import urllib.request
 import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
@@ -255,6 +256,8 @@ def clean_value(value: str | None) -> str | None:
 class PomResolver:
     def __init__(self, m2_cache: Path):
         self.m2_cache = m2_cache
+        self.download_cache = tempfile.TemporaryDirectory(prefix="android-license-poms-")
+        self.download_dir = Path(self.download_cache.name)
         self.raw_cache: dict[Path, dict] = {}
         self.effective_cache: dict[tuple[str, str, str], dict | None] = {}
         self.loading: set[tuple[str, str, str]] = set()
@@ -266,12 +269,27 @@ class PomResolver:
             print(f"warning: {message}", file=sys.stderr)
 
     def find_pom(self, group: str, artifact: str, version: str) -> Path | None:
-        toolchain_path = (
-            self.m2_cache / group.replace(".", "/") / artifact / version / f"{artifact}-{version}.pom"
-        )
+        relative = f"{group.replace('.', '/')}/{artifact}/{version}/{artifact}-{version}.pom"
+        toolchain_path = self.m2_cache / relative
         if toolchain_path.is_file():
             return toolchain_path
-        return None
+        if not all(re.fullmatch(r"[A-Za-z0-9_.+-]+", part) for part in (group, artifact, version)):
+            return None
+        downloaded_path = self.download_dir / relative
+        if downloaded_path.is_file():
+            return downloaded_path
+        url = f"https://repo1.maven.org/maven2/{relative}"
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent": "zhihu-plus-plus-license-generator"})
+            with urllib.request.urlopen(request, timeout=30) as response:
+                data = response.read(5_000_001)
+            if len(data) > 5_000_000:
+                return None
+            downloaded_path.parent.mkdir(parents=True, exist_ok=True)
+            downloaded_path.write_bytes(data)
+        except (OSError, ValueError):
+            return None
+        return downloaded_path
 
     def raw_pom(self, path: Path) -> dict:
         if path not in self.raw_cache:
@@ -586,8 +604,6 @@ def generate_native_manifest() -> dict:
             str(REPO_ROOT / "app/third-party-licenses/android-full/sources.json"),
             "--target",
             "aarch64-linux-android",
-            "--target",
-            "x86_64-linux-android",
             "--output",
             str(output),
         ]
@@ -643,8 +659,7 @@ def merge_native_manifest(libraries: list[dict], licenses: dict[str, dict], nati
 def filter_platform_variant_roots(libraries: list[dict]) -> list[dict]:
     """Drop `-android`/`-jvm` platform variants when their root library is present.
 
-    Platform-only artifacts without a matching root (for example
-    `onnxruntime-android`) are kept unchanged.
+    Platform-only artifacts without a matching root are kept unchanged.
     """
     root_ids = {library["uniqueId"] for library in libraries}
     filtered: list[dict] = []
@@ -707,6 +722,9 @@ def generate_manifest(args: argparse.Namespace) -> str:
             continue
         libraries_by_id[library["uniqueId"]] = library
     libraries = filter_platform_variant_roots(list(libraries_by_id.values()))
+    missing_licenses = [library["uniqueId"] for library in libraries if not library["licenses"]]
+    if missing_licenses:
+        raise ValueError("以下依赖缺少许可信息: " + ", ".join(missing_licenses))
     used_license_ids = {
         license_id for library in libraries for license_id in library["licenses"]
     }

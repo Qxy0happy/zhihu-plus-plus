@@ -70,7 +70,7 @@ jobs:
             fi
           fi
           printf 'scope=%s\nrust=%s\n' "$scope" "$rust" >> "$GITHUB_OUTPUT"
-          printf 'Required checks: %s; Rust/JNI=%s\n' "$scope" "$rust" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Required checks: %s; Rust=%s\n' "$scope" "$rust" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Verify documentation links
         run: python3 -I .github/scripts/verify-markdown-links.py
@@ -169,20 +169,13 @@ jobs:
           if-no-files-found: error
 
   rust-verification:
-    name: Rust and Android JNI Tests
+    name: Rust Verification
     needs: changes
     if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-
-      - name: Set Up JDK
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "25"
-          problem-matcher: true
 
       - name: Prepare build inputs
         uses: ./.github/actions/setup-build-inputs
@@ -197,38 +190,6 @@ jobs:
           set -euo pipefail
           cargo fmt --all -- --check
           cargo clippy --locked --all-targets -- -D warnings
-
-      - name: Build debug app
-        run: ./kotlin build -m app -v debug
-
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
-      - name: Test HFTokenizer JNI on emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 36
-          arch: x86_64
-          target: default
-          profile: pixel_7
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -no-audio -no-boot-anim
-          disable-animations: true
-          script: python3 -I tools/run_android_instrumentation.py
-
-      - name: Verify JNI tests ran
-        if: ${{ !cancelled() }}
-        run: python3 -I .github/scripts/verify-test-results.py build/reports/instrumentation --class-name com.ml.shubham0204.sentence_embeddings.HFTokenizerInstrumentedTest
-
-      - name: Upload JNI test reports
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: HFTokenizer JNI Test Reports
-          path: build/reports/instrumentation/**
-          if-no-files-found: error
 
   # 保留 job ID 与显示名称以兼容分支保护；此作业聚合所选检查，不运行应用设备测试。
   android-instrument-tests:

@@ -1,0 +1,3 @@
+- 离线句向量推理由 ONNX Runtime 切换为 LiteRT，支持 GPU 加速与 CPU 回退
+- 模型从固定的 Hugging Face 版本下载并校验大小与 SHA-256
+- 仅打包 arm64-v8a 并移除 ONNX Runtime 原生库，显著缩减 Release APK 体积

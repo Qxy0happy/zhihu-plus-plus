@@ -4,7 +4,7 @@
 
 - 使用正式版 Eclipse Temurin JDK 25；Java/Kotlin 工具链及 JVM 字节码目标由[版本目录](../libs.versions.toml)的 `jvm` 与模块/模板 `jdk`/`release` 统一为 25。`JAVA_HOME` 可指向本地完整安装，本地 Android SDK 通过 `ANDROID_HOME` 配置；Toolchain 自动下载 JDK 或 SDK 时需要网络与代理。
 - Android 仍由 D8/R8 转为 DEX，JDK 升级不改变 `minSdk`，也不表示 Android 提供全部 Java 25 API。JNI 编译和 Compose 打包使用 Toolchain 所在 JDK。
-- 构建另需 Python 3.11+、Git、Android SDK（API 37.2、Build-Tools 37.0.0）、NDK `29.0.14206865`，以及 Rust 工具链与 `cargo-ndk`（含 `aarch64-linux-android`、`x86_64-linux-android` 目标）；全新环境无 Cargo 缓存时先执行 `cargo fetch --locked --manifest-path rs-hf-tokenizer/Cargo.toml`。
+- 构建另需 Python 3.11+、Git、Android SDK（API 37.2、Build-Tools 37.0.0）、NDK `29.0.14206865`，以及 Rust 工具链与 `cargo-ndk`（含 `aarch64-linux-android` 目标）；全新环境无 Cargo 缓存时先执行 `cargo fetch --locked --manifest-path rs-hf-tokenizer/Cargo.toml`。
 - Kotlin 固定正式版 2.5.0；`app`、共享模块、模板和本地插件共用根目录版本目录中的 Kotlin/Compose 版本。当前使用 Compose Multiplatform 1.13.0、KSP 2.3.15、kotlinx.serialization 1.13.0；[Compose 兼容规则](https://kotlinlang.org/docs/multiplatform/compose-compatibility-and-versioning.html#kotlin-compatibility)要求编译插件与 Kotlin 同版，不要求运行库跟随编号。KSP 2 使用独立分析实现，不能按编号推断兼容；升级仍须实际编译 Room 生成代码及相关 serialization 消费者。
 - Maven 依赖版本只固定在根目录[版本目录](../libs.versions.toml)，`module.yaml` 以 `$libs.*` 引用别名；最终解析用 `./kotlin show dependencies -m app --exclude-tests` 核对，不互换 JetBrains 与 AndroidX 版本号。
   `module.yaml` 与共享模板不支持 `${...}` 插值，JDK、Kotlin、compileSdk、KSP、ktlint 等版本字面量需与版本目录保持同步，修改版本时两边一起更新。应用版本、独立脚本和平台目标不是依赖，版本留在各自所有者；具体工具版本以[构建输入 action](../.github/actions/setup-build-inputs/action.yml)、[android-glue 设置](../plugins/android-glue/src/Settings.kt)为准，手动构建参数见[构建工作流](../.github/workflows/other-branches-test.yml)。
@@ -21,7 +21,6 @@
 | 格式检查 | `./kotlin check ktlintCheck` |
 | 格式化 | `./kotlin do ktlintFormat` |
 | 许可清单校验 | `python3 -I tools/generate_android_licenses.py --check` |
-| 仪器测试 | `python3 -I tools/run_android_instrumentation.py` |
 | 文档链接 | `python3 -I .github/scripts/verify-markdown-links.py` |
 
 全新环境（无 Cargo 缓存）运行许可清单 `--check` 或生成前，需先执行 `cargo fetch --locked --manifest-path rs-hf-tokenizer/Cargo.toml`（或先 `./kotlin build -m app -v debug` 由插件拉取）；CI 由 `setup-build-inputs` action 执行。
@@ -84,11 +83,11 @@ Cookie 持久化和账号状态共用 `shared-core` 的 `AccountSessionLock`。�
 
 ## Android 构建
 
-- `app` 为单一 Full 构建，采用 Toolchain `android/app`，最低 API 27、targetSdk 35、编译 SDK 37.2，配置以 [app/module.yaml](../app/module.yaml) 与[共享模块模板](../templates/kmp-conventions.module-template.yaml)为准；`versionName` / `versionCode` 只保存在 `app/module.yaml`。
+- `app` 为单一 Full 构建，采用 Toolchain `android/app`，最低 API 27、targetSdk 35、编译 SDK 37.2，仅打包 `arm64-v8a`，配置以 [app/module.yaml](../app/module.yaml) 与[共享模块模板](../templates/kmp-conventions.module-template.yaml)为准；`versionName` / `versionCode` 只保存在 `app/module.yaml`。
 - 共享模块均为 Android-only `kmp/lib`（`platforms: [android]`），共享代码放 `src/`，平台实现放 `src@android/`，设计系统的换肤实现随 Android 源集提供；`sentence_embeddings` 保留原包名与 JNI API。
 - `./kotlin build -m app -v debug` 输出 `build/tasks/_app_buildAndroidDebug/gradle-project-debug.apk`；`./kotlin build -m app -v release` 未提供签名材料时输出 `build/tasks/_app_buildAndroidRelease/gradle-project-release-unsigned.apk`，由 `.github/scripts/ci-signing.sh` 写入 `build/signing/keystore.jks` 与 `keystore.properties` 后输出 `gradle-project-release.apk`，R8 映射在 `build/tasks/_app_buildAndroidRelease/gradle-project/build/_app/outputs/mapping/release/mapping.txt`。
-- 本地插件 `zhihu-android-glue` 用 `cargo-ndk` 构建 `rs-hf-tokenizer` 到 `app/jniLibs/`（`arm64-v8a`、`x86_64`），生成 `assets/zhihu-build-info.properties` 并复制 `shared-export/resources` 到 `assets/`；`zhihu-app-strings` 生成应用文案。`buildRustJni` 仅以 `rs-hf-tokenizer/src`、`Cargo.toml`、`Cargo.lock` 与 NDK 版本为输入指纹，未变化时跳过 `cargo ndk`；`generateAppResources` 因读取 Git 哈希保持每次执行，但只改写变化的外部资源与构建信息，避免下游无谓重打包。CI 在 [setup action](../.github/actions/setup-build-inputs/action.yml) 中缓存 `cargo-ndk 4.1.2`。
-- 许可清单 `assets/aboutlibraries.json` 由 `python3 -I tools/generate_android_licenses.py` 从 `./kotlin show dependencies -m app --exclude-tests` 与 Toolchain Maven 缓存生成，并合入 `app/tools/android_full_licenses.py` 的 Full/Rust 许可；生成结果提交仓库，CI 用 `--check` 校验同步。相对旧 Gradle 基线 295 个库，当前约 293 个库/47 个许可：去重 KMP 平台变体、省略 debug ui-tooling 并新增 3 个 Kotlin 运行时条目，许可文本一致；详见 [ADR 0007](adr/0007-toolchain-android-app-alternatives.md)。
+- 本地插件 `zhihu-android-glue` 用 `cargo-ndk` 构建 `rs-hf-tokenizer` 到 `app/jniLibs/`（`arm64-v8a`），生成 `assets/zhihu-build-info.properties` 并复制 `shared-export/resources` 到 `assets/`；`zhihu-app-strings` 生成应用文案。`buildRustJni` 仅以 `rs-hf-tokenizer/src`、`Cargo.toml`、`Cargo.lock` 与 NDK 版本为输入指纹，未变化时跳过 `cargo ndk`；`generateAppResources` 因读取 Git 哈希保持每次执行，但只改写变化的外部资源与构建信息，避免下游无谓重打包。CI 在 [setup action](../.github/actions/setup-build-inputs/action.yml) 中缓存 `cargo-ndk 4.1.2`。
+- 许可清单 `assets/aboutlibraries.json` 由 `python3 -I tools/generate_android_licenses.py` 从 `./kotlin show dependencies -m app --exclude-tests` 与 Toolchain Maven 缓存生成，并合入 `app/tools/android_full_licenses.py` 的 Full/Rust 许可；生成结果提交仓库，CI 用 `--check` 校验同步。相对旧 Gradle 基线 295 个库，当前约 300 个库/47 个许可：去重 KMP 平台变体、省略 debug ui-tooling、新增 Kotlin 运行时条目并替换 ONNX Runtime 为 LiteRT 依赖；详见 [ADR 0007](adr/0007-toolchain-android-app-alternatives.md)。
 - `app` 使用 `app/proguard-rules.pro` 与 `resourcePackaging.excludes/merges`；Release 默认启用 R8 与资源收缩，行为差异见 [ADR 0007](adr/0007-toolchain-android-app-alternatives.md)。
 
 需要更小的分发包时，用 Android SDK Build Tools 的 `zipalign -z -P 16 4 <未签名.apk> <压缩.apk>` 生成副本。用 `zipalign -c -P 16 4 <压缩.apk>` 检查对齐，正式签名放在压缩之后。
@@ -111,7 +110,7 @@ Cookie 持久化和账号状态共用 `shared-core` 的 `AccountSessionLock`。�
 - 优先官方 Maven 和公开 API；HRM 使用官方发布构件，不依赖私有 Maven。
 - Toolchain 的 `module.yaml` 与共享模块模板不支持 `${...}` 插值，其中写的 JDK、Kotlin、compileSdk、KSP 等版本需与根目录 `libs.versions.toml` 保持相同字面值，修改版本时同步。
 - Skiko 必须与所选 Compose 官方制品匹配，不单独强制版本或关闭兼容检查；宿主编译图和运行图分别核对。
-- ONNX Runtime 的 Android 依赖统一版本；按官方方式关闭运行库遥测。升级时同步更新许可声明。
+- 句向量推理使用 LiteRT（`com.google.ai.edge.litert:litert` 与 `litert-gpu`）统一版本；模型为固定 512 序列、fp16 权重、内置 mean pooling 与 L2 normalize 的 `.tflite`，从固定 Hugging Face revision 下载并校验大小与 SHA-256；Qualcomm NPU/QAIRT 不随 APK 分发。升级时同步更新许可声明与模型校验元数据。
 - Android 音视频与朗读通知使用平台 `MediaPlayer` / `MediaSession` / `MediaStyle`。
 - 上游原测试不替代应用消费者的验证，不修改原测试或 golden；应用 Markdown 的[缓存与布局契约](markdown-library-dependency.md#缓存与布局契约)独立保留。
 
@@ -128,16 +127,15 @@ Cookie 持久化和账号状态共用 `shared-core` 的 `AccountSessionLock`。�
 | 入口／负责方 | 职责 |
 | --- | --- |
 | 应用回归 | 防止具体数据与凭据损失的最小用例：账号文件保存、换号后的请求归属、凭据边界、备份恢复与更新交付；留在实际所有者模块，不默认整套设备回归 |
-| Full/Rust/JNI | 相关源码、依赖或构建变更才触发，验证选定跨语言边界 |
+| Full/Rust | 相关源码、依赖或构建变更才触发，验证 Rust 格式与 lint |
 | 上游维护者 | 完整库套件与上游维护；应用 CI 不复制这套维护工作 |
 | Nightly／正式发布 | 产物、资源、签名及调试隔离，不重复格式检查或整套应用回归 |
 
 ### 执行与门禁
 
 - 触发规则、平台版本及任务以 [PR 工作流](../.github/workflows/pr.yml)为准。聚合门禁保留 `android-instrument-tests` / `Mock Instrumented Tests` 名称以兼容分支保护，汇总所选检查，不运行应用设备测试。
-- 仅改工作流列为文档的路径时跳过重检查，只运行文档引用检查；Rust/JNI 相关改动额外运行对应检查，其他路径按完整应用检查处理。格式检查与 APK 构建复用任务环境。
+- 仅改工作流列为文档的路径时跳过重检查，只运行文档引用检查；Rust 相关改动额外运行 Rust 格式与 lint 检查，其他路径按完整应用检查处理。格式检查与 APK 构建复用任务环境。
 - 共享模块测试通过 `./kotlin test` 执行，报告位于 `build/reports/shared-core/android`、`build/reports/shared-domain/android`、`build/reports/shared-updater/android`、`build/reports/shared-feature-settings/android`、`build/reports/shared-ui-base/android`，由 `.github/scripts/verify-test-results.py` 校验通过数、零跳过与零失败。
-- HFTokenizer 仪器测试由 `python3 -I tools/run_android_instrumentation.py` 打包测试 APK，在模拟器通过 `adb shell am instrument` 执行，再用 `python3 -I .github/scripts/verify-test-results.py build/reports/instrumentation --class-name com.ml.shubham0204.sentence_embeddings.HFTokenizerInstrumentedTest` 校验 XML。
 - 门禁只接受选定任务成功、未选任务跳过；分类失败、缺报告、零用例或实际失败不能放行。系统故障与产品失败分别报告，不用自动关窗、忽略失败或重试掩盖。
 - 消费者及来源校验不覆盖上游全部模块；普通 PR 不覆盖仅在 Release 打包或优化时出现的问题，未纳入回归的行为需定向验收。
 

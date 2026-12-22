@@ -62,4 +62,5 @@
     <string name="required_model_file_missing">未找到必需的模型文件：%1$s</string>
     <string name="local_model_corrupted">本地文件 %1$s 已损坏，且无法验证远程版本</string>
     <string name="download_size_mismatch">下载文件 %1$s 的大小不符：预期 %2$d 字节，实际 %3$d 字节</string>
+    <string name="download_hash_mismatch">下载文件 %1$s 的 SHA-256 校验失败：预期 %2$s，实际 %3$s</string>
 </resources>

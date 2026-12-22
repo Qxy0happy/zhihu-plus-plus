@@ -67,4 +67,5 @@
     <string name="required_model_file_missing">Required model file not found: %1$s</string>
     <string name="local_model_corrupted">Local file %1$s is corrupted, and its remote version could not be verified</string>
     <string name="download_size_mismatch">Downloaded file %1$s has the wrong size: expected %2$d bytes, got %3$d bytes</string>
+    <string name="download_hash_mismatch">Downloaded file %1$s failed SHA-256 verification: expected %2$s, got %3$s</string>
 </resources>

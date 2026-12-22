@@ -12,7 +12,8 @@ settings:
 dependencies:
   - $libs.androidx.core.ktx
   - $libs.androidx.appcompat
-  - $libs.onnxruntime.android
+  - $libs.litert
+  - $libs.litert.gpu
   - $libs.kotlinx.coroutines.core
 
 test-dependencies@android:

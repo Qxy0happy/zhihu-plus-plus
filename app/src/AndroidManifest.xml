@@ -39,11 +39,6 @@
             android:theme="@style/Theme.Zhihu"
             android:enableOnBackInvokedCallback="true"
             tools:targetApi="33">
-        <!-- 仅移除 ORT 的自动遥测桥，推理仍由 SentenceEmbedding 按需初始化。 -->
-        <provider
-                android:name="ai.onnxruntime.TelemetryInitializer"
-                tools:node="remove"/>
-
         <activity
                 android:name=".CaptureActivity"
                 android:exported="false"

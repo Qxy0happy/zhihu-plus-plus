@@ -1,6 +1,10 @@
 # Android 句向量库
 
-本模块是 Android-only `kmp/lib` 模块，包含基于 Rust 的 HuggingFace tokenizer 和 ONNX 句向量推理能力，供 Zhihu++ Full 使用；不单独产出 AAR。代码来源为 Shubham Panchal 的 [Sentence-Embeddings-Android](https://github.com/shubham0204/Sentence-Embeddings-Android)，保留原包名与 JNI API。
+本模块是 Android-only `kmp/lib` 模块，包含基于 Rust 的 HuggingFace tokenizer 和基于 LiteRT 的句向量推理能力，供 Zhihu++ Full 使用；不单独产出 AAR。代码来源为 Shubham Panchal 的 [Sentence-Embeddings-Android](https://github.com/shubham0204/Sentence-Embeddings-Android)，保留原包名与 JNI API。
+
+## 模型契约
+
+推理使用 LiteRT 2.5.0（CPU 与 GPU 加速库）。模型为固定 512 序列的 `.tflite`：输入为 int32 `[1, 512]` 的 input_ids、attention_mask 与 token_type_ids，输出为 float32 `[1, 768]` 的 mean-pooled、L2-normalized 句向量；短序列在模块内补零，超长序列保留前 511 个 token 并以 `[SEP]` 截断。优先使用 GPU，环境不支持或 GPU 初始化失败时回退 CPU。模型文件、tokenizer 与校验值由 `SentenceEmbeddingManager` 固定版本管理。
 
 ## 开发依赖
 
@@ -11,10 +15,10 @@
 
 ### Android Rust 目标
 
-`plugins/android-glue` 的 `BuildRustJni` 任务包含 `aarch64-linux-android` 和 `x86_64-linux-android`，分别生成 `arm64-v8a` 与 `x86_64` 原生库。安装对应目标：
+`plugins/android-glue` 的 `BuildRustJni` 任务只包含 `aarch64-linux-android`，生成 `arm64-v8a` 原生库。安装对应目标：
 
 ```bash
-rustup target add aarch64-linux-android x86_64-linux-android
+rustup target add aarch64-linux-android
 ```
 
 ## 构建

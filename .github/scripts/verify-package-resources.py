@@ -189,12 +189,22 @@ def verify_android_contents(apk, config):
             raise RuntimeError('zhihu-build-info.properties versionCode does not match app/module.yaml')
         if not properties.get('gitHash', '').strip():
             raise RuntimeError('zhihu-build-info.properties gitHash is empty')
-        verify_android_elf(read('lib/arm64-v8a/libhftokenizer.so'), 'lib/arm64-v8a/libhftokenizer.so', 183)
-        verify_android_elf(read('lib/x86_64/libhftokenizer.so'), 'lib/x86_64/libhftokenizer.so', 62)
-        onnxruntime = [name for name in names if re.fullmatch(r'lib/[^/]+/libonnxruntime\.so', name)]
-        if not onnxruntime:
-            raise RuntimeError('Missing packaged libonnxruntime.so')
-        verify_android_elf(read(onnxruntime[0]), onnxruntime[0])
+        unexpected_native = [
+            name for name in names
+            if name.startswith('lib/') and not name.startswith('lib/arm64-v8a/')
+        ]
+        if unexpected_native:
+            raise RuntimeError(f'Unexpected packaged native library: {unexpected_native[0]}')
+        for native_name in (
+            'lib/arm64-v8a/libhftokenizer.so',
+            'lib/arm64-v8a/libLiteRt.so',
+            'lib/arm64-v8a/liblitert_jni.so',
+            'lib/arm64-v8a/libLiteRtClGlAccelerator.so',
+        ):
+            verify_android_elf(read(native_name), native_name, 183)
+        forbidden_native = [name for name in names if PurePosixPath(name).name == 'libonnxruntime.so']
+        if forbidden_native:
+            raise RuntimeError(f'Unexpected packaged native library: {forbidden_native[0]}')
 
 
 def verify_android_signature(apksigner, apk):
@@ -301,8 +311,9 @@ def self_check():
             'assets/stylesheet.css': b'css',
             'assets/composeResources/example/file.txt': b'resource',
             'lib/arm64-v8a/libhftokenizer.so': fake_elf(183),
-            'lib/x86_64/libhftokenizer.so': fake_elf(62),
-            'lib/arm64-v8a/libonnxruntime.so': fake_elf(183),
+            'lib/arm64-v8a/libLiteRt.so': fake_elf(183),
+            'lib/arm64-v8a/liblitert_jni.so': fake_elf(183),
+            'lib/arm64-v8a/libLiteRtClGlAccelerator.so': fake_elf(183),
         }
         android_apk = root / 'android-fixture.apk'
         write_android_apk(android_apk, android_entries)
@@ -311,14 +322,20 @@ def self_check():
             'assets/footnotes.js',
             'assets/composeResources/example/file.txt',
             'lib/arm64-v8a/libhftokenizer.so',
-            'lib/arm64-v8a/libonnxruntime.so',
+            'lib/arm64-v8a/libLiteRt.so',
+            'lib/arm64-v8a/liblitert_jni.so',
+            'lib/arm64-v8a/libLiteRtClGlAccelerator.so',
         ):
             mutated = dict(android_entries)
             mutated[name] = None
             write_android_apk(android_apk, mutated)
             reject(lambda: verify_android_contents(android_apk, android_config))
         mutated = dict(android_entries)
-        mutated['lib/x86_64/libhftokenizer.so'] = fake_elf(183)
+        mutated['lib/arm64-v8a/libonnxruntime.so'] = fake_elf(183)
+        write_android_apk(android_apk, mutated)
+        reject(lambda: verify_android_contents(android_apk, android_config))
+        mutated = dict(android_entries)
+        mutated['lib/x86_64/libhftokenizer.so'] = fake_elf(62)
         write_android_apk(android_apk, mutated)
         reject(lambda: verify_android_contents(android_apk, android_config))
         mutated = dict(android_entries)

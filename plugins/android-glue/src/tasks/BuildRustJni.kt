@@ -25,11 +25,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 
-private val androidTargets =
-    linkedMapOf(
-        "aarch64-linux-android" to "arm64-v8a",
-        "x86_64-linux-android" to "x86_64",
-    )
+private val androidTargets = mapOf("aarch64-linux-android" to "arm64-v8a")
 
 /** 主机 `RUSTFLAGS` 可能带 `-C target-cpu=native`，对 Android 交叉编译无效且会导致 rustc 崩溃。 */
 private fun removeNativeCpu(environment: MutableMap<String, String>) {
@@ -75,7 +71,7 @@ private fun buildEnvironment(ndkVersion: String): Map<String, String> {
     return environment
 }
 
-/** 构建 `rs-hf-tokenizer` 的两个 Android ABI 原生库并复制到模块 `jniLibs/`。 */
+/** 构建 `rs-hf-tokenizer` 的 arm64-v8a 原生库并复制到模块 `jniLibs/`。 */
 @TaskAction
 fun buildRustJni(
     @Input rustSrcDir: Path,

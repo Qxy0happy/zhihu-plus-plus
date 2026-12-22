@@ -1,0 +1,3 @@
+- Switched offline sentence embeddings from ONNX Runtime to LiteRT with GPU acceleration and CPU fallback
+- Downloads the LiteRT model from a pinned Hugging Face revision and verifies its size and SHA-256
+- Reduced release APK size by packaging only arm64-v8a and removing the ONNX Runtime native library
