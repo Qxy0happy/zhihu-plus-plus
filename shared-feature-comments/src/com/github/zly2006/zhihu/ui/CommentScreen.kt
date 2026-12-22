@@ -949,7 +949,11 @@ internal fun CommentScreen(
         }
         if (showPageTurnFab) {
             Box(Modifier.matchParentSize().padding(bottom = AppDimens.Space64)) {
-                PageTurnFab(preferenceName = "fabPageTurnComment", viewportTarget = pageTurnTarget)
+                PageTurnFab(
+                    preferenceName = "fabPageTurnComment",
+                    viewportTarget = pageTurnTarget,
+                    allowWhileOverlayOpen = true,
+                )
             }
         }
     }

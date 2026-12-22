@@ -18,19 +18,35 @@
 package com.github.zly2006.zhihu.ui.platform
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.staticCompositionLocalOf
 import com.github.zly2006.zhihu.platform.ImageGalleryOpener
 import com.github.zly2006.zhihu.platform.ImagePreviewOpener
+import com.github.zly2006.zhihu.ui.components.AppOverlayController
+import com.github.zly2006.zhihu.ui.components.AppOverlayRegistration
+import com.github.zly2006.zhihu.ui.components.LocalAppOverlayController
 
-/** 宿主接收应用内图片预览的打开/关闭，用于同步弹层状态并保持阅读页系统栏显示。 */
-interface ImagePreviewLifecycle {
-    fun onImagePreviewVisibilityChanged(visible: Boolean)
+/** 图片预览每次实际打开时登记一个仅可见性浮层，关闭或宿主销毁时幂等释放。 */
+private class ImagePreviewOverlayRegistrations {
+    private val openRegistrations = mutableListOf<AppOverlayRegistration>()
+
+    fun opened(controller: AppOverlayController?) {
+        if (controller == null) return
+        openRegistrations += controller.register(participatesInBackgroundBlur = false)
+    }
+
+    fun closed() {
+        if (openRegistrations.isEmpty()) return
+        openRegistrations.removeAt(0).close()
+    }
+
+    fun releaseAll() {
+        while (openRegistrations.isNotEmpty()) {
+            openRegistrations.removeAt(0).close()
+        }
+    }
 }
-
-/** 预览由各自的窗口或全屏弹层处理系统栏，宿主只同步自己的弹层信号。 */
-val LocalImagePreviewLifecycle = staticCompositionLocalOf<ImagePreviewLifecycle?> { null }
 
 @Composable
 fun rememberImagePreviewOpener(): ImagePreviewOpener {
@@ -44,19 +60,20 @@ fun rememberImagePreviewOpener(): ImagePreviewOpener {
 
 @Composable
 fun rememberImageGalleryOpener(): ImageGalleryOpener {
-    val lifecycle = LocalImagePreviewLifecycle.current
-    val currentLifecycle = rememberUpdatedState(lifecycle)
+    val currentController = rememberUpdatedState(LocalAppOverlayController.current)
+    val registrations = remember { ImagePreviewOverlayRegistrations() }
     val onOpened = remember {
         {
-            val current = currentLifecycle.value
-            if (current != null) current.onImagePreviewVisibilityChanged(true)
+            registrations.opened(currentController.value)
         }
     }
     val onClosed = remember {
         {
-            val current = currentLifecycle.value
-            if (current != null) current.onImagePreviewVisibilityChanged(false)
+            registrations.closed()
         }
+    }
+    DisposableEffect(registrations) {
+        onDispose(registrations::releaseAll)
     }
     return rememberPlatformImageGalleryOpener(onOpened = onOpened, onClosed = onClosed)
 }

@@ -135,7 +135,7 @@ Cookie 持久化和账号状态共用 `shared-core` 的 `AccountSessionLock`。�
 
 - 触发规则、平台版本及任务以 [PR 工作流](../.github/workflows/pr.yml)为准。聚合门禁保留 `android-instrument-tests` / `Mock Instrumented Tests` 名称以兼容分支保护，汇总所选检查，不运行应用设备测试。
 - 仅改工作流列为文档的路径时跳过重检查，只运行文档引用检查；Rust 相关改动额外运行 Rust 格式与 lint 检查，其他路径按完整应用检查处理。格式检查与 APK 构建复用任务环境。
-- 共享模块测试通过 `./kotlin test` 执行，报告位于 `build/reports/shared-core/android`、`build/reports/shared-domain/android`、`build/reports/shared-updater/android`、`build/reports/shared-feature-settings/android`、`build/reports/shared-ui-base/android`，由 `.github/scripts/verify-test-results.py` 校验通过数、零跳过与零失败。
+- 共享模块测试通过 `./kotlin test` 执行，报告位于 `build/reports/shared-core/android`、`build/reports/shared-domain/android`、`build/reports/shared-design-system/android`、`build/reports/shared-updater/android`、`build/reports/shared-feature-settings/android`、`build/reports/shared-ui-base/android`，由 `.github/scripts/verify-test-results.py` 校验通过数、零跳过与零失败。
 - 门禁只接受选定任务成功、未选任务跳过；分类失败、缺报告、零用例或实际失败不能放行。系统故障与产品失败分别报告，不用自动关窗、忽略失败或重试掩盖。
 - 消费者及来源校验不覆盖上游全部模块；普通 PR 不覆盖仅在 Release 打包或优化时出现的问题，未纳入回归的行为需定向验收。
 

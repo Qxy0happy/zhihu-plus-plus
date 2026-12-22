@@ -73,13 +73,13 @@ import com.github.zly2006.zhihu.runtime.platform.rememberUserMessageSink
 import com.github.zly2006.zhihu.runtime.storage.filter.getContentFilterDatabase
 import com.github.zly2006.zhihu.ui.comments.LocalCommentPanel
 import com.github.zly2006.zhihu.ui.components.AppDimens
-import com.github.zly2006.zhihu.ui.components.AppOverlayBlurController
+import com.github.zly2006.zhihu.ui.components.AppOverlayController
 import com.github.zly2006.zhihu.ui.components.AppOverlayHost
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.BindRefreshShortcutPanes
 import com.github.zly2006.zhihu.ui.components.DEFAULT_PAGE_TRANSITION_PRESET
 import com.github.zly2006.zhihu.ui.components.LocalAppGlassEnabled
-import com.github.zly2006.zhihu.ui.components.LocalAppOverlayBlurController
+import com.github.zly2006.zhihu.ui.components.LocalAppOverlayController
 import com.github.zly2006.zhihu.ui.components.LocalNavHostLifecycleOwner
 import com.github.zly2006.zhihu.ui.components.appNavSwipeDismiss
 import com.github.zly2006.zhihu.ui.components.appNavTransition
@@ -151,9 +151,9 @@ fun ZhihuMain(
     val navEffects = navDisplayEffects(pageTransition == "aosp" && predictiveBackEnabled).let { effects ->
         if (predictiveBackEnabled) effects else effects.copy(enableCornerClip = false, dimAmount = 0f)
     }
-    val overlayBlurController = remember { AppOverlayBlurController() }
+    val overlayController = remember { AppOverlayController() }
     val overlayBlurRadius by animateDpAsState(
-        targetValue = if (appBlurEnabled && overlayBlurController.openedOverlayCount > 0) AppDimens.OverlayBlurRadius else 0.dp,
+        targetValue = if (appBlurEnabled && overlayController.hasBlurOverlay) AppDimens.OverlayBlurRadius else 0.dp,
         animationSpec = tween(180),
         label = "overlayBlurRadius",
     )
@@ -194,11 +194,10 @@ fun ZhihuMain(
         NavSwipeDirection.None
     }
     BindRefreshShortcutPanes(refreshPrimaryEntry, refreshSecondaryEntry) {
-        overlayEntry == null &&
-            navHost.topEntryId == stacks.currentEntryId &&
+        navHost.topEntryId == stacks.currentEntryId &&
             detailHost.topEntryId == detailEntryId &&
             paneState.detailOwnerEntryId == stacks.detailOwnerEntryId &&
-            overlayBlurController.openedOverlayCount == 0 &&
+            !overlayController.hasBlurOverlay &&
             (refreshSecondaryEntry == null || navHost.containsEntry(refreshSecondaryEntry) || detailHost.containsEntry(refreshSecondaryEntry))
     }
     val mainPaneLifecycleOwner = rememberLifecycleOwner(
@@ -298,7 +297,7 @@ fun ZhihuMain(
                 }
             }
         },
-        LocalAppOverlayBlurController provides overlayBlurController,
+        LocalAppOverlayController provides overlayController,
         LocalNavEntryOverlayStack provides overlayStack,
         LocalAppGlassEnabled provides appBlurEnabled,
         LocalReadingPlayerBottomBarHeightReaders provides readingUi.bottomBarHeightReaders,

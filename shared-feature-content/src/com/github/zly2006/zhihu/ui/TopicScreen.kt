@@ -168,7 +168,7 @@ fun TopicScreen(topic: Topic) {
     val headerScrollState = rememberScrollState()
     val headerState = rememberTopAppBarState(initialHeightOffsetLimit = 0f)
     val headerScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(state = headerState)
-    val pageTurnTarget = rememberPageTurnTarget(listState = listState, enabled = !showShareDialog)
+    val pageTurnTarget = rememberPageTurnTarget(listState = listState, enabled = true)
 
     AccountLaunchedEffect(viewModel) {
         if (viewModel.detail == null || viewModel.detailErrorMessage != null) {

@@ -48,7 +48,7 @@ fun AppContextMenuPopup(
         if (!LocalAppOverlayVisibility.current()) return
         MiuixMenus.contextMenu(popupPositionProvider, onDismissRequest, properties, content)
     } else {
-        RegisterOverlayVisibility()
+        RegisterAppOverlay(participatesInBackgroundBlur = false)
         Popup(
             popupPositionProvider = popupPositionProvider,
             onDismissRequest = onDismissRequest,

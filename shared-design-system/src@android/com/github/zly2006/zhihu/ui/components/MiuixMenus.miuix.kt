@@ -126,7 +126,7 @@ fun MiuixAnchoredMenu(
     val valueAnchor = if (os4 && anchorContent != null) rememberGlassPopupAnchor() else null
     anchorContent?.invoke(if (valueAnchor != null) Modifier.glassPopupAnchorValue(valueAnchor) else Modifier)
     if (!LocalAppOverlayVisibility.current()) return
-    if (expanded) RegisterOverlayVisibility()
+    if (expanded) RegisterAppOverlay(participatesInBackgroundBlur = false)
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
     val dx = with(density) { offset.x.roundToPx() } * if (direction == LayoutDirection.Ltr) 1 else -1

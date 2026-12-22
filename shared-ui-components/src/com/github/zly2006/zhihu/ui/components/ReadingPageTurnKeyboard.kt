@@ -127,7 +127,7 @@ fun ReadingPageTurnKeyboardScope(enabled: Boolean, content: @Composable () -> Un
     val isAvailable = LocalReadingPageTurnKeyboardAvailable.current
     val navHost = LocalArticleNavHost.current
     val entryId = LocalAppNavEntry.current?.id
-    val overlays = LocalAppOverlayBlurController.current
+    val overlays = LocalAppOverlayController.current
     val textToolbar = LocalTextToolbar.current
     CompositionLocalProvider(
         LocalPageTurnKeyboardEnabled provides {

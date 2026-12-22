@@ -151,6 +151,7 @@ jobs:
           python3 -I .github/scripts/verify-test-results.py \
             build/reports/shared-core/android \
             build/reports/shared-domain/android \
+            build/reports/shared-design-system/android \
             build/reports/shared-updater/android \
             build/reports/shared-ui-base/android \
             build/reports/shared-feature-settings/android
@@ -163,6 +164,7 @@ jobs:
           path: |
             build/reports/shared-core/android
             build/reports/shared-domain/android
+            build/reports/shared-design-system/android
             build/reports/shared-updater/android
             build/reports/shared-feature-settings/android
             build/reports/shared-ui-base/android

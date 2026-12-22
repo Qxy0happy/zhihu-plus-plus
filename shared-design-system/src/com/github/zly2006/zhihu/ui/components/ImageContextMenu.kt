@@ -66,7 +66,7 @@ fun AppImageContextMenu(
         }
         return
     }
-    if (expanded) RegisterOverlayVisibility()
+    if (expanded) RegisterAppOverlay(participatesInBackgroundBlur = false)
     DropdownMenuPopup(
         expanded = expanded,
         onDismissRequest = onDismissRequest,

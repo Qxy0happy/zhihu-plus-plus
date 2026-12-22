@@ -98,7 +98,7 @@ internal fun MiuixContextMenu(
     properties: PopupProperties,
     content: @Composable () -> Unit,
 ) {
-    RegisterOverlayVisibility()
+    RegisterAppOverlay(participatesInBackgroundBlur = false)
     Popup(
         popupPositionProvider = popupPositionProvider,
         onDismissRequest = onDismissRequest,

@@ -45,7 +45,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -74,7 +73,6 @@ import com.github.zly2006.zhihu.data.DataHolder
 import com.github.zly2006.zhihu.data.VoteUpState
 import com.github.zly2006.zhihu.export.rememberArticleExportEnvironment
 import com.github.zly2006.zhihu.i18n.ContentStrings
-import com.github.zly2006.zhihu.markdown.LocalOnSegmentCommentsVisibleChange
 import com.github.zly2006.zhihu.markdown.rememberMarkdownSearchState
 import com.github.zly2006.zhihu.navigation.Article
 import com.github.zly2006.zhihu.navigation.ArticleType
@@ -120,7 +118,6 @@ import com.github.zly2006.zhihu.ui.components.rememberNavEntryOnTop
 import com.github.zly2006.zhihu.ui.components.rememberPageTurnTarget
 import com.github.zly2006.zhihu.ui.components.settingSkinIsMiuix
 import com.github.zly2006.zhihu.ui.navigation.LocalAppNavEntry
-import com.github.zly2006.zhihu.ui.platform.LocalImagePreviewLifecycle
 import com.github.zly2006.zhihu.ui.state.AccountLaunchedEffect
 import com.github.zly2006.zhihu.util.formatCompactCount
 import com.github.zly2006.zhihu.viewmodel.ArticleViewModel
@@ -247,21 +244,10 @@ fun ArticleScreen(
     }
     val isAnswer = article.type == ArticleType.Answer
     val usesVerticalAnswerSwitch = isAnswer && preferences.answerSwitchMode == "vertical"
-    var showSegmentComments by remember { mutableStateOf(false) }
     val onTop = rememberNavEntryOnTop()
     var scrollRestoring by remember(viewModel, scrollState) { mutableStateOf(false) }
     var scrollBaselineKey by remember(viewModel, scrollState) { mutableIntStateOf(0) }
-    val overlayState = rememberReadingStatusBarOverlayState(
-        previewKey = article.type to article.id,
-        pageOverlayOpen = showComments ||
-            showSegmentComments ||
-            panel != null ||
-            showActionsMenu ||
-            showWebViewLimits ||
-            showDoubleTapActionDialog ||
-            showVoters ||
-            contentSearch.visible,
-    )
+    val overlayState = rememberReadingStatusBarOverlayState()
     HideStatusBarOnScrollEffect(
         scrollState = scrollState,
         enabled = preferences.hideStatusBarOnScroll,
@@ -272,13 +258,7 @@ fun ArticleScreen(
         scrollRestoring = scrollRestoring,
         scrollBaselineKey = scrollBaselineKey,
     )
-    val pageTurnActive = !legacyWebViewActive &&
-        !showComments &&
-        !showSegmentComments &&
-        panel == null &&
-        !showActionsMenu &&
-        !showDoubleTapActionDialog &&
-        !showVoters
+    val pageTurnActive = hasBody && !legacyWebViewActive
     val scrollBehavior = rememberAppPageTitleBarScrollState()
     val pageTurnTarget = rememberPageTurnTarget(
         scrollState = scrollState,
@@ -440,71 +420,66 @@ fun ArticleScreen(
 
     @Composable
     fun MainContent(bodyViewport: (@Composable (PaddingValues, @Composable () -> Unit) -> Unit)? = null) {
-        CompositionLocalProvider(
-            LocalOnSegmentCommentsVisibleChange provides { showSegmentComments = it },
-            LocalImagePreviewLifecycle provides overlayState.imagePreviewLifecycle,
-        ) {
-            ArticleMainContent(
-                article = article,
-                viewModel = viewModel,
-                navigator = navigator,
-                readingPlayerOverlayPadding = readingPlayerOverlayPadding,
-                environment = environment,
-                accountStore = accountStore,
-                onVote = onVote,
-                skin = skin,
-                displayTitle = displayTitle,
-                hasBody = hasBody,
-                awaitingDetail = awaitingDetail,
-                scrollState = scrollState,
-                pinAnswerDate = preferences.pinAnswerDate,
-                legacyWebViewActive = legacyWebViewActive,
-                userMessages = userMessages,
-                onTitleDoubleClick = {
-                    coroutineScope.launch {
-                        scrollState.scrollTo(0)
-                        scrollBehavior.expand()
-                    }
-                },
-                onShowComments = { showComments = true },
-                onShowCollectionDialog = { panel = ArticlePanel.Collection },
-                showActionsMenu = showActionsMenu,
-                onActionsMenuVisibilityChange = { showActionsMenu = it },
-                showWebViewLimits = showWebViewLimits,
-                onWebViewLimitsVisibilityChange = { showWebViewLimits = it },
-                onShowSummaryDialog = { panel = ArticlePanel.Summary },
-                onShowAigcFlagSheet = { panel = ArticlePanel.Marking },
-                onShowExportDialog = { panel = ArticlePanel.Export },
-                onShowVoters = { showVoters = true },
-                markdownSearch = markdownSearch,
-                contentSearch = contentSearch,
-                topBarState = topBarState,
-                bottomBarState = bottomBarState,
-                sharedData = sharedData,
-                scrollBehavior = scrollBehavior,
-                pageTurnTarget = pageTurnTarget,
-                articleBringIntoViewSpec = articleBringIntoViewSpec,
-                onRememberedScrollYSyncChange = { synchronized ->
-                    visit.scrollSynchronized = synchronized
-                    if (synchronized) scrollBaselineKey += 1
-                },
-                onScrollRestoringChange = { scrollRestoring = it },
-                onContentReadyChange = { ready ->
-                    contentReady = ready
-                    if (!ready) visit.scrollSynchronized = false
-                },
-                answerDoubleTapModifier = answerDoubleTapModifier,
-                onAnswerDoubleTap = ::handleAnswerDoubleTap,
-                bodyViewport = bodyViewport,
-            )
-        }
+        ArticleMainContent(
+            article = article,
+            viewModel = viewModel,
+            navigator = navigator,
+            readingPlayerOverlayPadding = readingPlayerOverlayPadding,
+            environment = environment,
+            accountStore = accountStore,
+            onVote = onVote,
+            skin = skin,
+            displayTitle = displayTitle,
+            hasBody = hasBody,
+            awaitingDetail = awaitingDetail,
+            scrollState = scrollState,
+            pinAnswerDate = preferences.pinAnswerDate,
+            legacyWebViewActive = legacyWebViewActive,
+            userMessages = userMessages,
+            onTitleDoubleClick = {
+                coroutineScope.launch {
+                    scrollState.scrollTo(0)
+                    scrollBehavior.expand()
+                }
+            },
+            onShowComments = { showComments = true },
+            onShowCollectionDialog = { panel = ArticlePanel.Collection },
+            showActionsMenu = showActionsMenu,
+            onActionsMenuVisibilityChange = { showActionsMenu = it },
+            showWebViewLimits = showWebViewLimits,
+            onWebViewLimitsVisibilityChange = { showWebViewLimits = it },
+            onShowSummaryDialog = { panel = ArticlePanel.Summary },
+            onShowAigcFlagSheet = { panel = ArticlePanel.Marking },
+            onShowExportDialog = { panel = ArticlePanel.Export },
+            onShowVoters = { showVoters = true },
+            markdownSearch = markdownSearch,
+            contentSearch = contentSearch,
+            topBarState = topBarState,
+            bottomBarState = bottomBarState,
+            sharedData = sharedData,
+            scrollBehavior = scrollBehavior,
+            pageTurnTarget = pageTurnTarget,
+            articleBringIntoViewSpec = articleBringIntoViewSpec,
+            onRememberedScrollYSyncChange = { synchronized ->
+                visit.scrollSynchronized = synchronized
+                if (synchronized) scrollBaselineKey += 1
+            },
+            onScrollRestoringChange = { scrollRestoring = it },
+            onContentReadyChange = { ready ->
+                contentReady = ready
+                if (!ready) visit.scrollSynchronized = false
+            },
+            answerDoubleTapModifier = answerDoubleTapModifier,
+            onAnswerDoubleTap = ::handleAnswerDoubleTap,
+            bodyViewport = bodyViewport,
+        )
     }
 
     val nav = answerNavigationState.answerNavigator
     val canRefreshArticle = viewModel.httpClient != null && !legacyWebViewActive
     val refreshArticleEnabled = !viewModel.isLoading && !viewModel.isLoadingFullContent
     val refreshArticle = { viewModel.loadArticle(environment, manual = true) }
-    if (canRefreshArticle && !showActionsMenu) RegisterRefreshShortcut(refreshArticle)
+    if (canRefreshArticle) RegisterRefreshShortcut(refreshArticle)
 
     @Composable
     fun RefreshableContent() {

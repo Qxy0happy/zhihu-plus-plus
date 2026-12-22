@@ -151,10 +151,7 @@ fun QuestionScreen(
             listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset >= topBarTitleThresholdPx
         }
     }
-    val pageTurnTarget = rememberPageTurnTarget(
-        listState = listState,
-        enabled = !showComments && !showShareDialog,
-    )
+    val pageTurnTarget = rememberPageTurnTarget(listState = listState, enabled = true)
 
     AccountLaunchedEffect(question.questionId, viewModel) {
         if (viewModel.displayItems.isEmpty() && !viewModel.isEnd && viewModel.errorMessage == null) {

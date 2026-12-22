@@ -54,7 +54,7 @@ import com.github.zly2006.zhihu.ui.components.AppDialog
 import com.github.zly2006.zhihu.ui.components.AppDimens
 import com.github.zly2006.zhihu.ui.components.AppScaffold
 import com.github.zly2006.zhihu.ui.components.AppWindowDialog
-import com.github.zly2006.zhihu.ui.components.RegisterOverlayBlur
+import com.github.zly2006.zhihu.ui.components.RegisterAppOverlay
 import com.github.zly2006.zhihu.ui.platform.exportTestTagsForUiAutomation
 import com.github.zly2006.zhihu.ui.platform.rememberPlainTextClipboard
 import kotlinx.coroutines.CancellationException
@@ -171,7 +171,7 @@ fun AccountVerificationDialogs(
                     delay(600)
                 }
             }
-            RegisterOverlayBlur()
+            RegisterAppOverlay(participatesInBackgroundBlur = true)
             AppWindowDialog(
                 onDismissRequest = {},
                 properties = DialogProperties(
