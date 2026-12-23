@@ -200,7 +200,7 @@ fun AppDialog(
 ) {
     if (!LocalAppOverlayVisibility.current()) return
     if (!settingSkinIsMiuix()) {
-        RegisterOverlayBlur()
+        RegisterAppOverlay(participatesInBackgroundBlur = true)
     }
     val dismissAction = onDismiss ?: onDismissRequest
     if (settingSkinIsMiuix()) {
@@ -271,7 +271,7 @@ fun AppAlertDialog(
 ) {
     if (!LocalAppOverlayVisibility.current()) return
     if (!settingSkinIsMiuix()) {
-        RegisterOverlayBlur()
+        RegisterAppOverlay(participatesInBackgroundBlur = true)
     }
     if (settingSkinIsMiuix()) {
         MiuixPrimitives.alertDialog(

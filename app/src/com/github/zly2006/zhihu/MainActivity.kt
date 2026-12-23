@@ -382,7 +382,10 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val command = pageTurnCommand(event.keyCode) ?: return super.dispatchKeyEvent(event)
-        if (!pageTurnDispatcher.hasActiveTarget) return super.dispatchKeyEvent(event)
+        if (!pageTurnDispatcher.hasActiveTarget) {
+            pageTurnLongPressConsumed = false
+            return super.dispatchKeyEvent(event)
+        }
 
         return when (event.action) {
             KeyEvent.ACTION_DOWN -> {

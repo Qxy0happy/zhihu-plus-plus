@@ -80,7 +80,7 @@ fun AppNavEntryBuilder.contentBrowseEntries(
         PeopleScreen(person)
     }
     entry<Pin>(swipeDismiss = swipeBack) { pin ->
-        // 翻页目标仅在正文加载且无页面弹层时注册；此处只标记该路由接受键盘翻页。
+        // 翻页目标仅在正文加载后注册，浮层打开时由全局浮层状态抑制；此处只标记该路由接受键盘翻页。
         ReadingPageTurnKeyboardScope(enabled = true) {
             PinScreen(pin)
         }

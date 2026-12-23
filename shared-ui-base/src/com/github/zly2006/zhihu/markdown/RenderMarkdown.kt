@@ -37,7 +37,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -78,9 +77,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
-
-/** 段评弹层占用独立窗口时，正文让出翻页目标，避免全局翻页按钮被遮挡。 */
-val LocalOnSegmentCommentsVisibleChange = staticCompositionLocalOf<(Boolean) -> Unit> { {} }
 
 /** [onContentReadyChange] 在正文完成布局后通知就绪；正文替换时先撤销就绪。 */
 @Composable
@@ -181,14 +177,12 @@ private fun RenderMarkdownDocument(
     var segmentCommentTarget by remember(creationScope) { mutableStateOf<SegmentCommentHolder?>(null) }
     // 首次打开后保持真实面板原位，关闭时不丢草稿，也不绕过列表重置。
     var lastSegmentCommentTarget by remember(creationScope) { mutableStateOf<SegmentCommentHolder?>(null) }
-    val currentOnSegmentCommentsVisibleChange by rememberUpdatedState(LocalOnSegmentCommentsVisibleChange.current)
 
-    /** 同步交接正文和段评的翻页目标，避免延后通知造成空帧。 */
+    /** 同步更新段评目标，避免延后更新造成空帧。 */
     fun setSegmentCommentTarget(target: SegmentCommentHolder?) {
         if (segmentCommentTarget == target) return
         if (target != null) lastSegmentCommentTarget = target
         segmentCommentTarget = target
-        currentOnSegmentCommentsVisibleChange(target != null)
     }
     DisposableEffect(creationScope) {
         onDispose { setSegmentCommentTarget(null) }

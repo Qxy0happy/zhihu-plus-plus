@@ -95,12 +95,7 @@ fun CollectionContentScreen(
     val titleBarScrollState = rememberAppPageTitleBarScrollState()
     var showActionsMenu by remember { mutableStateOf(false) }
     var showExportOptionsDialog by remember { mutableStateOf(false) }
-    val pageTurnTarget = rememberPageTurnTarget(
-        listState = listState,
-        enabled = !showActionsMenu &&
-            !showExportOptionsDialog &&
-            screenViewModel.exportDialogState == null,
-    )
+    val pageTurnTarget = rememberPageTurnTarget(listState = listState, enabled = true)
 
     LaunchedEffect(screenViewModel) {
         if (screenViewModel.allData.isEmpty()) {

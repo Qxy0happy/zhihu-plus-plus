@@ -72,7 +72,7 @@ fun AppHostlessAlertDialog(
     dismissButton: (@Composable () -> Unit)? = null,
 ) {
     if (settingSkinIsMiuix()) {
-        RegisterOverlayBlur()
+        RegisterAppOverlay(participatesInBackgroundBlur = true)
         MiuixHostlessAlertDialog(onDismissRequest, modifier, title, text, confirmButton, dismissButton)
     } else {
         AppAlertDialog(onDismissRequest, modifier, title, text, confirmButton, dismissButton)

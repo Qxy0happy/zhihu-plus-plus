@@ -98,6 +98,7 @@ internal expect fun prefersCommentComposerSheet(): Boolean
 private fun CommentDialogSheet(
     onDismissRequest: () -> Unit,
     overlayKey: String,
+    entryOnTop: Boolean,
     content: @Composable (MutableState<Boolean>, () -> Unit) -> Unit,
 ) {
     val emojiPickerState = remember { mutableStateOf(false) }
@@ -163,6 +164,8 @@ private fun CommentDialogSheet(
     val overlayHost = LocalNavEntryOverlayHost.current
     if (overlayHost != null) {
         overlayHost.Overlay(key = overlayKey) {
+            // 条目被覆盖时保留面板组合与草稿，仅顶层可见期间登记为轻量浮层。
+            if (entryOnTop) RegisterAppOverlay(participatesInBackgroundBlur = false)
             PlatformPredictiveBackHandler(
                 enabled = true,
                 onProgress = { fraction ->
@@ -180,7 +183,7 @@ private fun CommentDialogSheet(
             sheetBody()
         }
     } else {
-        RegisterOverlayBlur()
+        RegisterAppOverlay(participatesInBackgroundBlur = true)
         AppWindowDialog(
             onDismissRequest = handleDismiss,
             properties = commentDialogProperties,
@@ -291,6 +294,7 @@ internal fun CommentScreenComponent(
             CommentDialogSheet(
                 onDismissRequest = ::dismissRootComments,
                 overlayKey = "$panelKey:root",
+                entryOnTop = entryOnTop,
             ) { emojiPickerState, requestDismiss ->
                 CommentScreen(
                     content = { content },
@@ -327,6 +331,7 @@ internal fun CommentScreenComponent(
             CommentDialogSheet(
                 onDismissRequest = ::dismissChildComments,
                 overlayKey = "$panelKey:child",
+                entryOnTop = entryOnTop,
             ) { emojiPickerState, requestDismiss ->
                 CommentScreen(
                     content = { childTarget },

@@ -54,10 +54,15 @@ import com.github.zly2006.zhihu.ui.components.AppDimens
 import com.github.zly2006.zhihu.ui.components.AppIcon
 import com.github.zly2006.zhihu.ui.components.AppIconButton
 import com.github.zly2006.zhihu.ui.components.AppSearchField
+import com.github.zly2006.zhihu.ui.components.LocalAppOverlayVisibility
+import com.github.zly2006.zhihu.ui.components.RegisterAppOverlay
 import com.github.zly2006.zhihu.ui.components.appGlassContainerColor
 
 @Composable
 internal fun ArticleContentSearchPanel(state: ArticleContentSearchState) {
+    if (state.visible && LocalAppOverlayVisibility.current()) {
+        RegisterAppOverlay(participatesInBackgroundBlur = false)
+    }
     val skin = LocalAppSkinTokens.current
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current

@@ -106,8 +106,11 @@ class PageTurnDispatcher {
     private val activeTarget: PageTurnTargetRegistration?
         get() = targets.lastOrNull { it.isResumed() }
 
+    private val dispatchableTarget: PageTurnTargetRegistration?
+        get() = activeTarget?.takeUnless { it.overlayOpen() }
+
     val hasActiveTarget: Boolean
-        get() = activeTarget != null
+        get() = dispatchableTarget != null
 
     internal fun registerTarget(
         target: PageTurnTarget,
@@ -115,8 +118,17 @@ class PageTurnDispatcher {
         showFabInViewport: Boolean,
         isResumed: () -> Boolean,
         keyboardEnabled: () -> Boolean,
+        overlayOpen: () -> Boolean,
     ): PageTurnTargetRegistration {
-        val registration = PageTurnTargetRegistration(this, target, pane, showFabInViewport, isResumed, keyboardEnabled)
+        val registration = PageTurnTargetRegistration(
+            this,
+            target,
+            pane,
+            showFabInViewport,
+            isResumed,
+            keyboardEnabled,
+            overlayOpen,
+        )
         targets += registration
         return registration
     }
@@ -136,7 +148,7 @@ class PageTurnDispatcher {
 
     /** 键盘只交给最上层 RESUMED 目标；目标不接受键盘时不穿透到背景正文。 */
     private val keyboardTarget: PageTurnTargetRegistration?
-        get() = activeTarget?.takeIf { it.keyboardEnabled() }
+        get() = dispatchableTarget?.takeIf { it.keyboardEnabled() }
 
     internal val hasKeyboardTarget: Boolean
         get() = keyboardTarget != null
@@ -147,7 +159,7 @@ class PageTurnDispatcher {
     internal fun ownsKeyboard(registration: PageTurnTargetRegistration): Boolean = keyboardTarget === registration
 
     fun dispatch(command: PageTurnCommand): Boolean =
-        activeTarget?.commands?.trySend(PageTurnRequest(command))?.isSuccess == true
+        dispatchableTarget?.commands?.trySend(PageTurnRequest(command))?.isSuccess == true
 
     internal fun unregisterTarget(registration: PageTurnTargetRegistration) {
         targets.remove(registration)
@@ -167,6 +179,7 @@ internal class PageTurnTargetRegistration(
     val showFabInViewport: Boolean,
     val isResumed: () -> Boolean,
     val keyboardEnabled: () -> Boolean,
+    val overlayOpen: () -> Boolean,
 ) {
     val commands = Channel<PageTurnRequest>(Channel.BUFFERED)
     var isClosed = false
@@ -193,10 +206,13 @@ val LocalPageTurnPane = staticCompositionLocalOf<PageTurnPane?> { null }
 fun rememberPageTurnToStart(): (() -> Unit)? {
     val dispatcher = LocalPageTurnDispatcher.current
     val pane = LocalPageTurnPane.current
+    val overlayController by rememberUpdatedState(LocalAppOverlayController.current)
     if (dispatcher.targetInPane(pane) == null) return null
     return remember(dispatcher, pane) {
         {
-            dispatcher.targetInPane(pane)?.commands?.trySend(PageTurnRequest(PageTurnCommand.JumpToTop))
+            if (overlayController?.hasOpenOverlay != true) {
+                dispatcher.targetInPane(pane)?.commands?.trySend(PageTurnRequest(PageTurnCommand.JumpToTop))
+            }
         }
     }
 }
@@ -217,6 +233,7 @@ private fun PageTurnTargetRegistrationEffect(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val lifecycleState by lifecycle.currentStateFlow.collectAsState()
     val keyboardEnabled by rememberUpdatedState(LocalPageTurnKeyboardEnabled.current)
+    val overlayController by rememberUpdatedState(LocalAppOverlayController.current)
     val settings = rememberSettingsStore()
     val guideColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
     val target = remember(dispatcher, scrollState, guideColor) { PageTurnTarget(settings, guideColor) }
@@ -257,6 +274,7 @@ private fun PageTurnTargetRegistrationEffect(
                     lifecycleState == Lifecycle.State.RESUMED && lifecycle.currentState == Lifecycle.State.RESUMED
                 },
                 keyboardEnabled = { keyboardEnabled() },
+                overlayOpen = { overlayController?.hasOpenOverlay == true },
             )
         } else {
             null
@@ -372,21 +390,32 @@ private fun PageTurnButton(
     }
 }
 
+/** 正文翻页浮钮；任意浮层打开时隐藏并停止派发，浮层自己的按钮可传 [allowWhileOverlayOpen]。 */
 @Composable
 fun PageTurnFab(
     dispatcher: PageTurnDispatcher = LocalPageTurnDispatcher.current,
     modifier: Modifier = Modifier,
     preferenceName: String = "fabPageTurn",
     viewportTarget: PageTurnTarget? = null,
+    allowWhileOverlayOpen: Boolean = false,
 ) {
     val pane = LocalPageTurnPane.current
+    val overlayController = LocalAppOverlayController.current
     val settings = rememberSettingsStore()
     val showFab by rememberObservedSetting(settings, PREF_SHOW_PAGE_TURN_FAB) {
         getBoolean(PREF_SHOW_PAGE_TURN_FAB, false)
     }
-    if (!showFab || dispatcher.floatingTarget(pane, viewportTarget) == null || isSoftwareKeyboardVisible()) return
+    if (
+        !showFab ||
+        (!allowWhileOverlayOpen && overlayController?.hasOpenOverlay == true) ||
+        dispatcher.floatingTarget(pane, viewportTarget) == null ||
+        isSoftwareKeyboardVisible()
+    ) {
+        return
+    }
 
     fun dispatch(command: PageTurnCommand) {
+        if (!allowWhileOverlayOpen && overlayController?.hasOpenOverlay == true) return
         dispatcher.floatingTarget(pane, viewportTarget)?.commands?.trySend(PageTurnRequest(command))
     }
     DraggablePageTurnButtons(

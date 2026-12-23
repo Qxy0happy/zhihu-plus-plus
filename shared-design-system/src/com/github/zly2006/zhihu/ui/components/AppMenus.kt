@@ -123,7 +123,7 @@ fun AppDropdownMenu(
         MiuixMenus.dropdownMenu(expanded, onDismissRequest, modifier, offset, renderInRootScaffold, content)
         return
     }
-    if (expanded) RegisterOverlayVisibility()
+    if (expanded) RegisterAppOverlay(participatesInBackgroundBlur = false)
     DropdownMenuPopup(
         expanded = expanded,
         onDismissRequest = onDismissRequest,

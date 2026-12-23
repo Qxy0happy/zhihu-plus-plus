@@ -178,7 +178,7 @@ internal actual object MiuixPrimitives {
             modifier = modifier,
             onDismissRequest = onDismissRequest,
         ) {
-            RegisterOverlayBlur()
+            RegisterAppOverlay(participatesInBackgroundBlur = true)
             WindowUserMessageLayer()
             AppModalContent(
                 title = title?.let { value -> { MiuixText(value) } },
@@ -210,7 +210,7 @@ internal actual object MiuixPrimitives {
         dismissButton: (@Composable () -> Unit)?,
     ) {
         WindowDialog(show = true, modifier = modifier, onDismissRequest = onDismissRequest) {
-            RegisterOverlayBlur()
+            RegisterAppOverlay(participatesInBackgroundBlur = true)
             WindowUserMessageLayer()
             AppModalContent(title, text, confirmButton, dismissButton)
         }

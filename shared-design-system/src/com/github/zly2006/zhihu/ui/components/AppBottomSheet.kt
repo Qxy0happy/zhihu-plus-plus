@@ -77,7 +77,7 @@ fun AppBottomSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (!LocalAppOverlayVisibility.current()) return
-    RegisterOverlayBlur()
+    RegisterAppOverlay(participatesInBackgroundBlur = true)
     val scope = rememberCoroutineScope()
     val onDismiss by rememberUpdatedState(onDismissRequest)
     var dismissed by remember(sheetState) { mutableStateOf(false) }

@@ -101,10 +101,7 @@ fun CollectionScreen(
     val collections = testCollections ?: viewModel.allData
     var showCreateCollectionDialog by remember { mutableStateOf(false) }
     var collectionPendingDeletion by remember(viewModel) { mutableStateOf<ZhihuCollection?>(null) }
-    val pageTurnTarget = rememberPageTurnTarget(
-        listState = listState,
-        enabled = isActive && !showCreateCollectionDialog && collectionPendingDeletion == null,
-    )
+    val pageTurnTarget = rememberPageTurnTarget(listState = listState, enabled = isActive)
 
     LaunchedEffect(viewModel, isActive) {
         if (isActive &&
