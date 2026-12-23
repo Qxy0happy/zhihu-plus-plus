@@ -30,7 +30,7 @@ Android 静态协议取证可用 [H.d 字符串解码器](../tools/decode_zhihu_
 ## 依赖与所有权
 
 - 宿主或页面入口装配依赖，业务对象接收实际使用的能力；不在业务深处重新取得默认账号或存储。现有手动注入足以表达的依赖不再套容器或转发层。
-- 实现包体现模块所有权：`shared-runtime` 使用 `com.github.zly2006.zhihu.runtime` 下的 `account`、`data`、`environment`、`platform`、`storage.filter`、`storage.local`；`shared-export` 的实现统一在 `com.github.zly2006.zhihu.export`，`shared-updater` 统一在 `com.github.zly2006.zhihu.updater`。领域契约、持久化模型及共享协议不跟随实现迁包，跨模块使用显式 import，不借同包省略依赖或保留旧包转发。序列化路由、Room 生成类型、JNI/反射绑定与资源路径保持稳定。
+- 实现包体现模块所有权：`shared-runtime` 使用 `com.github.qxy0happy.zhihuplusnext.runtime` 下的 `account`、`data`、`environment`、`platform`、`storage.filter`、`storage.local`；`shared-export` 的实现统一在 `com.github.qxy0happy.zhihuplusnext.export`，`shared-updater` 统一在 `com.github.qxy0happy.zhihuplusnext.updater`。领域契约、持久化模型及共享协议不跟随实现迁包，跨模块使用显式 import，不借同包省略依赖或保留旧包转发。统一更名仅迁移包名与构建标识，不改变序列化字段、数据库结构或网络协议。
 - `shared-domain/platform` 保留平台事实、业务能力契约及设置存储实现；`UserMessageSink`、URL/剪贴板接口不依赖窗口装配。URL 打开和剪贴板的 Compose 工厂归 `shared-ui-components/ui/platform`，内嵌网页导航与系统浏览器仍走各自原入口。窗口消息、保留型消息绑定、底层剪贴板操作及设置与通知的 Compose 工厂归 `shared-runtime`，页面环境和 UI 共用，不能让 runtime 反向依赖 UI。Android 的 Context、主线程 Toast 回退和关闭语义独立保留。
 - 文件导入与选择器由 `shared-runtime` 整体持有，编辑器复用同一入口；数据源仍延迟打开，大小限制、后台读取/关闭与取消反馈保持一致。设置 Compose 入口调用原平台存储工厂，保留 Context、`remember` 键和实例寿命，不复制存储或迁移文件格式。
 - `shared-storage-api` 定义存储模型与 DAO，`shared-local-db` 的打开工厂只返回存储契约；Room、SQLite 驱动实现不进入消费者 API。`shared-runtime` 持有默认路径、实例与页面环境装配，`shared-domain` 只依赖存储契约。原子操作依赖由使用它的模块及源集直接声明。
@@ -84,9 +84,10 @@ Cookie 持久化和账号状态共用 `shared-core` 的 `AccountSessionLock`。�
 ## Android 构建
 
 - `app` 为单一 Full 构建，采用 Toolchain `android/app`，最低 API 27、targetSdk 35、编译 SDK 37.2，仅打包 `arm64-v8a`，配置以 [app/module.yaml](../app/module.yaml) 与[共享模块模板](../templates/kmp-conventions.module-template.yaml)为准；`versionName` / `versionCode` 只保存在 `app/module.yaml`。
+- 应用 ID、Android namespace 与源码包根为 `com.github.qxy0happy.zhihuplusnext`；更换 applicationId 后无法覆盖安装旧版 `com.github.zly2006.zhplus`，旧应用数据不迁移，需手动安装并重新登录配置（见 [ADR 0010](adr/0010-rename-to-zhihu-plus-plus-next.md)）。
 - 共享模块均为 Android-only `kmp/lib`（`platforms: [android]`），共享代码放 `src/`，平台实现放 `src@android/`，设计系统的换肤实现随 Android 源集提供；`sentence_embeddings` 保留原包名与 JNI API。
 - `./kotlin build -m app -v debug` 输出 `build/tasks/_app_buildAndroidDebug/gradle-project-debug.apk`；`./kotlin build -m app -v release` 未提供签名材料时输出 `build/tasks/_app_buildAndroidRelease/gradle-project-release-unsigned.apk`，由 `.github/scripts/ci-signing.sh` 写入 `build/signing/keystore.jks` 与 `keystore.properties` 后输出 `gradle-project-release.apk`，R8 映射在 `build/tasks/_app_buildAndroidRelease/gradle-project/build/_app/outputs/mapping/release/mapping.txt`。
-- 本地插件 `zhihu-android-glue` 用 `cargo-ndk` 构建 `rs-hf-tokenizer` 到 `app/jniLibs/`（`arm64-v8a`），生成 `assets/zhihu-build-info.properties` 并复制 `shared-export/resources` 到 `assets/`；`zhihu-app-strings` 生成应用文案。`buildRustJni` 仅以 `rs-hf-tokenizer/src`、`Cargo.toml`、`Cargo.lock` 与 NDK 版本为输入指纹，未变化时跳过 `cargo ndk`；`generateAppResources` 因读取 Git 哈希保持每次执行，但只改写变化的外部资源与构建信息，避免下游无谓重打包。CI 在 [setup action](../.github/actions/setup-build-inputs/action.yml) 中缓存 `cargo-ndk 4.1.2`。
+- 本地插件 `zhihu-plus-plus-next-android-glue` 用 `cargo-ndk` 构建 `rs-hf-tokenizer` 到 `app/jniLibs/`（`arm64-v8a`），生成 `assets/zhihu-build-info.properties` 并复制 `shared-export/resources` 到 `assets/`；`zhihu-plus-plus-next-app-strings` 生成应用文案。`buildRustJni` 仅以 `rs-hf-tokenizer/src`、`Cargo.toml`、`Cargo.lock` 与 NDK 版本为输入指纹，未变化时跳过 `cargo ndk`；`generateAppResources` 因读取 Git 哈希保持每次执行，但只改写变化的外部资源与构建信息，避免下游无谓重打包。CI 在 [setup action](../.github/actions/setup-build-inputs/action.yml) 中缓存 `cargo-ndk 4.1.2`。
 - 许可清单 `assets/aboutlibraries.json` 由 `python3 -I tools/generate_android_licenses.py` 从 `./kotlin show dependencies -m app --exclude-tests` 与 Toolchain Maven 缓存生成，并合入 `app/tools/android_full_licenses.py` 的 Full/Rust 许可；生成结果提交仓库，CI 用 `--check` 校验同步。相对旧 Gradle 基线 295 个库，当前约 300 个库/47 个许可：去重 KMP 平台变体、省略 debug ui-tooling、新增 Kotlin 运行时条目并替换 ONNX Runtime 为 LiteRT 依赖；详见 [ADR 0007](adr/0007-toolchain-android-app-alternatives.md)。
 - `app` 使用 `app/proguard-rules.pro` 与 `resourcePackaging.excludes/merges`；Release 默认启用 R8 与资源收缩，行为差异见 [ADR 0007](adr/0007-toolchain-android-app-alternatives.md)。
 
@@ -98,7 +99,7 @@ Cookie 持久化和账号状态共用 `shared-core` 的 `AccountSessionLock`。�
 - F-Droid 用 `app/module.yaml` 的 `settings.android.versionName` / `versionCode` 与纯数字标签检查更新，改版本号的方式不要偏离这两项。
 - 当前 Toolchain 0.15 的签名 Release APK 会在 APK 签名块中写入依赖清单（`DependencyInfo`），尚无配置关闭；F-Droid 等第三方源复核时需注意该已知差异。
 - 扫描器会报 `misc/chrome-open-on-pc/` 下的扩展压缩包，可在元数据中 `scandelete`。
-- Android 默认关闭自动检查更新，开启后在启动时最多每 3 小时检查一次 `Qxy0happy/zhihu-plus-plus` 的 GitHub Releases 正式版，只提示不自动下载。更新只接受 `zhihu++-full.apk`，并强制校验发布摘要 SHA-256、包名、versionName 与发布 tag 一致、versionCode 高于已安装版本以及 APK 签名证书与当前应用一致。
+- Android 默认关闭自动检查更新，开启后在启动时最多每 3 小时检查一次 `Qxy0happy/zhihu-plus-plus-next` 的 GitHub Releases 正式版，只提示不自动下载。更新只接受 `zhihu++-next-full.apk`，并强制校验发布摘要 SHA-256、包名、versionName 与发布 tag 一致、versionCode 高于已安装版本以及 APK 签名证书与当前应用一致。
 
 ## 比较发布包体积
 
@@ -148,7 +149,7 @@ Cookie 持久化和账号状态共用 `shared-core` 的 `AccountSessionLock`。�
 ./kotlin do ktlintFormat
 ```
 
-Windows 使用 `kotlin.bat`。`zhihu-quality` 插件调用 ktlint CLI 2.0.0，在 `.editorconfig` 规则下检查仓库内手写的 `.kt`/`.kts`（包含 `plugins/` 等目录），跳过 `.git`、`.jj`、`.kotlin`、`build` 等目录。格式通过不等于编译或行为验收通过。
+Windows 使用 `kotlin.bat`。`zhihu-plus-plus-next-quality` 插件调用 ktlint CLI 2.0.0，在 `.editorconfig` 规则下检查仓库内手写的 `.kt`/`.kts`（包含 `plugins/` 等目录），跳过 `.git`、`.jj`、`.kotlin`、`build` 等目录。格式通过不等于编译或行为验收通过。
 
 ### 文档引用检查
 
@@ -162,12 +163,12 @@ python3 -I .github/scripts/verify-markdown-links.py
 
 ### 手动构建与打包
 
-Actions → **Build Check** → **Run workflow** 默认构建 Android Debug APK（`./kotlin build -m app -v debug`，收集 `build/tasks/_app_buildAndroidDebug` 下的 APK 为 `zhihu++-debug.apk`）；仅构建、检查归档并上传 Actions 制品，不执行回归、启动应用或部署服务。完整选项、命令及工具参数见[工作流](../.github/workflows/other-branches-test.yml)。
+Actions → **Build Check** → **Run workflow** 默认构建 Android Debug APK（`./kotlin build -m app -v debug`，收集 `build/tasks/_app_buildAndroidDebug` 下的 APK 为 `zhihu++-next-debug.apk`）；仅构建、检查归档并上传 Actions 制品，不执行回归、启动应用或部署服务。完整选项、命令及工具参数见[工作流](../.github/workflows/other-branches-test.yml)。
 
 | 目标族 | 选择与区别 |
 | --- | --- |
 | 全部 | `all` 覆盖 Android Debug APK 及 AIGC 源码检查 |
-| Android | `android`：Debug APK（`zhihu++-debug.apk`） |
+| Android | `android`：Debug APK（`zhihu++-next-debug.apk`） |
 | 服务 | `aigc-server`：锁定依赖的 `cargo check`，不测试或部署 |
 
 这些入口不发布 Release 或后端，也不取消 PR 已选行为检查。用户明确要求不回归时只选纯构建入口，记录“未执行回归”，不修改门禁或将未执行记为通过。

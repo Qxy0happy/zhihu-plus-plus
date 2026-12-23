@@ -9,7 +9,7 @@ settings:
   kotlin:
     serialization: enabled
   android:
-    namespace: com.github.zly2006.zhihu.feature.feed
+    namespace: com.github.qxy0happy.zhihuplusnext.feature.feed
   compose:
     enabled: true
 

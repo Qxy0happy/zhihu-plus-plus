@@ -7,7 +7,7 @@ apply:
 
 settings:
   android:
-    namespace: com.github.zly2006.zhihu.runtime
+    namespace: com.github.qxy0happy.zhihuplusnext.runtime
   compose:
     enabled: true
 

@@ -1,9 +1,9 @@
 {
   "extensionName": {
-    "message": "Zhihu++ 在电脑打开"
+    "message": "Zhihu++ Next 在电脑打开"
   },
   "extensionDescription": {
-    "message": "在浏览器工具栏中查看并打开 Zhihu++ 发送到电脑的最新内容。"
+    "message": "在浏览器工具栏中查看并打开 Zhihu++ Next 发送到电脑的最新内容。"
   },
   "htmlLang": {
     "message": "zh-CN"
@@ -24,13 +24,13 @@
     "message": "没有找到收藏夹"
   },
   "noCollectionHint": {
-    "message": "请确认浏览器登录的是与手机相同的知乎账号，并先在 Zhihu++ 中点击「在电脑打开」。"
+    "message": "请确认浏览器登录的是与手机相同的知乎账号，并先在 Zhihu++ Next 中点击「在电脑打开」。"
   },
   "emptyCollection": {
     "message": "收藏夹是空的"
   },
   "emptyCollectionHint": {
-    "message": "先在 Zhihu++ 中点击「在电脑打开」。"
+    "message": "先在 Zhihu++ Next 中点击「在电脑打开」。"
   },
   "cannotOpen": {
     "message": "无法打开这条内容"

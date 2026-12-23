@@ -15,9 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package com.github.zly2006.zhihu.toolchain.appstrings.tasks
+package com.github.qxy0happy.zhihuplusnext.toolchain.appstrings.tasks
 
-import com.github.zly2006.zhihu.toolchain.appstrings.Settings
+import com.github.qxy0happy.zhihuplusnext.toolchain.appstrings.Settings
 import org.jetbrains.amper.plugins.Input
 import org.jetbrains.amper.plugins.Output
 import org.jetbrains.amper.plugins.TaskAction

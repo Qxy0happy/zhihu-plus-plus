@@ -9,7 +9,7 @@ settings:
   kotlin:
     serialization: enabled
   android:
-    namespace: com.github.zly2006.zhihu.domain
+    namespace: com.github.qxy0happy.zhihuplusnext.domain
 
 dependencies:
   - //shared-storage-api: exported

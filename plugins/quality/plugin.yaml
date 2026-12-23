@@ -1,12 +1,12 @@
 tasks:
   ktlintCheck:
-    action: !com.github.zly2006.zhihu.toolchain.quality.ktlintTask
+    action: !com.github.qxy0happy.zhihuplusnext.toolchain.quality.ktlintTask
       classpath:
         - io.github.ktlint.core:ktlint-cli:2.0.0
       projectRoot: ${project.rootDir}
       format: false
   ktlintFormat:
-    action: !com.github.zly2006.zhihu.toolchain.quality.ktlintTask
+    action: !com.github.qxy0happy.zhihuplusnext.toolchain.quality.ktlintTask
       classpath:
         - io.github.ktlint.core:ktlint-cli:2.0.0
       projectRoot: ${project.rootDir}

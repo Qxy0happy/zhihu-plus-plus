@@ -8,7 +8,7 @@
     <string name="delete">删除</string>
     <string name="clear">清空</string>
     <string name="read">已读</string>
-    <string name="login_title">知乎++登录</string>
+    <string name="login_title">知乎++ Next 登录</string>
     <string name="login_phone">手机号登录</string>
     <string name="login_qr">扫码登录</string>
     <string name="login_web_fallback">备用网页</string>
@@ -18,7 +18,7 @@
     <string name="login_success">登录成功</string>
     <string name="login_welcome">欢迎回来，%1$s</string>
     <string name="login_before_start">开始之前</string>
-    <string name="login_notice_intro">知乎++ 由开源社区维护，与知乎官方无隶属关系。请逐项展开阅读以下说明，再确认是否继续。</string>
+    <string name="login_notice_intro">知乎++ Next 由 Qxy0happy 维护，基于知乎++，与知乎官方无隶属关系。请逐项展开阅读以下说明，再确认是否继续。</string>
     <string name="login_notice_progress">已读 %1$d / %2$d 项</string>
     <string name="login_agree_notices">我已阅读并同意以上说明</string>
     <string name="expanded">已展开</string>
@@ -26,8 +26,8 @@
     <string name="login_agree_continue">同意并继续</string>
     <string name="login_official_app">下载官方 App</string>
     <string name="login_about_title">关于本应用</string>
-    <string name="login_about_summary">由开源社区维护，与知乎官方无隶属关系。</string>
-    <string name="login_about_notice">我清楚，本应用由开源社区开发和维护，不由知乎官方开发并运营，也不受到知乎官方的承认或支持，使用本应用的一切后果由我本人承担。我可以在 %1$s 下载官方应用。</string>
+    <string name="login_about_summary">由 Qxy0happy 维护，基于知乎++，与知乎官方无隶属关系。</string>
+    <string name="login_about_notice">我清楚，本应用由 Qxy0happy 基于开源项目知乎++ 开发维护，不由知乎官方开发并运营，也不受到知乎官方的承认或支持，使用本应用的一切后果由我本人承担。我可以在 %1$s 下载官方应用。</string>
     <string name="login_terms_title">使用约定</string>
     <string name="login_terms_summary">遵守知乎协议，内容仅用于个人浏览与备份。</string>
     <string name="login_terms_notice">在使用本应用的过程中，我承诺遵守知乎使用协议 %1$s 。我保证在使用过程中不侵犯知乎及其他作者的著作权，使用本应用产生的一切输出仅用于个人浏览和备份，不会进行传播等其他影响作者著作权的行为。</string>

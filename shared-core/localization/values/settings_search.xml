@@ -174,9 +174,9 @@
     </string-array>
     <string-array name="appearance_app_blur">
         <item>blur effects</item>
-        <item>floating glass</item>
+        <item>floating controls</item>
         <item>blur</item>
-        <item>glass</item>
+        <item>overlays</item>
         <item>background</item>
     </string-array>
     <string-array name="appearance_floating_bottom_bar">

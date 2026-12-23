@@ -4,7 +4,8 @@
     <string name="ad_with_action">%1$s广告</string>
     <string name="app_author">作者</string>
     <string name="app_author_badge">知乎++ 作者</string>
-    <string name="app_name">知乎++</string>
+    <string name="upstream_app_name">知乎++</string>
+    <string name="app_name">知乎++ Next</string>
     <string name="compact_billions">%1$s 十亿</string>
     <string name="compact_millions">%1$s 百万</string>
     <string name="compact_ten_thousands">%1$s 万</string>
@@ -63,6 +64,10 @@
     <string name="recommend_mixed_hint">融合安卓和网页端推荐算法，并过滤盐选内容</string>
     <string name="recommend_web">Web 端推荐</string>
     <string name="recommend_web_hint">使用知乎网页端的推荐算法</string>
+    <string name="recommend_short_android">安卓</string>
+    <string name="recommend_short_local">本地</string>
+    <string name="recommend_short_mixed">混合</string>
+    <string name="recommend_short_web">Web</string>
     <string name="redacted">已隐藏</string>
     <string name="type_answer">回答</string>
     <string name="type_article">文章</string>

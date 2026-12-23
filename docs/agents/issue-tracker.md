@@ -1,6 +1,6 @@
 # Issue tracker: GitHub
 
-仓库：`Qxy0happy/zhihu-plus-plus`（`zly2006/zhihu-plus-plus` 的 fork）。本仓库的 issue 与 spec 存放在 fork 的 GitHub Issues，所有操作使用 `gh` CLI。
+仓库：`Qxy0happy/zhihu-plus-plus-next`（`zly2006/zhihu-plus-plus` 的 fork）。本仓库的 issue 与 spec 存放在 fork 的 GitHub Issues，所有操作使用 `gh` CLI。
 
 ## 约定
 

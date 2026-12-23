@@ -1,6 +1,6 @@
 ---
 name: zhihu-reproduce
-description: 验证知乎的产品行为、接口、字段、分页和创作流程，并接入 Zhihu++。用于官方行为对齐、API include 判断、Web/Android 差异和协议稳定性检查。
+description: 验证知乎的产品行为、接口、字段、分页和创作流程，并接入 Zhihu++ Next。用于官方行为对齐、API include 判断、Web/Android 差异和协议稳定性检查。
 ---
 
 # 知乎功能与协议验证
@@ -13,7 +13,7 @@ description: 验证知乎的产品行为、接口、字段、分页和创作流�
 - Web 能完整覆盖时使用独立浏览器上下文；已知协议直接重放请求。Android 只补移动端特有入口、灰度或协议，记录官方版本和路径。
 - 需要确认 Android APK 内的协议字符串时，可用 [H.d 字符串解码器](../../../tools/decode_zhihu_strings.py) 离线还原：`python -I tools/decode_zhihu_strings.py <完整字面量>`，`--self-test` 运行自检。适用样本、算法与库摘要见脚本；不执行 APK、不读取登录数据，不保证兼容其他版本。
 - 不操作用户日常浏览器。远程调试使用独立 `--user-data-dir` 和当前可用端口，确认实例与登录态，不保存个人浏览器路径或本机工具配置。
-- Zhihu++ 只能证明项目行为，不能反过来证明官方行为。
+- Zhihu++ Next 只能证明项目行为，不能反过来证明官方行为。
 - 发布、发送、关注或删除等写操作没有授权就停在提交前。线上写入需实际管理接口和读回，seed 不算。
 
 ## 需要核对的内容

@@ -1,0 +1,546 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T22:14:59+08:00",
+  "title": "Design System: 天光阅览室 (Zhihu++ Next)",
+  "extensions": {
+    "colorMeta": {
+      "bookcase-green": {
+        "role": "primary",
+        "displayName": "书架深绿 Bookcase Green",
+        "canonical": "#0F3D34",
+        "tonalRamp": [
+          "#163630",
+          "#246659",
+          "#2D9A84",
+          "#37CDB0",
+          "#6ED3BF",
+          "#A1DDD1",
+          "#D0EBE6",
+          "#EEF7F5"
+        ]
+      },
+      "bookcase-green-night": {
+        "role": "primary",
+        "displayName": "书架深绿（深色）",
+        "canonical": "#0C322B",
+        "tonalRamp": [
+          "#163630",
+          "#23665A",
+          "#2D9A86",
+          "#36CEB2",
+          "#6ED4C1",
+          "#A1DED2",
+          "#D0EBE6",
+          "#EEF7F5"
+        ]
+      },
+      "reading-green": {
+        "role": "primary",
+        "displayName": "阅读绿 Reading Green",
+        "canonical": "#155C4B",
+        "tonalRamp": [
+          "#16372F",
+          "#236757",
+          "#2B9C81",
+          "#34D0AB",
+          "#6CD5BC",
+          "#A0DECF",
+          "#D0ECE5",
+          "#EDF7F5"
+        ]
+      },
+      "reading-green-night": {
+        "role": "primary",
+        "displayName": "阅读绿（深色）",
+        "canonical": "#8FD3BE",
+        "tonalRamp": [
+          "#1B322B",
+          "#2D5D4E",
+          "#3C8B72",
+          "#4CB897",
+          "#7CC5AF",
+          "#AAD5C7",
+          "#D4E7E2",
+          "#EFF6F4"
+        ]
+      },
+      "brass": {
+        "role": "secondary",
+        "displayName": "黄铜 Brass",
+        "canonical": "#85561D",
+        "tonalRamp": [
+          "#372815",
+          "#684822",
+          "#9D692A",
+          "#D28A33",
+          "#D6A66B",
+          "#DFC2A0",
+          "#ECDFD0",
+          "#F7F3ED"
+        ]
+      },
+      "brass-night": {
+        "role": "secondary",
+        "displayName": "黄铜（深色）",
+        "canonical": "#E0B06A",
+        "tonalRamp": [
+          "#372915",
+          "#694C21",
+          "#9E6E29",
+          "#D39131",
+          "#D7AB6A",
+          "#E0C59F",
+          "#ECE1CF",
+          "#F7F3ED"
+        ]
+      },
+      "brass-wash": {
+        "role": "secondary",
+        "displayName": "黄铜浸染 Brass Wash",
+        "canonical": "#ECDDC0",
+        "tonalRamp": [
+          "#342B18",
+          "#624E28",
+          "#947333",
+          "#C49740",
+          "#CDAF74",
+          "#DAC8A5",
+          "#EAE2D2",
+          "#F6F4EE"
+        ]
+      },
+      "brass-wash-night": {
+        "role": "secondary",
+        "displayName": "黄铜浸染（深色）",
+        "canonical": "#5A3F17",
+        "tonalRamp": [
+          "#362917",
+          "#654B24",
+          "#996E2E",
+          "#CB9039",
+          "#D2AA6F",
+          "#DDC5A2",
+          "#EBE0D1",
+          "#F7F3EE"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "日光纸 Paper",
+        "canonical": "#F3F6F2",
+        "tonalRamp": [
+          "#242B21",
+          "#404F3B",
+          "#5B7453",
+          "#77996C",
+          "#99B092",
+          "#BBC8B6",
+          "#DCE2DA",
+          "#F2F4F1"
+        ]
+      },
+      "paper-night": {
+        "role": "neutral",
+        "displayName": "日光纸（深色）",
+        "canonical": "#0A1310",
+        "tonalRamp": [
+          "#1E2E29",
+          "#34564A",
+          "#487F6D",
+          "#5CA88F",
+          "#87BBA9",
+          "#B0CFC4",
+          "#D7E5E0",
+          "#F0F5F3"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "墨 Ink",
+        "canonical": "#1A2421",
+        "tonalRamp": [
+          "#222A28",
+          "#3C4E48",
+          "#557269",
+          "#6E968A",
+          "#93AEA6",
+          "#B7C7C2",
+          "#DAE1DF",
+          "#F1F3F3"
+        ]
+      },
+      "ink-night": {
+        "role": "neutral",
+        "displayName": "墨（深色）",
+        "canonical": "#E4EFEA",
+        "tonalRamp": [
+          "#202D27",
+          "#375346",
+          "#4D7A66",
+          "#62A285",
+          "#8BB6A3",
+          "#B3CCC0",
+          "#D8E4DE",
+          "#F0F4F2"
+        ]
+      },
+      "steel": {
+        "role": "neutral",
+        "displayName": "钢灰 Steel",
+        "canonical": "#52625C",
+        "tonalRamp": [
+          "#242927",
+          "#404A46",
+          "#5B6B65",
+          "#778D85",
+          "#99A8A3",
+          "#BBC4C0",
+          "#DCE0DE",
+          "#F2F3F2"
+        ]
+      },
+      "steel-night": {
+        "role": "neutral",
+        "displayName": "钢灰（深色）",
+        "canonical": "#B2C4BC",
+        "tonalRamp": [
+          "#232A27",
+          "#3E4C46",
+          "#586F65",
+          "#729284",
+          "#96ACA2",
+          "#B9C6C0",
+          "#DBE1DE",
+          "#F1F3F2"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "细钢线 Hairline",
+        "canonical": "#CBD8D1",
+        "tonalRamp": [
+          "#232A26",
+          "#3D4D44",
+          "#577062",
+          "#709481",
+          "#95ADA0",
+          "#B8C6BF",
+          "#DBE1DE",
+          "#F1F3F2"
+        ]
+      },
+      "hairline-night": {
+        "role": "neutral",
+        "displayName": "细钢线（深色）",
+        "canonical": "#31413B",
+        "tonalRamp": [
+          "#232A27",
+          "#3D4D47",
+          "#577067",
+          "#719386",
+          "#95ACA4",
+          "#B8C6C1",
+          "#DBE1DF",
+          "#F1F3F3"
+        ]
+      },
+      "card-paper": {
+        "role": "neutral",
+        "displayName": "卡片纸 Card Paper",
+        "canonical": "#FAFCF9",
+        "tonalRamp": [
+          "#232F1E",
+          "#3F5733",
+          "#598146",
+          "#74AB59",
+          "#97BC85",
+          "#BAD0AF",
+          "#DBE5D6",
+          "#F1F5F0"
+        ]
+      },
+      "card-paper-night": {
+        "role": "neutral",
+        "displayName": "卡片纸（深色）",
+        "canonical": "#0F1A16",
+        "tonalRamp": [
+          "#1F2D28",
+          "#365349",
+          "#4B7B6A",
+          "#61A38B",
+          "#8AB7A7",
+          "#B2CDC3",
+          "#D8E4DF",
+          "#F0F4F3"
+        ]
+      },
+      "raised-paper": {
+        "role": "neutral",
+        "displayName": "抬升纸 Raised Paper",
+        "canonical": "#E7EEEA",
+        "tonalRamp": [
+          "#222B26",
+          "#3C4E44",
+          "#547361",
+          "#6D977F",
+          "#92AF9F",
+          "#B7C8BE",
+          "#DAE2DD",
+          "#F1F4F2"
+        ]
+      },
+      "raised-paper-night": {
+        "role": "neutral",
+        "displayName": "抬升纸（深色）",
+        "canonical": "#1A2B25",
+        "tonalRamp": [
+          "#202D28",
+          "#375249",
+          "#4D7A6A",
+          "#64A18B",
+          "#8CB5A7",
+          "#B3CBC3",
+          "#D8E3DF",
+          "#F0F4F3"
+        ]
+      },
+      "shell-ink": {
+        "role": "neutral",
+        "displayName": "外壳文字 Shell Ink",
+        "canonical": "#F3F7F3",
+        "tonalRamp": [
+          "#212B21",
+          "#3A503A",
+          "#527552",
+          "#699B69",
+          "#90B190",
+          "#B5C9B5",
+          "#D9E2D9",
+          "#F1F4F1"
+        ]
+      },
+      "shell-ink-night": {
+        "role": "neutral",
+        "displayName": "外壳文字（深色）",
+        "canonical": "#E9F4EF",
+        "tonalRamp": [
+          "#1E2F27",
+          "#335747",
+          "#468166",
+          "#59AB86",
+          "#85BCA3",
+          "#AFD0C1",
+          "#D6E5DF",
+          "#F0F5F2"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display-large": {
+        "displayName": "Display Large",
+        "purpose": "仅大型展示页与大号数字，不在信息流中使用。"
+      },
+      "display-medium": {
+        "displayName": "Display Medium",
+        "purpose": "大型展示页次级标题。"
+      },
+      "display-small": {
+        "displayName": "Display Small",
+        "purpose": "阅读页回答/文章题头与大型展示页紧凑标题（30/38sp SemiBold 衬线）。"
+      },
+      "headline-large": {
+        "displayName": "Headline Large",
+        "purpose": "页面级衬线标题。"
+      },
+      "headline-medium": {
+        "displayName": "Headline Medium",
+        "purpose": "AppPageHeader 页面标题（24sp SemiBold 衬线）。"
+      },
+      "headline-small": {
+        "displayName": "Headline Small",
+        "purpose": "紧凑页面标题。"
+      },
+      "title-large": {
+        "displayName": "Title Large",
+        "purpose": "信息流卡片、日报故事题头与评论抽屉标题（22/30sp 衬线；信息流与日报按阅读字号缩放）。"
+      },
+      "title-medium": {
+        "displayName": "Title Medium",
+        "purpose": "普通容器标题与阅读页作者行（16/24sp 无衬线 Medium）。"
+      },
+      "title-small": {
+        "displayName": "Title Small",
+        "purpose": "紧凑容器标题。"
+      },
+      "body-large": {
+        "displayName": "Body Large",
+        "purpose": "搜索提示与正文（16/26sp）。"
+      },
+      "body-medium": {
+        "displayName": "Body Medium",
+        "purpose": "信息流摘要与搜索空状态说明（15sp，行高按阅读设置缩放）。"
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "辅助说明、日报提示与次级文本。"
+      },
+      "label-large": {
+        "displayName": "Label Large",
+        "purpose": "采光窗分段带、搜索筛选与分段控件标签（14/20sp Medium）。"
+      },
+      "label-medium": {
+        "displayName": "Label Medium",
+        "purpose": "作者名与元数据（12/18sp，tnum，+0.02em）。"
+      },
+      "label-small": {
+        "displayName": "Label Small",
+        "purpose": "来源、时间、赞同等数字元数据（11/16sp，tnum，+0.02em）。"
+      }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Bookcase Header",
+      "kind": "nav",
+      "refersTo": "bookcase-header",
+      "description": "深绿书架外壳顶栏：承担状态栏 inset，标题、搜索、分段带与动作同在 560dp 中心列内。",
+      "html": "<header class=\"ds-bookcase\"><div class=\"ds-bookcase-row\"><button class=\"ds-icon-btn\" type=\"button\" aria-label=\"返回\">←</button><div class=\"ds-bookcase-title\">天光阅览室</div><button class=\"ds-icon-btn\" type=\"button\" aria-label=\"更多\">⋯</button></div></header>",
+      "css": ".ds-bookcase { background: #0F3D34; padding-top: 24px; font-family: system-ui, -apple-system, \"Segoe UI\", sans-serif; } .ds-bookcase-row { display: flex; align-items: center; gap: 8px; max-width: 560px; min-height: 56px; margin: 0 auto; padding: 0 16px; color: #F3F7F3; } .ds-bookcase-title { flex: 1; font: 600 22px/30px \"Noto Serif SC\", serif; letter-spacing: -0.01em; } .ds-icon-btn { display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 24px; background: transparent; color: #F3F7F3; font-size: 24px; cursor: pointer; } .ds-icon-btn:focus-visible { outline: 2px solid #E0B06A; outline-offset: 2px; }"
+    },
+    {
+      "name": "Segment Band (采光窗)",
+      "kind": "chip",
+      "refersTo": "recommendation-band",
+      "description": "深绿外壳上的等宽分格切换：首页推荐来源、搜索页签、关注页签与评论页签共用，48dp 触控目标。",
+      "html": "<div class=\"ds-band\" role=\"tablist\" aria-label=\"推荐来源\"><button class=\"ds-band-tab is-active\" type=\"button\" role=\"tab\" aria-selected=\"true\">Web</button><button class=\"ds-band-tab\" type=\"button\" role=\"tab\" aria-selected=\"false\">Android</button><button class=\"ds-band-tab\" type=\"button\" role=\"tab\" aria-selected=\"false\">Local</button><button class=\"ds-band-tab\" type=\"button\" role=\"tab\" aria-selected=\"false\">Mixed</button></div>",
+      "css": ".ds-band { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 560px; min-height: 48px; margin: 0 auto; overflow: hidden; border: 0.5px solid rgba(243, 247, 243, 0.22); border-radius: 10px; background: #0F3D34; font-family: system-ui, -apple-system, \"Segoe UI\", sans-serif; } .ds-band-tab { border: 0; border-right: 0.5px solid rgba(243, 247, 243, 0.22); background: transparent; color: rgba(243, 247, 243, 0.78); font: 500 14px/20px inherit; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-band-tab:last-child { border-right: 0; } .ds-band-tab.is-active { background: #F3F6F2; color: #85561D; font-weight: 600; } @media (prefers-color-scheme: dark) { .ds-band { background: #0C322B; } .ds-band-tab.is-active { background: #5A3F17; color: #F7DFB8; } } .ds-band-tab:focus-visible { outline: 2px solid #E0B06A; outline-offset: -2px; } .ds-band-tab[disabled] { color: rgba(243, 247, 243, 0.55); cursor: default; }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "search-bar",
+      "description": "搜索页顶栏里的 48dp 实色搜索框：10dp 圆角、抬升纸底、细钢线描边，配深绿外壳提交动作。",
+      "html": "<div class=\"ds-search-shell\"><button class=\"ds-icon-btn\" type=\"button\" aria-label=\"返回\">←</button><label class=\"ds-search-field\"><span aria-hidden=\"true\">⌕</span><input type=\"search\" placeholder=\"搜索内容\" aria-label=\"搜索内容\"><button class=\"ds-search-clear\" type=\"button\" aria-label=\"清除\">×</button></label><button class=\"ds-search-submit\" type=\"button\">搜索</button></div>",
+      "css": ".ds-search-shell { display: flex; align-items: center; gap: 4px; max-width: 560px; margin: 0 auto; padding: 8px; background: #0F3D34; font-family: system-ui, -apple-system, \"Segoe UI\", sans-serif; } .ds-search-field { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 8px 0 12px; border: 0.5px solid #CBD8D1; border-radius: 10px; background: #E7EEEA; color: #52625C; } .ds-search-field input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #1A2421; font: 400 16px/26px inherit; } .ds-search-field input::placeholder { color: #52625C; } .ds-search-field:focus-within { outline: 2px solid #E0B06A; outline-offset: 1px; } .ds-search-clear { width: 48px; height: 48px; border: 0; background: transparent; color: #52625C; font-size: 20px; cursor: pointer; } .ds-search-submit { min-width: 48px; min-height: 48px; padding: 0 8px; border: 0; background: transparent; color: #F3F7F3; font: 500 14px/20px inherit; cursor: pointer; } .ds-search-submit[disabled] { color: #81958F; cursor: default; }"
+    },
+    {
+      "name": "Feed Card",
+      "kind": "card",
+      "refersTo": "feed-card",
+      "description": "扁平信息流卡片：16dp 圆角卡片纸底、0.5dp 描边、零投影；衬线题头、钢灰摘要、作者与等宽数字元数据。",
+      "html": "<article class=\"ds-feed-card\" tabindex=\"0\"><h3 class=\"ds-feed-title\">如何理解一台旧设备上的本地推荐？</h3><div class=\"ds-feed-body\"><p class=\"ds-feed-summary\">推荐权重在设备端计算，屏蔽词与话题规则同样留在本机，因此信息流不依赖云端排序。</p><div class=\"ds-feed-thumb\" aria-hidden=\"true\"></div></div><footer class=\"ds-feed-meta\"><span class=\"ds-feed-avatar\" aria-hidden=\"true\"></span><span class=\"ds-feed-name\">作者名</span><span class=\"ds-feed-stats\">1.2k 赞同 · 36 评论</span></footer></article>",
+      "css": ".ds-feed-card { display: block; box-sizing: border-box; padding: 14px 8px; margin: 8px 12px; background: #FAFCF9; color: #1A2421; border: 0.5px solid #CBD8D1; border-radius: 16px; font-family: system-ui, -apple-system, \"Segoe UI\", sans-serif; cursor: pointer; } .ds-feed-title { margin: 0 0 6px; font: 600 22px/30px \"Noto Serif SC\", serif; letter-spacing: -0.01em; } .ds-feed-body { display: flex; gap: 10px; align-items: flex-start; } .ds-feed-summary { flex: 1; margin: 0; color: #52625C; font: 400 15px/24px inherit; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; } .ds-feed-thumb { flex: none; width: 104px; height: 72px; border-radius: 12px; background: #E7EEEA; } .ds-feed-meta { display: flex; align-items: center; gap: 6px; margin-top: 12px; color: #52625C; font: 500 11px/16px inherit; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; } .ds-feed-avatar { width: 24px; height: 24px; border-radius: 50%; background: #E7EEEA; } .ds-feed-stats { margin-left: auto; } .ds-feed-card:focus-visible { outline: 2px solid #85561D; outline-offset: 2px; }"
+    },
+    {
+      "name": "Reading Page",
+      "kind": "custom",
+      "refersTo": "reading-sheet",
+      "description": "560dp 连续纸页阅读场景：深绿外壳顶栏、衬线题头、作者行、只读黄铜书签带与底栏动作。",
+      "html": "<main class=\"ds-reading\"><header class=\"ds-reading-bar\"><button class=\"ds-icon-btn\" type=\"button\" aria-label=\"返回\">←</button><span class=\"ds-reading-spacer\"></span><button class=\"ds-icon-btn\" type=\"button\" aria-label=\"搜索正文\">⌕</button><button class=\"ds-icon-btn\" type=\"button\" aria-label=\"更多\">⋮</button></header><div class=\"ds-reading-viewport\"><article class=\"ds-reading-sheet\"><h1>为什么生活中看不见大龄剩男焦虑呢？</h1><div class=\"ds-byline\"><span class=\"ds-byline-avatar\" aria-hidden=\"true\"></span><div><strong>Ashley</strong><small>作者简介</small></div></div><hr class=\"ds-hairline\"><p class=\"ds-reading-body\">先说结论：同样都是 6000 元的工资，同样都是家庭不富裕，男性更能接受目前的生活……</p><i class=\"ds-ribbon\" aria-hidden=\"true\"></i></article></div><footer class=\"ds-reading-dock\"><button type=\"button\">▲ 120</button><button type=\"button\">▣ 36</button><button type=\"button\">▢</button><button type=\"button\">▼</button></footer></main>",
+      "css": ".ds-reading { min-height: 100%; background: #F3F6F2; font-family: system-ui, -apple-system, \"Segoe UI\", sans-serif; } .ds-reading-bar { display: flex; align-items: center; gap: 4px; padding: 8px 4px; background: #0F3D34; color: #F3F7F3; } .ds-reading-spacer { flex: 1; } .ds-reading-viewport { display: flex; justify-content: center; padding: 8px 12px 0; } .ds-reading-sheet { position: relative; box-sizing: border-box; width: 100%; max-width: 560px; padding: 24px 20px 16px; background: #FAFCF9; color: #1A2421; border: 0.5px solid #CBD8D1; border-radius: 16px; } .ds-reading-sheet h1 { margin: 0 0 12px; font: 600 30px/38px \"Noto Serif SC\", serif; letter-spacing: -0.01em; } .ds-byline { display: flex; align-items: center; gap: 8px; min-height: 48px; } .ds-byline-avatar { width: 32px; height: 32px; border-radius: 50%; background: #E7EEEA; } .ds-byline strong { display: block; font: 500 16px/24px inherit; } .ds-byline small { color: #52625C; font: 400 12px/18px inherit; } .ds-hairline { margin: 8px 0 12px; border: 0; border-top: 0.5px solid #CBD8D1; } .ds-reading-body { margin: 0; color: #1A2421; font: 400 17px/30px inherit; white-space: pre-line; } .ds-reading-dock { display: flex; justify-content: space-evenly; max-width: 560px; min-height: 52px; margin: 0 auto; border-top: 0.5px solid #CBD8D1; background: #FAFCF9; } .ds-reading-dock button { min-width: 48px; min-height: 48px; border: 0; background: transparent; color: #52625C; font: 500 13px/20px inherit; cursor: pointer; } .ds-reading-bar .ds-icon-btn { color: #F3F7F3; } .ds-ribbon { position: absolute; top: 0; right: 6px; width: 4px; height: 12%; background: #85561D; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 4px), 0 100%); }"
+    },
+    {
+      "name": "Reading Bookmark Ribbon",
+      "kind": "custom",
+      "refersTo": "reading-sheet",
+      "description": "阅读纸页右缘的只读进度书签带：细钢线轨道与黄铜带，尾端缺口，不响应拖动。",
+      "html": "<div class=\"ds-ribbon-rail\" aria-hidden=\"true\"><span class=\"ds-ribbon-fill\"></span></div>",
+      "css": ".ds-ribbon-rail { position: relative; width: 8px; min-height: 160px; background: linear-gradient(#CBD8D1, #CBD8D1) center / 1px 100% no-repeat; } .ds-ribbon-fill { position: absolute; top: 0; left: 2px; width: 4px; height: 42%; background: #85561D; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 4px), 0 100%); } @media (prefers-color-scheme: dark) { .ds-ribbon-rail { background-image: linear-gradient(#31413B, #31413B); } .ds-ribbon-fill { background: #E0B06A; } }"
+    },
+    {
+      "name": "Reading Action Bar",
+      "kind": "nav",
+      "refersTo": "reading-action-bar",
+      "description": "阅读页底部动作栏：52dp 最小高度、0.5dp 顶线、48dp 动作目标，选中赞同用阅读绿，无投影。",
+      "html": "<nav class=\"ds-action-bar\" aria-label=\"阅读操作\"><button type=\"button\">▲ 120</button><button type=\"button\">▣ 36</button><button type=\"button\">▢ 收藏</button><button type=\"button\">▼</button></nav>",
+      "css": ".ds-action-bar { display: flex; align-items: center; justify-content: space-evenly; max-width: 560px; min-height: 52px; margin: 0 auto; padding: 0 16px; border-top: 0.5px solid #CBD8D1; background: #FAFCF9; font-family: system-ui, -apple-system, \"Segoe UI\", sans-serif; } .ds-action-bar button { min-width: 48px; min-height: 48px; border: 0; border-radius: 24px; background: transparent; color: #52625C; font: 500 13px/20px inherit; cursor: pointer; } .ds-action-bar button[aria-pressed=\"true\"] { background: #155C4B; color: #F5FBF8; } .ds-action-bar button:focus-visible { outline: 2px solid #85561D; outline-offset: 2px; } @media (prefers-color-scheme: dark) { .ds-action-bar { background: #0F1A16; border-color: #31413B; } .ds-action-bar button { color: #B2C4BC; } .ds-action-bar button[aria-pressed=\"true\"] { background: #8FD3BE; color: #07382E; } }"
+    },
+    {
+      "name": "Comment Drawer",
+      "kind": "custom",
+      "refersTo": "comment-drawer",
+      "description": "92% 高纸面评论抽屉：28dp 顶部圆角、32% 遮罩、深绿页签头、采光窗页签与连续纸面评论行。",
+      "html": "<section class=\"ds-comment-sheet\"><header class=\"ds-comment-head\"><div><h2>评论</h2><small>36 条已加载</small></div><button type=\"button\" aria-label=\"排序\">≡</button><button type=\"button\" aria-label=\"关闭\">×</button></header><div class=\"ds-band ds-comment-tabs\" role=\"tablist\"><button class=\"ds-band-tab is-active\" role=\"tab\" aria-selected=\"true\">全部 36</button><button class=\"ds-band-tab\" role=\"tab\" aria-selected=\"false\">按句 8</button></div><div class=\"ds-comment-row\"><span class=\"ds-comment-avatar\" aria-hidden=\"true\"></span><div><strong>评论者</strong><p>这条评论是一段连续的纸面文字，直接贴在纸面上。</p><div class=\"ds-comment-actions\"><button type=\"button\">▲ 12</button><button type=\"button\">▣ 3</button></div></div></div><footer class=\"ds-comment-composer\"><button type=\"button\">写评论…</button></footer></section>",
+      "css": ".ds-comment-sheet { display: flex; flex-direction: column; width: 100%; max-width: 560px; height: 92%; margin: 8% auto 0; overflow: hidden; border: 0.5px solid #CBD8D1; border-bottom: 0; border-radius: 28px 28px 0 0; background: #FAFCF9; font-family: system-ui, -apple-system, \"Segoe UI\", sans-serif; } .ds-comment-head { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: #0F3D34; color: #F3F7F3; } .ds-comment-head > div { flex: 1; } .ds-comment-head h2 { margin: 0; font: 600 22px/30px \"Noto Serif SC\", serif; } .ds-comment-head small { color: rgba(243, 247, 243, 0.78); font: 500 12px/18px inherit; } .ds-comment-head button { width: 48px; height: 48px; border: 0; border-radius: 24px; background: transparent; color: #F3F7F3; cursor: pointer; } .ds-comment-tabs { margin: 0 16px 8px; background: #0F3D34; } .ds-comment-row { display: flex; gap: 8px; padding: 12px 16px; border-bottom: 0.5px solid #CBD8D1; color: #1A2421; } .ds-comment-avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #E7EEEA; } .ds-comment-row strong { font: 700 16px/24px inherit; } .ds-comment-row p { margin: 4px 0; color: #1A2421; font: 400 15px/25px inherit; } .ds-comment-actions { display: flex; gap: 4px; } .ds-comment-actions button { min-height: 48px; padding: 0 8px; border: 0; border-radius: 24px; background: #E7EEEA; color: #52625C; font: 500 13px/20px inherit; } .ds-comment-composer { margin-top: auto; padding: 8px 16px 16px; border-top: 0.5px solid #CBD8D1; background: #EDF2EE; } .ds-comment-composer button { width: 100%; min-height: 48px; border: 0.5px solid #CBD8D1; border-radius: 24px; background: #E7EEEA; color: #52625C; text-align: left; padding: 0 20px; font: 400 16px/26px inherit; }"
+    },
+    {
+      "name": "Bottom Bar",
+      "kind": "nav",
+      "refersTo": "bottom-bar-item",
+      "description": "标准 Material 短导航栏，选中项用阅读绿与 12% 指示器，未选中项用钢灰，整项 48dp 触控目标。",
+      "html": "<nav class=\"ds-bottom-bar\" aria-label=\"主导航\"><button class=\"ds-bottom-item is-selected\" type=\"button\" aria-current=\"page\"><span class=\"ds-bottom-indicator\">⌂</span><span>首页</span></button><button class=\"ds-bottom-item\" type=\"button\"><span class=\"ds-bottom-indicator\">⌕</span><span>关注</span></button><button class=\"ds-bottom-item\" type=\"button\"><span class=\"ds-bottom-indicator\">▤</span><span>日报</span></button></nav>",
+      "css": ".ds-bottom-bar { display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; padding: 0 4px 4px; background: #EDF2EE; border-top: 0.5px solid #CBD8D1; font-family: system-ui, -apple-system, \"Segoe UI\", sans-serif; } .ds-bottom-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 48px; padding: 6px 0; border: 0; border-radius: 12px; background: transparent; color: #52625C; font: 500 12px/18px inherit; letter-spacing: 0.02em; cursor: pointer; } .ds-bottom-indicator { display: grid; place-items: center; width: 40px; height: 28px; border-radius: 14px; font-size: 20px; } .ds-bottom-item.is-selected { color: #155C4B; font-weight: 600; } .ds-bottom-item.is-selected .ds-bottom-indicator { background: rgba(21, 92, 75, 0.12); } .ds-bottom-item:focus-visible { outline: 2px solid #85561D; outline-offset: 2px; }"
+    },
+    {
+      "name": "Empty State",
+      "kind": "custom",
+      "refersTo": "empty-state",
+      "description": "居中空状态：黄铜浸染圆底图标、衬线题头、钢灰说明与可选动作，留白 32dp。",
+      "html": "<div class=\"ds-empty\"><div class=\"ds-empty-icon\" aria-hidden=\"true\">⌕</div><h2 class=\"ds-empty-title\">还没有本地推荐</h2><p class=\"ds-empty-desc\">在设置中导入内容或回到 Web 来源开始阅读。</p><button class=\"ds-empty-action\" type=\"button\">前往设置</button></div>",
+      "css": ".ds-empty { display: flex; flex-direction: column; align-items: center; padding: 32px; text-align: center; background: #F3F6F2; color: #1A2421; font-family: system-ui, -apple-system, \"Segoe UI\", sans-serif; } .ds-empty-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #ECDDC0; color: #3E2A0B; font-size: 24px; } .ds-empty-title { margin: 12px 0 0; font: 600 22px/30px \"Noto Serif SC\", serif; letter-spacing: -0.01em; } .ds-empty-desc { margin: 4px 0 0; font: 400 15px/25px inherit; color: #52625C; } .ds-empty-action { margin-top: 16px; min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: #155C4B; color: #F5FBF8; font: 500 14px/20px inherit; cursor: pointer; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "天光阅览室 (Daylight Reading Room)",
+    "overview": "Zhihu++ Next 是一间安静的阅览室：深绿哑光书架色（`#0F3D34` 浅色 / `#0C322B` 深色）承担主标签页顶栏、搜索页顶栏与阅读页顶栏的外壳，日光纸白（`#F3F6F2` / `#0A1310`）铺开信息流与阅读纸页，墨色（`#1A2421` / `#E4EFEA`）承载文字，黄铜（`#85561D` / `#E0B06A`）只在真实状态与关键动作上点亮。所有表面都是哑光实色，深度由一档纸面色与 0.5dp 细钢线建立，而不是投影、模糊或装饰渐变。\n\n这是一个单一、统一的 Android 主题，不提供双皮肤、自定义主题色、模糊效果开关或 Apple 风格浮栏，也不以“高度可定制”为卖点。首页拒绝白底蓝胶囊搜索与液态玻璃式信息流：搜索框落在深绿外壳内，来源切换用四格“采光窗”呈现；搜索页、关注页、日报与热榜沿用同一外壳和分段带。阅读页把回答与文章放回一张 560dp 连续纸页，右缘黄铜书签带只显示进度，评论从 92% 高的纸面抽屉展开并保留深绿页签头。设置、个人主页与通知等分组页保持纸面页标题与分组卡。猫标、蓝色加号启动动画与应用图标属于产品品牌资产，不随主题改绘。\n\n这套世界同样约束宽屏与旧设备：内容列夹在 560dp 中心列，不使用多栏或重阴影；字体只用两套声音（衬线题头、无衬线正文），在低端设备上也保持清晰与轻量。",
+    "keyCharacteristics": [
+      "深绿哑光外壳（`primaryContainer`）覆盖主标签页顶栏、搜索页顶栏、阅读页顶栏与评论抽屉页签头，实色、无模糊、无滚动采样着色。",
+      "日光纸面信息流（`background`）上放扁平的卡片纸（`surfaceContainerLow`）卡片，16dp 圆角、0.5dp 细线描边、零投影。",
+      "阅读页以 560dp 连续纸页承载标题、作者、元数据与正文；右缘 8dp 黄铜书签带只显示进度，不承担拖动。",
+      "评论抽屉 92% 高、顶部 28dp 圆角、深绿页签头；评论列表是连续纸面行，不使用嵌套卡片。",
+      "主标签页、搜索页与评论抽屉共用「采光窗」分段带；黄铜（`secondary`）只用于真实状态、选中与关键动作。",
+      "题头用随包携带的 Noto Serif SC SemiBold（SIL OFL 1.1），正文与标签用系统无衬线，元数据启用等宽数字（`tnum`）。",
+      "触控目标至少 48dp；内容列上限 560dp；首页不设单一主操作，因此没有 release FAB；阅读页以底栏按需回归代替常驻主操作。"
+    ],
+    "rules": [
+      {
+        "name": "The Bookcase Shell Rule",
+        "body": "主标签页顶栏、搜索页顶栏、阅读页顶栏、推荐来源带与评论抽屉页签头共用同一块哑光深绿外壳（`primaryContainer`），其上只用外壳文字色（`onPrimaryContainer`）与半透明变体；外壳永远实色，不采样滚动内容，不使用玻璃、模糊、渐变或随滚动变色。",
+        "section": "colors"
+      },
+      {
+        "name": "The Brass Is a Signal Rule",
+        "body": "黄铜（`secondary`）只表示真实状态与关键动作：当前推荐来源、选中项、主要操作与阅读进度。非当前来源用外壳文字色降透明度（可用 0.78，禁用 0.55），次要信息用钢灰；黄铜不做装饰、不做整块强调、不给非状态图标着色。",
+        "section": "colors"
+      },
+      {
+        "name": "The Two-Voice Rule",
+        "body": "题头用 Noto Serif SC SemiBold，正文、按钮与标签用系统无衬线，数字元数据用等宽数字（`tnum`）。不把无衬线题头或无衬线正文换成衬线，不给衬线字合成假粗体；信息流题头不超过 titleLarge（22sp），阅读页题头使用 displaySmall（30sp）是唯一例外。",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Stack Rule",
+        "body": "抬升一层只做两件事：换一档纸面色（背景 → `surfaceContainerLow` → `surfaceContainerHigh`）并加 0.5dp `outlineVariant` 细线。不叠加投影、毛玻璃、模糊或渐变来区分层次。",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do 用 `primaryContainer` 深绿作为主标签页、搜索页、阅读页顶栏与评论抽屉页签头的连续外壳，其上文字只用 `onPrimaryContainer` 及其透明度变体；只有当前顶层页面设置状态栏图标明暗。",
+      "Do 用共享的「采光窗」分段带承载首页推荐来源、搜索页签、关注页签与评论页签，保持 48dp 触控目标与可读的选中/禁用对比。",
+      "Do 用 16dp 圆角、`surfaceContainerLow` 卡片纸与 0.5dp `outlineVariant` 描边做信息流卡片，并设 `elevation = 0.dp`。",
+      "Do 把信息流题头留给 Noto Serif SC SemiBold（titleLarge 22/30sp），摘要与标签用系统无衬线，数字元数据用 `labelSmall` 加 `tnum`；阅读页题头使用 displaySmall 30/38sp。",
+      "Do 用 560dp 连续纸页承载阅读正文，用 8dp 黄铜书签带只读展示进度，并用 92% 高、28dp 顶部圆角的纸面抽屉展开评论；设置、个人主页与通知等分组页保持纸面页标题与分组卡。",
+      "Do 把首页、主标签页、搜索页、阅读页与评论抽屉列限制在 560dp 居中、页面左右留白 16dp，并保证所有可点击元素至少 48dp。",
+      "Do 只在当前推荐来源、选中项、阅读进度与关键动作上使用黄铜 `secondary` / `secondaryContainer`。",
+      "Do 按 `fontSizePercent` 与 `lineHeightPercent` 缩放信息流题头和摘要，保留摘要 4 行截断与标题行高同比缩放；阅读页正文跟随阅读字号与行高设置。",
+      "Do 在 AMOLED 深色下把背景、表面与最低容器压到 `#000000`，其余层级沿用深色阶梯。"
+    ],
+    "donts": [
+      "Don't 在首页、搜索、阅读或评论表面使用液态玻璃、背景模糊、装饰渐变、投影或随滚动采样的着色外壳。",
+      "Don't 恢复白底蓝胶囊搜索框，或恢复第二套皮肤切换、自定义主题色、模糊效果开关与 Apple 风格浮栏。",
+      "Don't 用黄铜做装饰、整块强调或给非状态图标着色；非当前标签用外壳文字色降低透明度（0.78 / 禁用 0.55）。",
+      "Don't 在阅读页与评论抽屉嵌套卡片、加单侧强调条或书签带拖动手势，破坏连续纸面与只读进度。",
+      "Don't 在首页添加 release FAB 或高饱和彩色卡片底，也不在阅读页恢复常驻主操作。",
+      "Don't 把 Miuix 双皮肤分支、旧皮肤 token（`LocalAppSkinTokens`）或玻璃辅助函数写进新界面。",
+      "Don't 改绘猫标、蓝色加号启动动画或应用图标来匹配主题。"
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "1b79dd9c14c3a4977fa630dd74894bc5c29a4fc5a9c613fa041deb34a64b6e6d"
+  }
+}

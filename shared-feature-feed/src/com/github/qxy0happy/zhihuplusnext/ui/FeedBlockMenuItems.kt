@@ -1,0 +1,106 @@
+/*
+ * Zhihu++ - Free & Ad-Free Zhihu client for all platforms.
+ * Copyright (C) 2024-2026, zly2006 <i@zly2006.me>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation (version 3 only).
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package com.github.qxy0happy.zhihuplusnext.ui
+
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import com.github.qxy0happy.zhihuplusnext.data.DataHolder
+import com.github.qxy0happy.zhihuplusnext.data.Feed
+import com.github.qxy0happy.zhihuplusnext.data.FeedDisplayItem
+import com.github.qxy0happy.zhihuplusnext.data.target
+import com.github.qxy0happy.zhihuplusnext.i18n.FeedStrings
+import com.github.qxy0happy.zhihuplusnext.platform.UserMessageSink
+import com.github.qxy0happy.zhihuplusnext.ui.components.AppDropdownMenuItem
+import com.github.qxy0happy.zhihuplusnext.ui.components.FeedAuthorBlockRequest
+import com.github.qxy0happy.zhihuplusnext.ui.components.FeedAuthorBlockType
+import com.github.qxy0happy.zhihuplusnext.viewmodel.PaginationEnvironment
+import com.github.qxy0happy.zhihuplusnext.viewmodel.feed.BaseFeedViewModel
+
+/** 主页额外提供关键词屏蔽，其他卡片只展示实际支持的操作。 */
+@Composable
+internal fun FeedBlockMenuItems(
+    item: FeedDisplayItem,
+    viewModel: BaseFeedViewModel,
+    paginationEnvironment: PaginationEnvironment,
+    userMessages: UserMessageSink,
+    dismissMenu: () -> Unit,
+    onBlockByKeywords: ((title: String, excerpt: String?) -> Unit)? = null,
+    onAuthorBlockRequest: (FeedAuthorBlockRequest) -> Unit,
+) {
+    if (onBlockByKeywords != null) {
+        AppDropdownMenuItem(
+            text = { Text(FeedStrings.blockByKeyword) },
+            onClick = {
+                dismissMenu()
+                viewModel.handleBlockByKeywords(paginationEnvironment, userMessages, item) { (_, contentInfo) ->
+                    onBlockByKeywords(contentInfo.first, contentInfo.second)
+                }
+            },
+        )
+    }
+    AppDropdownMenuItem(
+        text = { Text(FeedStrings.blockUser) },
+        onClick = {
+            dismissMenu()
+            viewModel.handleBlockUser(paginationEnvironment, userMessages, item) { authorInfo ->
+                val request = FeedAuthorBlockRequest(
+                    type = FeedAuthorBlockType.CONTENT_AUTHOR,
+                    userId = authorInfo.first,
+                    userName = authorInfo.second,
+                )
+                onAuthorBlockRequest(request)
+            }
+        },
+    )
+    val canBlockQuestionAuthor = when (item.feed?.target) {
+        is Feed.AnswerTarget, is Feed.QuestionTarget -> true
+        else -> item.raw is DataHolder.Answer || item.raw is DataHolder.Question
+    }
+    if (canBlockQuestionAuthor) {
+        AppDropdownMenuItem(
+            text = { Text(FeedStrings.blockQuestionAuthor) },
+            onClick = {
+                dismissMenu()
+                viewModel.handleBlockQuestionAuthor(paginationEnvironment, userMessages, item) { authorInfo ->
+                    val request = FeedAuthorBlockRequest(
+                        type = FeedAuthorBlockType.QUESTION_AUTHOR,
+                        userId = authorInfo.first,
+                        userName = authorInfo.second,
+                    )
+                    onAuthorBlockRequest(request)
+                }
+            },
+        )
+    }
+    val topics = when (val raw = item.raw) {
+        is DataHolder.Answer -> raw.question.topics
+        is DataHolder.Question -> raw.topics
+        is DataHolder.Article -> raw.topics ?: emptyList()
+        is DataHolder.Pin -> raw.topics ?: emptyList()
+        else -> emptyList()
+    }
+    topics.forEach { topic ->
+        AppDropdownMenuItem(
+            text = { Text(FeedStrings.blockTopic(topic.name)) },
+            onClick = {
+                dismissMenu()
+                viewModel.handleBlockTopic(paginationEnvironment, userMessages, topic.id, topic.name)
+            },
+        )
+    }
+}

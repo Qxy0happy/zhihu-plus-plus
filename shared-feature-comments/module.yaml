@@ -9,7 +9,7 @@ settings:
   kotlin:
     serialization: enabled
   android:
-    namespace: com.github.zly2006.zhihu.feature.comments
+    namespace: com.github.qxy0happy.zhihuplusnext.feature.comments
   compose:
     enabled: true
 

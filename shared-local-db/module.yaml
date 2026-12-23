@@ -7,7 +7,7 @@ apply:
 
 settings:
   android:
-    namespace: com.github.zly2006.zhihu.shared.localdb
+    namespace: com.github.qxy0happy.zhihuplusnext.shared.localdb
   kotlin:
     ksp:
       version: 2.3.15

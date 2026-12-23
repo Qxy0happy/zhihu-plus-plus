@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package com.github.zly2006.zhihu.toolchain.appstrings
+package com.github.qxy0happy.zhihuplusnext.toolchain.appstrings
 
 import org.jetbrains.amper.plugins.Configurable
 
@@ -25,5 +25,5 @@ interface Settings {
     val catalogs: String get() = "localization"
 
     /** 生成 Kotlin 文件的包名，需与模块内 `AppLanguage`、`AppLocale`、`localizedText` 的包一致。 */
-    val packageName: String get() = "com.github.zly2006.zhihu.i18n"
+    val packageName: String get() = "com.github.qxy0happy.zhihuplusnext.i18n"
 }

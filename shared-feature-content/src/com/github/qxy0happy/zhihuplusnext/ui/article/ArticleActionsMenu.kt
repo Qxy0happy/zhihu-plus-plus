@@ -1,0 +1,370 @@
+/*
+ * Zhihu++ - Free & Ad-Free Zhihu client for all platforms.
+ * Copyright (C) 2024-2026, zly2006 <i@zly2006.me>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation (version 3 only).
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package com.github.qxy0happy.zhihuplusnext.ui.article
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.GetApp
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Report
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Summarize
+import androidx.compose.material.icons.outlined.DesktopWindows
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.github.qxy0happy.zhihuplusnext.i18n.ContentStrings
+import com.github.qxy0happy.zhihuplusnext.i18n.WidgetsStrings
+import com.github.qxy0happy.zhihuplusnext.navigation.Article
+import com.github.qxy0happy.zhihuplusnext.navigation.ArticleType
+import com.github.qxy0happy.zhihuplusnext.navigation.LocalNavigator
+import com.github.qxy0happy.zhihuplusnext.navigation.WriteAnswer
+import com.github.qxy0happy.zhihuplusnext.reading.ReadingContentType
+import com.github.qxy0happy.zhihuplusnext.reading.ReadingPlaybackStatus
+import com.github.qxy0happy.zhihuplusnext.reading.ReadingQueueItem
+import com.github.qxy0happy.zhihuplusnext.reading.ReadingStartRequest
+import com.github.qxy0happy.zhihuplusnext.reading.hasReadableFields
+import com.github.qxy0happy.zhihuplusnext.reading.loadReadingPlaybackSpeed
+import com.github.qxy0happy.zhihuplusnext.reading.loadReadingPreferences
+import com.github.qxy0happy.zhihuplusnext.reading.rememberReadingPlayerController
+import com.github.qxy0happy.zhihuplusnext.runtime.account.rememberZhihuAccountStore
+import com.github.qxy0happy.zhihuplusnext.runtime.environment.rememberPageEnvironment
+import com.github.qxy0happy.zhihuplusnext.runtime.platform.rememberSettingsStore
+import com.github.qxy0happy.zhihuplusnext.ui.articleActionText
+import com.github.qxy0happy.zhihuplusnext.ui.components.AppAlertDialog
+import com.github.qxy0happy.zhihuplusnext.ui.components.AppDropdownMenuItem
+import com.github.qxy0happy.zhihuplusnext.ui.components.AppIcon
+import com.github.qxy0happy.zhihuplusnext.ui.components.AppSpinner
+import com.github.qxy0happy.zhihuplusnext.ui.components.AppTextButton
+import com.github.qxy0happy.zhihuplusnext.ui.components.ShareAction
+import com.github.qxy0happy.zhihuplusnext.ui.components.rememberAppBottomSheetState
+import com.github.qxy0happy.zhihuplusnext.ui.components.rememberShareActionExecutor
+import com.github.qxy0happy.zhihuplusnext.ui.platform.rememberWebViewUrlOpener
+import com.github.qxy0happy.zhihuplusnext.ui.rememberArticleBrowserOpener
+import com.github.qxy0happy.zhihuplusnext.ui.reportUrl
+import com.github.qxy0happy.zhihuplusnext.ui.state.rememberAccountCoroutineScope
+import com.github.qxy0happy.zhihuplusnext.viewmodel.ArticleViewModel
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ArticleActionsMenu(
+    article: Article,
+    viewModel: ArticleViewModel,
+    answerQueueFallbackProvider: (suspend (limit: Int) -> List<Article>)? = null,
+    showMenu: Boolean,
+    onDismissRequest: () -> Unit,
+    onRefreshRequest: () -> Unit,
+    onSummaryRequest: () -> Unit,
+    onAigcFlagRequest: () -> Unit,
+    onExportRequest: () -> Unit,
+) {
+    val environment = rememberPageEnvironment(allowGuestAccess = true)
+    val openArticleInBrowser = rememberArticleBrowserOpener()
+    val openWebUrl = rememberWebViewUrlOpener()
+    val executeShareAction = rememberShareActionExecutor()
+    val coroutineScope = rememberAccountCoroutineScope()
+    var showReportConfirm by remember { mutableStateOf(false) }
+    var actionPending by remember { mutableStateOf(false) }
+    var dismissNotified by remember(showMenu) { mutableStateOf(false) }
+    val sheetState = rememberAppBottomSheetState(skipPartiallyExpanded = true)
+
+    fun dismissMenu() {
+        if (!dismissNotified) {
+            dismissNotified = true
+            onDismissRequest()
+        }
+    }
+
+    fun runAction(requiresUserActivation: Boolean, action: () -> Unit) {
+        if (actionPending || dismissNotified || !showMenu || !sheetState.isVisible) return
+        actionPending = true
+        // 原生面板退出会卸载内容；保留所有者协程，路由覆盖由 hide() 取消。
+        coroutineScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                currentCoroutineContext().ensureActive()
+                // 浏览器、分享与剪贴板必须在当前点击的用户激活内调用。
+                if (requiresUserActivation) action()
+                if (!sheetState.hide()) return@launch
+                currentCoroutineContext().ensureActive()
+                if (dismissNotified) return@launch
+                dismissMenu()
+                if (!requiresUserActivation) action()
+            } finally {
+                actionPending = false
+            }
+        }
+    }
+
+    @Composable
+    fun MenuActionButton(
+        icon: @Composable () -> Unit,
+        text: String,
+        enabled: Boolean = true,
+        requiresUserActivation: Boolean = false,
+        onClick: () -> Unit,
+    ) {
+        AppDropdownMenuItem(
+            text = { Text(text) },
+            onClick = { runAction(requiresUserActivation, onClick) },
+            modifier = Modifier.fillMaxWidth().semantics { role = Role.Button },
+            leadingIcon = icon,
+            enabled = enabled && !actionPending,
+        )
+    }
+
+    @Composable
+    fun MenuActionButton(
+        icon: ImageVector,
+        text: String,
+        enabled: Boolean = true,
+        requiresUserActivation: Boolean = false,
+        onClick: () -> Unit,
+    ) {
+        MenuActionButton(
+            icon = { AppIcon(imageVector = icon, contentDescription = null) },
+            text = text,
+            enabled = enabled,
+            requiresUserActivation = requiresUserActivation,
+            onClick = onClick,
+        )
+    }
+
+    @Composable
+    fun Content() {
+        val readingPlayer = rememberReadingPlayerController()
+        val readingState = readingPlayer?.state?.value
+        val readingSettings = rememberSettingsStore()
+        val readingItem = ReadingQueueItem(
+            contentType = when (article.type) {
+                ArticleType.Answer -> ReadingContentType.Answer
+                ArticleType.Article -> ReadingContentType.Article
+            },
+            id = article.id,
+            title = viewModel.title,
+            author = viewModel.authorName,
+            questionId = viewModel.questionId.takeIf { it > 0 },
+            bodyHtml = viewModel.content.takeIf(String::isNotBlank),
+            publishedAt = viewModel.createdAt,
+            updatedAt = viewModel.updatedAt,
+            voteUpCount = viewModel.voteUpCount,
+            commentCount = viewModel.commentCount,
+        )
+        val (readingPreferences, readingPlaybackSpeed) = readingSettings.readBatch {
+            loadReadingPreferences(this) to loadReadingPlaybackSpeed(this)
+        }
+        val hasReadingSession = readingState?.hasSession == true
+        val navigator = LocalNavigator.current
+        val accounts by rememberZhihuAccountStore().accountsState.collectAsState()
+        if (viewModel.httpClient != null) {
+            MenuActionButton(
+                icon = Icons.Filled.Refresh,
+                text = WidgetsStrings.refresh,
+                enabled = !viewModel.isLoading && !viewModel.isLoadingFullContent,
+                onClick = onRefreshRequest,
+            )
+        }
+        if (
+            article.type == ArticleType.Answer &&
+            viewModel.hasLoaded &&
+            viewModel.questionId > 0 &&
+            accounts.session.login &&
+            viewModel.authorId.isNotBlank() &&
+            accounts.session.profile?.id == viewModel.authorId
+        ) {
+            MenuActionButton(
+                icon = Icons.Filled.Edit,
+                text = ContentStrings.editAnswer,
+                onClick = {
+                    navigator.onNavigate(
+                        WriteAnswer(
+                            questionId = viewModel.questionId,
+                            questionTitle = viewModel.title,
+                        ),
+                    )
+                },
+            )
+        }
+        MenuActionButton(
+            icon = {
+                when {
+                    hasReadingSession -> {
+                        AppIcon(Icons.AutoMirrored.Filled.VolumeOff, contentDescription = null)
+                    }
+
+                    readingState?.status == ReadingPlaybackStatus.Initializing -> {
+                        AppSpinner(
+                            modifier = Modifier.height(
+                                24.dp,
+                            ),
+                        )
+                    }
+
+                    else -> {
+                        AppIcon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null)
+                    }
+                }
+            },
+            text = when {
+                hasReadingSession -> ContentStrings.stopReading
+                readingPlayer != null -> ContentStrings.startContinuousReading
+                else -> ContentStrings.startReading
+            },
+            enabled = readingPlayer != null && (hasReadingSession || readingItem.hasReadableFields(readingPreferences)),
+            onClick = {
+                if (readingPlayer != null) {
+                    if (hasReadingSession) {
+                        readingPlayer.stop()
+                    } else {
+                        coroutineScope.launch {
+                            val queue = articleReadingQueue(
+                                article,
+                                readingItem,
+                                viewModel,
+                                readingPreferences.queueLimit,
+                                answerQueueFallbackProvider,
+                                environment::openedAnswerIds,
+                            )
+                            readingPlayer.start(
+                                ReadingStartRequest(
+                                    queue = queue,
+                                    preferences = readingPreferences,
+                                    sourceId = article.readingQueueSourceId,
+                                    playbackSpeed = readingPlaybackSpeed,
+                                ),
+                            )
+                        }
+                    }
+                }
+            },
+        )
+
+        MenuActionButton(
+            icon = Icons.Filled.Share,
+            text = ContentStrings.share,
+            requiresUserActivation = true,
+            onClick = {
+                executeShareAction(
+                    ShareAction.Share,
+                    article,
+                    articleActionText(article, viewModel.questionId, viewModel.title, viewModel.authorName),
+                )
+            },
+        )
+
+        MenuActionButton(
+            icon = Icons.Filled.Summarize,
+            text = ContentStrings.summarizeContent,
+            onClick = onSummaryRequest,
+        )
+
+        MenuActionButton(
+            icon = Icons.Filled.Flag,
+            text = ContentStrings.flagAiContent,
+            onClick = onAigcFlagRequest,
+        )
+
+        MenuActionButton(
+            icon = Icons.Filled.Report,
+            text = ContentStrings.report,
+            onClick = { showReportConfirm = true },
+        )
+
+        MenuActionButton(
+            icon = Icons.Filled.ContentCopy,
+            text = ContentStrings.copyLink,
+            requiresUserActivation = true,
+            onClick = {
+                executeShareAction(
+                    ShareAction.CopyLink,
+                    article,
+                    articleActionText(article, viewModel.questionId, viewModel.title, viewModel.authorName),
+                )
+            },
+        )
+
+        MenuActionButton(
+            icon = Icons.Filled.GetApp,
+            text = ContentStrings.exportArticleFormats,
+            onClick = onExportRequest,
+        )
+
+        MenuActionButton(
+            icon = Icons.Filled.Share,
+            text = ContentStrings.shareMarkdownBody,
+            requiresUserActivation = true,
+            onClick = {
+                executeShareAction(ShareAction.DirectShare, article, viewModel.convertToMarkdown())
+            },
+        )
+
+        MenuActionButton(
+            icon = Icons.Outlined.DesktopWindows,
+            text = ContentStrings.openOnComputer,
+            requiresUserActivation = true,
+            onClick = { openArticleInBrowser(article) },
+        )
+    }
+
+    ArticleActionsMenuHost(
+        showMenu = showMenu,
+        onDismissRequest = ::dismissMenu,
+        sheetState = sheetState,
+        content = { Content() },
+    )
+
+    if (showReportConfirm) {
+        AppAlertDialog(
+            onDismissRequest = { showReportConfirm = false },
+            title = { Text(ContentStrings.report) },
+            text = { Text(ContentStrings.reportHelp) },
+            confirmButton = {
+                AppTextButton(ContentStrings.openReportPage, {
+                    showReportConfirm = false
+                    openWebUrl(
+                        reportUrl(
+                            article.id.toString(),
+                            if (article.type == ArticleType.Article) "article" else "answer",
+                        ),
+                    )
+                })
+            },
+            dismissButton = { AppTextButton(ContentStrings.cancel, { showReportConfirm = false }) },
+        )
+    }
+}

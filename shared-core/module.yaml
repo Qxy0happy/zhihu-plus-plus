@@ -6,16 +6,16 @@ apply:
   - //templates/kmp-conventions.module-template.yaml
 
 plugins:
-  zhihu-app-strings:
+  zhihu-plus-plus-next-app-strings:
     enabled: true
     catalogs: localization
-    packageName: com.github.zly2006.zhihu.i18n
+    packageName: com.github.qxy0happy.zhihuplusnext.i18n
 
 settings:
   kotlin:
     serialization: enabled
   android:
-    namespace: com.github.zly2006.zhihu.core
+    namespace: com.github.qxy0happy.zhihuplusnext.core
 
 dependencies:
   - $libs.jb.compose.runtime

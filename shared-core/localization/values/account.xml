@@ -8,7 +8,7 @@
     <string name="delete">Delete</string>
     <string name="clear">Clear</string>
     <string name="read">Read</string>
-    <string name="login_title">Sign in to Zhihu++</string>
+    <string name="login_title">Sign in to Zhihu++ Next</string>
     <string name="login_phone">Phone number</string>
     <string name="login_qr">QR code</string>
     <string name="login_web_fallback">Web sign-in</string>
@@ -18,7 +18,7 @@
     <string name="login_success">Signed in</string>
     <string name="login_welcome">Welcome back, %1$s</string>
     <string name="login_before_start">Before you start</string>
-    <string name="login_notice_intro">Zhihu++ is maintained by the open-source community and is not affiliated with Zhihu. Expand and read each notice below before deciding whether to continue.</string>
+    <string name="login_notice_intro">Zhihu++ Next is maintained by Qxy0happy, based on Zhihu++, and is not affiliated with Zhihu. Expand and read each notice below before deciding whether to continue.</string>
     <string name="login_notice_progress">Read %1$d of %2$d notices</string>
     <string name="login_agree_notices">I have read and agree to the notices above</string>
     <string name="expanded">Expanded</string>
@@ -26,8 +26,8 @@
     <string name="login_agree_continue">Agree and continue</string>
     <string name="login_official_app">Get the official app</string>
     <string name="login_about_title">About this app</string>
-    <string name="login_about_summary">Maintained by the open-source community, not affiliated with Zhihu.</string>
-    <string name="login_about_notice">I understand that this app is developed and maintained by the open-source community, not by Zhihu, and is not endorsed or supported by Zhihu. I accept responsibility for using it. You can download the official app here: %1$s</string>
+    <string name="login_about_summary">Maintained by Qxy0happy. Based on Zhihu++, not affiliated with Zhihu.</string>
+    <string name="login_about_notice">I understand that this app is developed and maintained by Qxy0happy, based on the open-source project Zhihu++, not by Zhihu, and is not endorsed or supported by Zhihu. I accept responsibility for using it. You can download the official app here: %1$s</string>
     <string name="login_terms_title">Terms of use</string>
     <string name="login_terms_summary">Follow Zhihu’s terms. Use content only for personal reading and backup.</string>
     <string name="login_terms_notice">I agree to follow Zhihu’s terms at %1$s . I will respect the copyright of Zhihu and other authors. Any output from this app is for personal reading and backup only and will not be redistributed or used in ways that infringe their rights.</string>

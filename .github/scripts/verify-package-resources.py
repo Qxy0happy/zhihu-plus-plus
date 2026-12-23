@@ -259,19 +259,19 @@ def self_check():
     with tempfile.TemporaryDirectory(prefix='zhpp-resources-self-check-') as temporary:
         root = Path(temporary)
         android_config = dict(
-            applicationId='com.github.zly2006.zhplus',
+            applicationId='com.github.qxy0happy.zhihuplusnext',
             minSdk='27',
             versionName='1.2.3',
             versionCode='42',
         )
         android_module = root / 'android-module.yaml'
         android_module.write_text(
-            'settings:\n  android:\n    applicationId: com.github.zly2006.zhplus\n'
+            'settings:\n  android:\n    applicationId: com.github.qxy0happy.zhihuplusnext\n'
             '    minSdk: 27\n    versionCode: 42\n    versionName: "1.2.3"\n'
         )
         assert android_module_config(android_module) == android_config
         android_badging = (
-            "package: name='com.github.zly2006.zhplus' versionCode='42' versionName='1.2.3'\n"
+            "package: name='com.github.qxy0happy.zhihuplusnext' versionCode='42' versionName='1.2.3'\n"
             "minSdkVersion:'27'\n"
         )
         verify_android_badging(android_badging, android_config, root / 'android-fixture.apk')

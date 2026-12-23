@@ -1,0 +1,113 @@
+/*
+ * Zhihu++ - Free & Ad-Free Zhihu client for all platforms.
+ * Copyright (C) 2024-2026, zly2006 <i@zly2006.me>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation (version 3 only).
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package com.github.qxy0happy.zhihuplusnext.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.github.qxy0happy.zhihuplusnext.navigation.Home
+import com.github.qxy0happy.zhihuplusnext.navigation.TopLevelDestination
+import com.github.qxy0happy.zhihuplusnext.platform.platformBottomBarItemLimit
+import com.github.qxy0happy.zhihuplusnext.runtime.platform.rememberSettingsStore
+import com.github.qxy0happy.zhihuplusnext.ui.subscreens.BOTTOM_BAR_ITEMS_PREFERENCE_KEY
+import com.github.qxy0happy.zhihuplusnext.ui.subscreens.BOTTOM_BAR_ITEM_ORDER_PREFERENCE_KEY
+import com.github.qxy0happy.zhihuplusnext.ui.subscreens.LANDSCAPE_LIST_DETAIL_PREFERENCE_KEY
+import com.github.qxy0happy.zhihuplusnext.ui.subscreens.START_DESTINATION_PREFERENCE_KEY
+import com.github.qxy0happy.zhihuplusnext.ui.subscreens.bottomBarItemOrderFromPreference
+import com.github.qxy0happy.zhihuplusnext.ui.subscreens.defaultBottomBarSelectionKeys
+import com.github.qxy0happy.zhihuplusnext.ui.subscreens.navDestinationFromName
+import com.github.qxy0happy.zhihuplusnext.ui.subscreens.normalizeBottomBarSelection
+import com.github.qxy0happy.zhihuplusnext.ui.subscreens.resolveValidStartDestinationKey
+
+/** 主壳整体读取导航偏好，分栏开关单独即时更新。 */
+internal data class ZhihuMainPreferenceSnapshot(
+    val tapToScrollToTopEnabled: Boolean,
+    val autoHideBottomBar: Boolean,
+    val landscapeListDetailEnabled: Boolean,
+    val selectedBottomBarItemKeys: List<String>,
+    val startDestination: TopLevelDestination,
+)
+
+/** 设置页退出时 [reload] 原地更新主壳，避免重建 NavHost 并丢失已加载 tab、返回栈和滚动位置。 */
+class ZhihuMainPreferenceState internal constructor(
+    private val readSnapshot: () -> ZhihuMainPreferenceSnapshot,
+) {
+    private var snapshot by mutableStateOf(readSnapshot())
+
+    val tapToScrollToTopEnabled: Boolean get() = snapshot.tapToScrollToTopEnabled
+    val autoHideBottomBar: Boolean get() = snapshot.autoHideBottomBar
+    var landscapeListDetailEnabled: Boolean
+        get() = snapshot.landscapeListDetailEnabled
+        internal set(value) {
+            snapshot = snapshot.copy(landscapeListDetailEnabled = value)
+        }
+    val selectedBottomBarItemKeys: List<String> get() = snapshot.selectedBottomBarItemKeys
+    val startDestination: TopLevelDestination get() = snapshot.startDestination
+
+    fun reload() {
+        snapshot = readSnapshot()
+    }
+}
+
+@Composable
+internal fun rememberZhihuMainPreferenceState(): ZhihuMainPreferenceState {
+    val settings = rememberSettingsStore()
+    val state = remember(settings) {
+        ZhihuMainPreferenceState {
+            settings.readBatch {
+                val selectedKeys = normalizeBottomBarSelection(
+                    getStringSet(
+                        BOTTOM_BAR_ITEMS_PREFERENCE_KEY,
+                        defaultBottomBarSelectionKeys(platformBottomBarItemLimit),
+                    ),
+                    enforceMinimumSelection = true,
+                    maximumSelection = platformBottomBarItemLimit,
+                )
+                val orderedSelectedKeys = bottomBarItemOrderFromPreference(
+                    getStringOrNull(BOTTOM_BAR_ITEM_ORDER_PREFERENCE_KEY),
+                    selectedKeys,
+                )
+                ZhihuMainPreferenceSnapshot(
+                    tapToScrollToTopEnabled = getBoolean("bottomBarTapScrollToTop", true),
+                    autoHideBottomBar = getBoolean("autoHideBottomBar", false),
+                    landscapeListDetailEnabled = getBoolean(LANDSCAPE_LIST_DETAIL_PREFERENCE_KEY, true),
+                    selectedBottomBarItemKeys = orderedSelectedKeys,
+                    startDestination = navDestinationFromName(
+                        resolveValidStartDestinationKey(
+                            getString(START_DESTINATION_PREFERENCE_KEY, Home.name),
+                            orderedSelectedKeys,
+                        ),
+                    ),
+                )
+            }
+        }
+    }
+    DisposableEffect(settings, state) {
+        val subscription = settings.observeKeyChanges { key ->
+            if (key == LANDSCAPE_LIST_DETAIL_PREFERENCE_KEY) {
+                state.landscapeListDetailEnabled = settings.getBoolean(LANDSCAPE_LIST_DETAIL_PREFERENCE_KEY, true)
+            }
+        }
+        state.landscapeListDetailEnabled = settings.getBoolean(LANDSCAPE_LIST_DETAIL_PREFERENCE_KEY, true)
+        onDispose(subscription::close)
+    }
+    return state
+}

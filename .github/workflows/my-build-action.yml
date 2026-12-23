@@ -62,14 +62,14 @@ jobs:
             exit 1
           fi
           mkdir -p app/build/upload
-          cp "$apk" app/build/upload/zhihu++-full.apk
+          cp "$apk" app/build/upload/zhihu++-next-full.apk
           echo "Release APK: $apk"
 
       - name: Verify release APK resources and signature
         run: |
           set -euo pipefail
           python3 -I .github/scripts/verify-package-resources.py \
-            --android-apk app/build/upload/zhihu++-full.apk \
+            --android-apk app/build/upload/zhihu++-next-full.apk \
             --app-module-yaml app/module.yaml \
             --apk-variant release
 
@@ -77,7 +77,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.name }}-android
-          path: app/build/upload/zhihu++-full.apk
+          path: app/build/upload/zhihu++-next-full.apk
           if-no-files-found: error
 
   publish:
@@ -101,7 +101,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ${{ env.date_today }} - ${{ env.repository_name }} - ${{ inputs.name }}
-          path: app/build/upload/zhihu++-full.apk
+          path: app/build/upload/zhihu++-next-full.apk
           if-no-files-found: error
 
       # 删除现有 nightly 发布。
@@ -210,7 +210,7 @@ jobs:
 
             ${{ steps.nightly_changelog.outputs.result }}
           files: |
-            app/build/upload/zhihu++-full.apk
+            app/build/upload/zhihu++-next-full.apk
           fail_on_unmatched_files: true
           prerelease: true
       - name: Generate release notes
@@ -241,6 +241,6 @@ jobs:
 
             ${{ steps.release_notes.outputs.result }}
           files: |
-            app/build/upload/zhihu++-full.apk
+            app/build/upload/zhihu++-next-full.apk
           fail_on_unmatched_files: true
           prerelease: false

@@ -1,9 +1,9 @@
 {
   "extensionName": {
-    "message": "Zhihu++ Open on PC"
+    "message": "Zhihu++ Next Open on PC"
   },
   "extensionDescription": {
-    "message": "Open the latest item sent from Zhihu++ on your computer."
+    "message": "Open the latest item sent from Zhihu++ Next on your computer."
   },
   "htmlLang": {
     "message": "en"
@@ -24,13 +24,13 @@
     "message": "Collection not found"
   },
   "noCollectionHint": {
-    "message": "Check that you are signed in to the same account as on your phone, then choose “Open on PC” in Zhihu++."
+    "message": "Check that you are signed in to the same account as on your phone, then choose “Open on PC” in Zhihu++ Next."
   },
   "emptyCollection": {
     "message": "The collection is empty"
   },
   "emptyCollectionHint": {
-    "message": "Choose “Open on PC” in Zhihu++ first."
+    "message": "Choose “Open on PC” in Zhihu++ Next first."
   },
   "cannotOpen": {
     "message": "Could not open this item"

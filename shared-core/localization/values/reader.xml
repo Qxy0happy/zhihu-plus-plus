@@ -4,8 +4,9 @@
     <string name="version_copied">Version copied</string>
     <string name="about">About</string>
     <string name="about_notice">This app is for learning and discussion only. Content is provided by Zhihu and belongs to its respective authors.</string>
-    <string name="app_name">Zhihu++</string>
+    <string name="app_name">Zhihu++ Next</string>
     <string name="github_project">GitHub project</string>
+    <string name="based_on_zhihu_plus_plus">Based on Zhihu++</string>
     <string name="community_credits">Contributors &amp; testers</string>
     <string name="community_credits_description">Recognizing the people who open PRs and report issues</string>
     <string name="community_credits_pr">PRs</string>
@@ -141,7 +142,7 @@
     <string name="server_http_error">The server returned HTTP %1$d %2$s</string>
     <string name="apk_save_failed">Could not save the installation package</string>
     <string name="apk_missing">The installation package was removed. Download it again.</string>
-    <string name="release_download_missing">No zhihu++-full.apk package was found in this release</string>
+    <string name="release_download_missing">No zhihu++-next-full.apk package was found in this release</string>
     <string name="version_metadata_missing">The generated version information zhihu-version.txt is missing</string>
     <string name="license_manifest_missing">The generated license manifest aboutlibraries.json is missing</string>
     <string name="license_manifest_invalid">The license manifest format is invalid</string>

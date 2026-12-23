@@ -3,8 +3,8 @@ product: jvm/amper-plugin
 repositories:
   - https://packages.jetbrains.team/maven/p/amper/amper
 pluginInfo:
-  id: zhihu-android-glue
-  settingsClass: com.github.zly2006.zhihu.toolchain.androidglue.Settings
+  id: zhihu-plus-plus-next-android-glue
+  settingsClass: com.github.qxy0happy.zhihuplusnext.toolchain.androidglue.Settings
 
 settings:
   jvm:

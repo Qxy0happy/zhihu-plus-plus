@@ -9,11 +9,11 @@ settings:
   kotlin:
     serialization: enabled
   android:
-    namespace: com.github.zly2006.zhihu.feature.settings
+    namespace: com.github.qxy0happy.zhihuplusnext.feature.settings
   compose:
     enabled: true
     resources:
-      packageName: zhihu.shared_feature_settings.generated.resources
+      packageName: com.github.qxy0happy.zhihuplusnext.shared_feature_settings.generated.resources
 
 dependencies:
   - //shared-ui-base

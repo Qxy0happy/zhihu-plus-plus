@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-package com.github.zly2006.zhihu.toolchain.quality
+package com.github.qxy0happy.zhihuplusnext.toolchain.quality
 
 import org.jetbrains.amper.plugins.Classpath
 import org.jetbrains.amper.plugins.Input

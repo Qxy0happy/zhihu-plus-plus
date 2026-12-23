@@ -1,6 +1,6 @@
 ---
 name: launch-on-device
-description: 构建、安装并启动 Zhihu++ Android 调试版，检查 ADB 连接、安装失败和启动错误。用于用户要求部署到已获准的 Android 模拟器时。
+description: 构建、安装并启动 Zhihu++ Next Android 调试版，检查 ADB 连接、安装失败和启动错误。用于用户要求部署到已获准的 Android 模拟器时。
 license: CC BY-NC-SA 4.0
 ---
 
@@ -20,7 +20,7 @@ bash .agents/skills/launch-on-device/deploy.sh
 
 | 包名 | Debug APK |
 | --- | --- |
-| `com.github.zly2006.zhplus` | `build/tasks/_app_buildAndroidDebug/gradle-project-debug.apk` |
+| `com.github.qxy0happy.zhihuplusnext` | `build/tasks/_app_buildAndroidDebug/gradle-project-debug.apk` |
 
 脚本使用 `./kotlin build -m app -v debug` 构建。手动安装和启动时，每条 ADB 命令都明确 `-s "$ANDROID_SERIAL"`。
 

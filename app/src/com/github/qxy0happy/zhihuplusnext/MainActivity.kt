@@ -1,0 +1,498 @@
+/*
+ * Zhihu++ - Free & Ad-Free Zhihu client for all platforms.
+ * Copyright (C) 2024-2026, zly2006 <i@zly2006.me>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation (version 3 only).
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package com.github.qxy0happy.zhihuplusnext
+
+import android.annotation.SuppressLint
+import android.app.ActivityManager
+import android.app.Application
+import android.content.Context
+import android.content.Intent
+import android.content.res.Configuration
+import android.os.Build
+import android.os.Bundle
+import android.os.Process
+import android.util.Log
+import android.view.KeyEvent
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.lifecycleScope
+import coil3.ImageLoader
+import coil3.SingletonImageLoader
+import coil3.annotation.ExperimentalCoilApi
+import coil3.disk.DiskCache
+import coil3.disk.directory
+import coil3.memory.MemoryCache
+import coil3.network.NetworkClient
+import coil3.network.NetworkFetcher
+import coil3.network.NetworkRequest
+import coil3.network.NetworkResponse
+import coil3.network.ktor3.asNetworkClient
+import coil3.request.crossfade
+import com.github.qxy0happy.zhihuplusnext.account.AndroidZhihuAccountOwner
+import com.github.qxy0happy.zhihuplusnext.account.InvalidRefreshTokenException
+import com.github.qxy0happy.zhihuplusnext.account.androidZhihuAccountStore
+import com.github.qxy0happy.zhihuplusnext.account.createAndroidAccountStore
+import com.github.qxy0happy.zhihuplusnext.data.AccountData
+import com.github.qxy0happy.zhihuplusnext.data.isZhihuRequestHost
+import com.github.qxy0happy.zhihuplusnext.data.redactDiagnosticText
+import com.github.qxy0happy.zhihuplusnext.i18n.AppLocale
+import com.github.qxy0happy.zhihuplusnext.i18n.HostStrings
+import com.github.qxy0happy.zhihuplusnext.navigation.AndroidArticleNavigationHandoff
+import com.github.qxy0happy.zhihuplusnext.navigation.MainTabs
+import com.github.qxy0happy.zhihuplusnext.navigation.WebPage
+import com.github.qxy0happy.zhihuplusnext.navigation.resolveContent
+import com.github.qxy0happy.zhihuplusnext.navigation.resolveNavigationUrl
+import com.github.qxy0happy.zhihuplusnext.nlp.KeywordWeightExtractor
+import com.github.qxy0happy.zhihuplusnext.nlp.NLPService
+import com.github.qxy0happy.zhihuplusnext.nlp.NlpServiceKeywordSemanticMatcher
+import com.github.qxy0happy.zhihuplusnext.nlp.SentenceEmbeddingManager
+import com.github.qxy0happy.zhihuplusnext.notification.androidSystemNotifications
+import com.github.qxy0happy.zhihuplusnext.platform.androidSettingsStore
+import com.github.qxy0happy.zhihuplusnext.platform.applySavedAppLanguage
+import com.github.qxy0happy.zhihuplusnext.reading.ContentReadingService
+import com.github.qxy0happy.zhihuplusnext.runtime.account.LocalZhihuAccountStore
+import com.github.qxy0happy.zhihuplusnext.runtime.platform.AndroidWindowMessageSink
+import com.github.qxy0happy.zhihuplusnext.runtime.platform.clearShareImageCache
+import com.github.qxy0happy.zhihuplusnext.runtime.platform.rememberUserMessageSink
+import com.github.qxy0happy.zhihuplusnext.runtime.storage.filter.getContentFilterDatabase
+import com.github.qxy0happy.zhihuplusnext.theme.ZhihuTheme
+import com.github.qxy0happy.zhihuplusnext.ui.AndroidZhihuMain
+import com.github.qxy0happy.zhihuplusnext.ui.ZhihuMainNavigationCoordinator
+import com.github.qxy0happy.zhihuplusnext.ui.ZhihuMainTabsState
+import com.github.qxy0happy.zhihuplusnext.ui.components.AppHostlessAlertDialog
+import com.github.qxy0happy.zhihuplusnext.ui.components.AppStartupSplash
+import com.github.qxy0happy.zhihuplusnext.ui.components.AppTextButton
+import com.github.qxy0happy.zhihuplusnext.ui.components.LocalPageTurnDispatcher
+import com.github.qxy0happy.zhihuplusnext.ui.components.PageTurnCommand
+import com.github.qxy0happy.zhihuplusnext.ui.components.PageTurnDispatcher
+import com.github.qxy0happy.zhihuplusnext.ui.components.PageTurnFab
+import com.github.qxy0happy.zhihuplusnext.ui.components.WindowUserMessageHost
+import com.github.qxy0happy.zhihuplusnext.ui.components.getHighestQualityVideoUrl
+import com.github.qxy0happy.zhihuplusnext.ui.navigation.AppNavHost
+import com.github.qxy0happy.zhihuplusnext.ui.navigation.rememberAppNavHost
+import com.github.qxy0happy.zhihuplusnext.ui.rememberZhihuMainTabsState
+import com.github.qxy0happy.zhihuplusnext.ui.subscreens.PREF_VOLUME_KEY_PAGE_TURN
+import com.github.qxy0happy.zhihuplusnext.updater.UpdateManager
+import com.github.qxy0happy.zhihuplusnext.util.ContinuousUsageReminderManager
+import com.github.qxy0happy.zhihuplusnext.util.EmojiManager
+import com.github.qxy0happy.zhihuplusnext.util.PowerSaveModeCompat
+import com.github.qxy0happy.zhihuplusnext.util.clipboardManager
+import com.github.qxy0happy.zhihuplusnext.util.enableEdgeToEdgeCompat
+import com.github.qxy0happy.zhihuplusnext.util.telemetry
+import com.github.qxy0happy.zhihuplusnext.viewmodel.filter.androidKeywordSemanticMatcher
+import com.github.qxy0happy.zhihuplusnext.viewmodel.filter.androidKeywordWeightExtractor
+import io.ktor.client.HttpClient
+import io.ktor.http.Url
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.concurrent.TimeUnit
+
+/** Coil 从 applicationContext 读取 factory，确保首次图片请求早于 Activity 创建时也使用应用配置。 */
+open class ZhihuApplication :
+    Application(),
+    SingletonImageLoader.Factory,
+    AndroidZhihuAccountOwner {
+    override val zhihuAccountStore by lazy { createAndroidAccountStore(this) }
+    private val publicImageClient by lazy { HttpClient().asNetworkClient() }
+
+    override fun onCreate() {
+        super.onCreate()
+        val settings = androidSettingsStore(this)
+        applySavedAppLanguage(settings)
+        val processName = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            Application.getProcessName()
+        } else {
+            getSystemService(ActivityManager::class.java)?.runningAppProcesses?.firstOrNull { it.pid == Process.myPid() }?.processName
+        }
+        if (processName != applicationInfo.processName) return
+        val fatalErrors = FatalErrorHandler(this)
+        registerActivityLifecycleCallbacks(fatalErrors)
+        Thread.setDefaultUncaughtExceptionHandler(fatalErrors)
+        androidSystemNotifications(this)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        AppLocale.refreshSystemLanguage()
+    }
+
+    @OptIn(ExperimentalCoilApi::class)
+    override fun newImageLoader(context: Context): ImageLoader {
+        val applicationContext = context.applicationContext
+        return ImageLoader
+            .Builder(applicationContext)
+            .crossfade(true)
+            .components {
+                add(
+                    NetworkFetcher.Factory(networkClient = {
+                        object : NetworkClient {
+                            override suspend fun <T> executeRequest(request: NetworkRequest, block: suspend (NetworkResponse) -> T): T {
+                                val network = if (isZhihuRequestHost(Url(request.url).host)) {
+                                    androidZhihuAccountStore(applicationContext)
+                                        .client
+                                        .httpClient(useCookies = false)
+                                        .asNetworkClient()
+                                } else {
+                                    publicImageClient
+                                }
+                                return network.executeRequest(request, block)
+                            }
+                        }
+                    }),
+                )
+            }.memoryCache {
+                MemoryCache
+                    .Builder()
+                    .maxSizePercent(applicationContext, 0.25)
+                    .build()
+            }.diskCache {
+                DiskCache
+                    .Builder()
+                    .directory(applicationContext.cacheDir.resolve("image_cache"))
+                    .maxSizeBytes(50L * 1024 * 1024)
+                    .build()
+            }.build()
+    }
+}
+
+private const val UNSUPPORTED_LINK_URL_KEY = "unsupported_link_url"
+
+class MainActivity : ComponentActivity() {
+    private val unsupportedLinkUrl = mutableStateOf<String?>(null)
+
+    val httpClient
+        get() = androidZhihuAccountStore(this)
+            .client
+            .httpClient()
+
+    /** 主栈持有页面访问 ID，与详情栏栈独立。 */
+    lateinit var navHost: AppNavHost
+    lateinit var tabsState: ZhihuMainTabsState
+        internal set
+    private lateinit var continuousUsageReminderManager: ContinuousUsageReminderManager
+    private val pageTurnDispatcher = PageTurnDispatcher()
+    private val userMessages by lazy { AndroidWindowMessageSink(applicationContext) }
+    private val navigationCoordinator = ZhihuMainNavigationCoordinator(
+        mainHost = { navHost },
+        tabs = { tabsState },
+        showMessage = { userMessages.showShortMessage(it) },
+        openVideo = { route, contentId, contentType ->
+            lifecycleScope.launch {
+                val videoUrl = getHighestQualityVideoUrl(this@MainActivity, httpClient, route.id.toString(), contentId, contentType)
+                if (videoUrl == null) {
+                    userMessages.showShortMessage(HostStrings.videoLinkFailed)
+                    return@launch
+                }
+                startActivity(
+                    Intent(this@MainActivity, VideoPlayerActivity::class.java).apply {
+                        putExtra("video_url", videoUrl)
+                        putExtra("video_id", route.id)
+                    },
+                )
+            }
+        },
+    )
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen().setOnExitAnimationListener { it.remove() }
+        enableEdgeToEdgeCompat()
+        super.onCreate(savedInstanceState)
+        unsupportedLinkUrl.value = savedInstanceState?.getString(UNSUPPORTED_LINK_URL_KEY)
+        clearShareImageCache(this)
+        continuousUsageReminderManager = ContinuousUsageReminderManager(this)
+        AccountData.loadData(this)
+        androidKeywordSemanticMatcher = NlpServiceKeywordSemanticMatcher
+        androidKeywordWeightExtractor = KeywordWeightExtractor { text, topN ->
+            NLPService.extractKeywordsWithWeight(text, topN)
+        }
+        getContentFilterDatabase()
+
+        val settings = androidSettingsStore(this)
+        val lastLaunchTimestamp = settings.getLong(KEY_LAST_LAUNCH_TIMESTAMP, 0L)
+        val now = System.currentTimeMillis()
+        val accountClient = androidZhihuAccountStore(this).client
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                accountClient.refreshCredentials()
+            } catch (_: InvalidRefreshTokenException) {
+                // 原账号的失效弹窗已接收脱敏原因，不再弹出网络重试提示。
+            } catch (error: kotlinx.coroutines.CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                withContext(Dispatchers.Main.immediate) {
+                    if (androidZhihuAccountStore(this@MainActivity).client === accountClient) {
+                        userMessages.showLongMessage(HostStrings.refreshLoginFailed)
+                    }
+                }
+            }
+        }
+        if (now - lastLaunchTimestamp >= TimeUnit.DAYS.toMillis(1)) {
+            lifecycleScope.launch(Dispatchers.IO) {
+                if (!PowerSaveModeCompat.getPowerSaveMode(this@MainActivity).isPowerSaveMode) {
+                    try {
+                        SentenceEmbeddingManager.ensureModel(this@MainActivity)
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Failed to initialize NLP embedding model", e)
+                    }
+                }
+            }
+        }
+        settings.putLong(KEY_LAST_LAUNCH_TIMESTAMP, now)
+
+        lifecycleScope.launch {
+            try {
+                EmojiManager
+                    .initialize(this@MainActivity, accountClient)
+                Log.i(TAG, "Emoji manager initialized")
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to initialize emoji manager", e)
+            }
+        }
+
+        val playStartup = Build.VERSION.SDK_INT < Build.VERSION_CODES.S &&
+            savedInstanceState == null &&
+            intent.action == Intent.ACTION_MAIN &&
+            intent.hasCategory(Intent.CATEGORY_LAUNCHER)
+        setContent {
+            navHost = rememberAppNavHost(MainTabs)
+            tabsState = rememberZhihuMainTabsState()
+            AppStartupSplash(enabled = playStartup) {
+                ZhihuTheme {
+                    CompositionLocalProvider(
+                        LocalZhihuAccountStore provides androidZhihuAccountStore(this@MainActivity),
+                        LocalPageTurnDispatcher provides pageTurnDispatcher,
+                    ) {
+                        WindowUserMessageHost(modifier = Modifier.semantics { testTagsAsResourceId = true }) {
+                            val messages = rememberUserMessageSink()
+                            LifecycleStartEffect(messages) {
+                                val binding = userMessages.bind(messages)
+                                onStopOrDispose { binding.close() }
+                            }
+                            LaunchedEffect(navHost) {
+                                if (intent.data != null || androidSystemNotifications(this@MainActivity).handles(intent)) handleIntentData(intent)
+                            }
+                            AndroidZhihuMain(navHost = navHost, navigationCoordinator = navigationCoordinator)
+                            PageTurnFab(dispatcher = pageTurnDispatcher)
+                            unsupportedLinkUrl.value?.let { url ->
+                                AppHostlessAlertDialog(
+                                    onDismissRequest = { unsupportedLinkUrl.value = null },
+                                    title = { Text(HostStrings.unsupportedLink) },
+                                    text = { Text(HostStrings.unrecognizedLink(url)) },
+                                    confirmButton = {
+                                        AppTextButton(onClick = { unsupportedLinkUrl.value = null }) { Text(HostStrings.actionClose) }
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (savedInstanceState == null) {
+            telemetry(this, "start")
+        }
+
+        if (savedInstanceState == null) {
+            @OptIn(DelicateCoroutinesApi::class)
+            GlobalScope.launch {
+                try {
+                    UpdateManager.autoCheckForUpdate(
+                        this@MainActivity,
+                        androidZhihuAccountStore(this@MainActivity)
+                            .engine,
+                    )
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to check for updates", e)
+                }
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        continuousUsageReminderManager.onAppForeground()
+        androidSystemNotifications(this).refresh()
+    }
+
+    override fun onStop() {
+        continuousUsageReminderManager.onAppBackground()
+        super.onStop()
+    }
+
+    private var pageTurnLongPressConsumed = false
+
+    private fun pageTurnCommand(keyCode: Int): PageTurnCommand? = when (keyCode) {
+        KeyEvent.KEYCODE_PAGE_DOWN -> {
+            PageTurnCommand.PageDown
+        }
+
+        KeyEvent.KEYCODE_PAGE_UP -> {
+            PageTurnCommand.PageUp
+        }
+
+        KeyEvent.KEYCODE_VOLUME_DOWN if (androidSettingsStore(this).getBoolean(PREF_VOLUME_KEY_PAGE_TURN, false)) -> {
+            PageTurnCommand.PageDown
+        }
+
+        KeyEvent.KEYCODE_VOLUME_UP if (androidSettingsStore(this).getBoolean(PREF_VOLUME_KEY_PAGE_TURN, false)) -> {
+            PageTurnCommand.PageUp
+        }
+
+        else -> {
+            null
+        }
+    }
+
+    // androidx.core 把 ComponentActivity.dispatchKeyEvent 标成库内限定，Lint 把正常的重写和 super 调用也算进去。
+    @SuppressLint("RestrictedApi")
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val command = pageTurnCommand(event.keyCode) ?: return super.dispatchKeyEvent(event)
+        if (!pageTurnDispatcher.hasActiveTarget) {
+            pageTurnLongPressConsumed = false
+            return super.dispatchKeyEvent(event)
+        }
+
+        return when (event.action) {
+            KeyEvent.ACTION_DOWN -> {
+                when {
+                    event.isLongPress -> {
+                        pageTurnLongPressConsumed = true
+                        pageTurnDispatcher.dispatch(
+                            if (command == PageTurnCommand.PageDown) {
+                                PageTurnCommand.JumpToBottom
+                            } else {
+                                PageTurnCommand.JumpToTop
+                            },
+                        )
+                    }
+
+                    event.repeatCount == 0 -> {
+                        pageTurnLongPressConsumed = false
+                        true
+                    }
+
+                    else -> {
+                        true
+                    }
+                }
+            }
+
+            KeyEvent.ACTION_UP -> {
+                val consumed = pageTurnLongPressConsumed || pageTurnDispatcher.dispatch(command)
+                pageTurnLongPressConsumed = false
+                consumed
+            }
+
+            else -> {
+                super.dispatchKeyEvent(event)
+            }
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        if (hasFocus) {
+            if (!handleIntentData(intent)) {
+                val clip = clipboardManager.primaryClip
+                if (clip != null && clip.itemCount > 0) {
+                    val text = clip.getItemAt(0).text
+                    if (text != null && text.toString() != AndroidArticleNavigationHandoff.ownClipboardText) {
+                        val destination = clipboardUrl.findAll(text).firstNotNullOfOrNull {
+                            resolveContent(it.value)
+                        }
+                        if (destination != null && destination != AndroidArticleNavigationHandoff.clipboardDestination) {
+                            AndroidArticleNavigationHandoff.markClipboardDestination(destination)
+                            navigationCoordinator.navigate(destination, targetHost = navHost, popup = true)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString(UNSUPPORTED_LINK_URL_KEY, unsupportedLinkUrl.value)
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (::navHost.isInitialized) handleIntentData(intent, newIntent = true)
+    }
+
+    /** [newIntent] 是运行中收到的新链接，同一目标也要打开；冷启动、重新获得焦点和重建时重读同一 Intent 才去重。 */
+    private fun handleIntentData(incomingIntent: Intent, newIntent: Boolean = false): Boolean {
+        val notifications = androidSystemNotifications(this)
+        if (notifications.handles(incomingIntent)) {
+            if (!::navHost.isInitialized) return true
+            val hasPayload = incomingIntent.data != null
+            val consumed = runCatching {
+                notifications.consumeClick(incomingIntent) { navigationCoordinator.navigate(it, targetHost = navHost, popup = true) }
+            }.getOrDefault(false)
+            if (hasPayload && !consumed) {
+                userMessages.showShortMessage(HostStrings.notificationExpired)
+            }
+            return true
+        }
+        val data = incomingIntent.data ?: return incomingIntent.action == Intent.ACTION_VIEW
+        if (data.authority == "zhihu-plus.internal") return true
+        if (!::navHost.isInitialized) return true
+        val forceNavigation = incomingIntent.getBooleanExtra(ContentReadingService.READING_NOTIFICATION_INTENT_EXTRA, false)
+        incomingIntent.removeExtra(ContentReadingService.READING_NOTIFICATION_INTENT_EXTRA)
+
+        val destination = resolveNavigationUrl(data.toString())
+        if (destination is WebPage) {
+            incomingIntent.data = null
+            navigationCoordinator.navigate(destination, targetHost = navHost)
+        } else if (destination != null) {
+            if (newIntent || forceNavigation || destination != AndroidArticleNavigationHandoff.clipboardDestination) {
+                AndroidArticleNavigationHandoff.markClipboardDestination(destination)
+                navigationCoordinator.navigate(destination, targetHost = navHost, popup = true)
+            }
+        } else {
+            unsupportedLinkUrl.value = redactDiagnosticText(data.toString())
+            incomingIntent.data = null
+        }
+        return true
+    }
+
+    override fun onDestroy() {
+        continuousUsageReminderManager.onDestroy()
+        super.onDestroy()
+    }
+
+    companion object {
+        private const val KEY_LAST_LAUNCH_TIMESTAMP = "last_main_launch_timestamp"
+        private val clipboardUrl = Regex("""https?://[-a-zA-Z0-9@:%_+.~#?&/=]*""")
+        const val TAG = "MainActivity"
+    }
+}

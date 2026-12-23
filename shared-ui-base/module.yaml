@@ -7,7 +7,7 @@ apply:
 
 settings:
   android:
-    namespace: com.github.zly2006.zhihu.uibase
+    namespace: com.github.qxy0happy.zhihuplusnext.uibase
   compose:
     enabled: true
 

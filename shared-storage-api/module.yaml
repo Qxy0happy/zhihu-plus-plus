@@ -9,7 +9,7 @@ settings:
   kotlin:
     serialization: enabled
   android:
-    namespace: com.github.zly2006.zhihu.storage.api
+    namespace: com.github.qxy0happy.zhihuplusnext.storage.api
 
 dependencies:
   - $libs.kotlinx.coroutines.core: exported

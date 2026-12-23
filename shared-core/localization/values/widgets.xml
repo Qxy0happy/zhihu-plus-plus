@@ -154,7 +154,7 @@
     </plurals>
     <string name="poll_status_detail">%1$s, %2$s</string>
     <string name="pin_poll">Post poll</string>
-    <string name="app_update_post">Zhihu++ update</string>
+    <string name="app_update_post">Zhihu++ Next update</string>
     <string name="editor_undo">Undo</string>
     <string name="editor_redo">Redo</string>
     <string name="editor_heading_level">Heading level</string>

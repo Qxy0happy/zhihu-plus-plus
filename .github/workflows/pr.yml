@@ -49,7 +49,7 @@ jobs:
               case "$path" in
                 README.md|CONTRIBUTING.md|CHANGELOG.md|CLAUDE.md|AGENTS.md|docs/*.md|.agents/skills/*.md|.github/PULL_REQUEST_TEMPLATE.md)
                   : ;;
-                app/src/com/github/zly2006/zhihu/nlp/*|rs-hf-tokenizer/*|sentence_embeddings/*|plugins/android-glue/*|project.yaml)
+                app/src/com/github/qxy0happy/zhihuplusnext/nlp/*|rs-hf-tokenizer/*|sentence_embeddings/*|plugins/android-glue/*|project.yaml)
                   docs_only=false
                   rust=true ;;
                 app/src/*|shared*/src/*|plugins/quality/*|tools/generate_android_licenses.py)
@@ -111,16 +111,16 @@ jobs:
             exit 1
           fi
           mkdir -p app/build/upload
-          cp "$apk" app/build/upload/zhihu++-debug.apk
+          cp "$apk" app/build/upload/zhihu++-next-debug.apk
           echo "Debug APK: $apk"
 
       - name: Verify debug APK package
-        run: python3 -I .github/scripts/verify-package-resources.py --android-apk app/build/upload/zhihu++-debug.apk --app-module-yaml app/module.yaml --apk-variant debug --require-signed
+        run: python3 -I .github/scripts/verify-package-resources.py --android-apk app/build/upload/zhihu++-next-debug.apk --app-module-yaml app/module.yaml --apk-variant debug --require-signed
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
         with:
           name: PR Debug artifacts
-          path: app/build/upload/zhihu++-debug.apk
+          path: app/build/upload/zhihu++-next-debug.apk
           if-no-files-found: error
 
   unit-tests:

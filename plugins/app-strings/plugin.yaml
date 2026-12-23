@@ -1,7 +1,7 @@
 tasks:
   generateAppStrings:
     action:
-      !com.github.zly2006.zhihu.toolchain.appstrings.tasks.generateAppStrings
+      !com.github.qxy0happy.zhihuplusnext.toolchain.appstrings.tasks.generateAppStrings
       catalogs: ${module.rootDir}/${pluginSettings.catalogs}
       outputDir: ${taskOutputDir}
       settings: ${pluginSettings}

@@ -4,7 +4,8 @@
     <string name="ad_with_action">%1$s Ad</string>
     <string name="app_author">Developer</string>
     <string name="app_author_badge">Zhihu++ developer</string>
-    <string name="app_name">Zhihu++</string>
+    <string name="upstream_app_name">Zhihu++</string>
+    <string name="app_name">Zhihu++ Next</string>
     <string name="compact_billions">%1$sB</string>
     <string name="compact_millions">%1$sM</string>
     <string name="compact_ten_thousands">%1$s × 10,000</string>
@@ -68,6 +69,10 @@
     <string name="recommend_mixed_hint">Combine Android and web recommendations and filter out paid Yánxǔan content.</string>
     <string name="recommend_web">Web recommendations</string>
     <string name="recommend_web_hint">Use recommendations from the Zhihu website.</string>
+    <string name="recommend_short_android">Android</string>
+    <string name="recommend_short_local">Local</string>
+    <string name="recommend_short_mixed">Mixed</string>
+    <string name="recommend_short_web">Web</string>
     <string name="redacted">Redacted</string>
     <string name="type_answer">Answer</string>
     <string name="type_article">Article</string>

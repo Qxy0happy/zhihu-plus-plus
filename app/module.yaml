@@ -10,8 +10,8 @@ settings:
   compose:
     enabled: true
   android:
-    applicationId: com.github.zly2006.zhplus
-    namespace: com.github.zly2006.zhihu
+    applicationId: com.github.qxy0happy.zhihuplusnext
+    namespace: com.github.qxy0happy.zhihuplusnext
     compileSdk:
       apiLevel: 37
       minorApiLevel: 2
@@ -86,7 +86,7 @@ dependencies:
   - $libs.hanlp
 
 plugins:
-  zhihu-android-glue:
+  zhihu-plus-plus-next-android-glue:
     enabled: true
-  zhihu-quality:
+  zhihu-plus-plus-next-quality:
     enabled: true

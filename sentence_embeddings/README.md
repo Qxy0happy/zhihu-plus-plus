@@ -1,6 +1,6 @@
 # Android 句向量库
 
-本模块是 Android-only `kmp/lib` 模块，包含基于 Rust 的 HuggingFace tokenizer 和基于 LiteRT 的句向量推理能力，供 Zhihu++ Full 使用；不单独产出 AAR。代码来源为 Shubham Panchal 的 [Sentence-Embeddings-Android](https://github.com/shubham0204/Sentence-Embeddings-Android)，保留原包名与 JNI API。
+本模块是 Android-only `kmp/lib` 模块，包含基于 Rust 的 HuggingFace tokenizer 和基于 LiteRT 的句向量推理能力，供 Zhihu++ Next 使用；不单独产出 AAR。代码来源为 Shubham Panchal 的 [Sentence-Embeddings-Android](https://github.com/shubham0204/Sentence-Embeddings-Android)，保留原包名与 JNI API。
 
 ## 模型契约
 
@@ -29,7 +29,7 @@ rustup target add aarch64-linux-android
 ./kotlin build -m sentence_embeddings
 ```
 
-该命令只编译模块的 Kotlin 代码，不生成或打包 Rust 原生库。原生库由应用构建（`./kotlin build -m app`）中的 `zhihu-android-glue` 插件编译 `rs-hf-tokenizer` 并写入 `app/jniLibs/` 后随 APK 打包。
+该命令只编译模块的 Kotlin 代码，不生成或打包 Rust 原生库。原生库由应用构建（`./kotlin build -m app`）中的 `zhihu-plus-plus-next-android-glue` 插件编译 `rs-hf-tokenizer` 并写入 `app/jniLibs/` 后随 APK 打包。
 
 ## 故障排查
 

@@ -1,5 +1,7 @@
 # 仅支持 Android 并移除其他平台
 
+> 注：应用 ID 与发布资产名已由 [ADR 0010](0010-rename-to-zhihu-plus-plus-next.md) 更改。
+
 仓库原为覆盖 Android、桌面 JVM、macOS 原生、iOS 与 Web 的跨平台客户端，并维护 Full/Lite 包型与多平台共享源码。决定只保留 Android 支持：其他五个平台宿主（`desktopApp`、`macosApp`、`macosUiDebug`、`iosApp`、`webApp`）及仅服务非 Android 的共享平台源码、构建、CI 与文档从主分支删除，删除前在版本历史打归档标记；Android 只保留 Full 单一构建，移除 Lite 与包型差异，应用 ID 保持 `com.github.zly2006.zhplus`，发布资产名 `zhihu++-full.apk` 保留以兼容既有 Full 客户端自更新。与 Android 功能相关的 `misc/chrome-open-on-pc`、`aigc-vote-server`、`fastlane/metadata/android`、`apk-recompress`、`rs-zse-sign`、`tools/` 保留；仅服务非 Android 的 `misc/chrome-zhihu-ad-filter`、`misc/zhihu-web-bridge`、`misc/emojis` 与 `misc/emoji_mapping.json` 移除。README 与文档改为 Android-only 并注明旧平台停止支持与历史版本入口；CI 保留仍适用的 Android 构建、测试、格式、Rust/JNI 与文档链接检查。端侧离线推理链路本轮保持不变，更换推理后端另立任务。
 
 ## Considered Options

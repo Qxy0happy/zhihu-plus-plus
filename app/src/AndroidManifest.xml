@@ -105,7 +105,7 @@
                 android:theme="@style/Theme.Zhihu"/>
 
         <service
-                android:name="com.github.zly2006.zhihu.reading.ContentReadingService"
+                android:name="com.github.qxy0happy.zhihuplusnext.reading.ContentReadingService"
                 android:exported="false"
                 android:foregroundServiceType="mediaPlayback"/>
 

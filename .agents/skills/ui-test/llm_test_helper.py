@@ -32,7 +32,7 @@ def adb(*args: str) -> subprocess.CompletedProcess:
 
 
 def get_package() -> str:
-    return "com.github.zly2006.zhplus"
+    return "com.github.qxy0happy.zhihuplusnext"
 
 
 def dump_ui() -> ET.Element:
@@ -434,7 +434,7 @@ def add_selector_args(p: argparse.ArgumentParser):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Zhihu++ LLM 自动化测试辅助工具",
+        description="Zhihu++ Next LLM 自动化测试辅助工具",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     sub = parser.add_subparsers(dest="command", required=True)

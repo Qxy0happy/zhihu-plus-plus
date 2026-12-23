@@ -1,12 +1,14 @@
-# Zhihu++ · 注重隐私与无广告的知乎客户端
+# Zhihu++ Next · 注重隐私与无广告的知乎客户端
 
-[![Release](https://img.shields.io/github/v/release/zly2006/zhihu-plus-plus)](https://github.com/zly2006/zhihu-plus-plus/releases)
+[![Release](https://img.shields.io/github/v/release/Qxy0happy/zhihu-plus-plus-next)](https://github.com/Qxy0happy/zhihu-plus-plus-next/releases)
 [![License](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-Android-lightgrey)
 
-去广告、去推广软文、去带货、去盐选专栏的 Android 知乎客户端。其他平台已停止支持，历史版本见 [Releases](https://github.com/zly2006/zhihu-plus-plus/releases)。
+Zhihu++ Next 由 Qxy0happy 维护，是基于 [Zhihu++](https://github.com/zly2006/zhihu-plus-plus) 的 Android 客户端。
 
-Zhihu++ 独创的本地推荐算法把内容推荐完全放在本地进行，独立于知乎算法，可自由定制各种推荐权重，把选择权交回用户。支持手机端 / 网页端 / 混合等多种推荐方案，以及屏蔽词、AI 屏蔽回答、屏蔽用户、屏蔽话题、搜索筛选、AIGC 标记和内容创作。
+去广告、去推广软文、去带货、去盐选专栏的 Android 知乎客户端。其他平台已停止支持，历史版本见 [Releases](https://github.com/Qxy0happy/zhihu-plus-plus-next/releases)。
+
+Zhihu++ Next 的本地推荐算法把内容推荐完全放在本地进行，独立于知乎算法，可自由定制各种推荐权重，把选择权交回用户。支持手机端 / 网页端 / 混合等多种推荐方案，以及屏蔽词、AI 屏蔽回答、屏蔽用户、屏蔽话题、搜索筛选、AIGC 标记和内容创作。
 
 本项目仍在持续完善，欢迎 PR。
 
@@ -27,9 +29,9 @@ Zhihu++ 独创的本地推荐算法把内容推荐完全放在本地进行，独
 | ![首页截图](fastlane/metadata/android/zh-CN/images/phoneScreenshots/1_home.jpg) | ![关注截图](fastlane/metadata/android/zh-CN/images/phoneScreenshots/2_follow.jpg) | ![日报截图](fastlane/metadata/android/zh-CN/images/phoneScreenshots/3_daily.jpg) | ![个人主页截图](fastlane/metadata/android/zh-CN/images/phoneScreenshots/4_people.jpg) | ![文章截图](fastlane/metadata/android/zh-CN/images/phoneScreenshots/5_article.jpg) |
 
 <div style="  display: flex; flex-flow: column; max-width: 520px; margin: auto; align-items: center" align="center">
-  <img height="320" alt="知乎++在老年机上都能流畅运行" src="https://github.com/user-attachments/assets/e85e899c-d899-4309-8382-2a2aee25a1f9" />
+  <img height="320" alt="知乎++ Next 在老年机上都能流畅运行" src="https://github.com/user-attachments/assets/e85e899c-d899-4309-8382-2a2aee25a1f9" />
   <div>
-    知乎++在老年机上都能流畅运行 photo by @zeky
+    知乎++ Next 在老年机上都能流畅运行 photo by @zeky
   </div>
 </div>
 
@@ -37,20 +39,24 @@ Zhihu++ 独创的本地推荐算法把内容推荐完全放在本地进行，独
 
 告别知乎 110MB+ 的 Android 客户端，提供单一 Full APK。
 
-- [正式版](https://github.com/zly2006/zhihu-plus-plus/releases)
-- [最新开发版（nightly）](https://github.com/zly2006/zhihu-plus-plus/releases/tag/nightly)
+- [正式版](https://github.com/Qxy0happy/zhihu-plus-plus-next/releases)
+- [最新开发版（nightly）](https://github.com/Qxy0happy/zhihu-plus-plus-next/releases/tag/nightly)
+
+> **从旧版本迁移**
+>
+> 本版本使用新的应用 ID `com.github.qxy0happy.zhihuplusnext`，无法覆盖安装或自动更新旧版本，旧应用数据不会自动迁移。首次使用请手动安装，并重新登录与配置。
 
 | 平台 | 产物 | 状态 |
 | --- | --- | --- |
 | Android | Full APK | 稳定 |
 
-其他平台（桌面 JVM、macOS、iOS 与 Web）已停止支持，历史版本可在 [Releases](https://github.com/zly2006/zhihu-plus-plus/releases) 中查看。
+其他平台（桌面 JVM、macOS、iOS 与 Web）已停止支持，历史版本可在 [Releases](https://github.com/Qxy0happy/zhihu-plus-plus-next/releases) 中查看。
 
 > **关于 Lite 版**
 >
 > Lite 版已停止提供，新版本只发布 Full APK。Full 版使用 LiteRT 在端侧执行离线推理，支持基于 LLM embedding 的智能内容过滤（功能仍在持续演进）。
 >
-> 应用可在外观设置中切换 Material 3 Expressive 与 Miuix 皮肤。
+> 界面已统一为「天光阅览室」主题，可在外观设置中切换浅色、深色或跟随系统，并支持 AMOLED 纯黑。
 
 ## 功能
 
@@ -122,7 +128,7 @@ Zhihu++ 独创的本地推荐算法把内容推荐完全放在本地进行，独
 ### 体验
 
 - 基于 Kotlin Multiplatform 与 Compose Multiplatform 共享业务与界面，面向 Android 构建
-- 支持 Material 3 Expressive 与 Miuix（HyperOS 风格）双皮肤切换、自定义主题色、AMOLED 纯黑与玻璃模糊效果
+- 统一的「天光阅览室」界面：深绿外壳、日光纸面、黄铜状态与衬线题头；支持浅色 / 深色 / 跟随系统与 AMOLED 纯黑
 - WebDAV 同步备份与恢复屏蔽列表和应用设置
 - 支持 zse96 v2 签名算法，可调用约 99% 的网页端 API
 - 支持模拟安卓端 API 调用
@@ -164,10 +170,10 @@ Zhihu++ 独创的本地推荐算法把内容推荐完全放在本地进行，独
 - [Zhihu++ Swift 版（iOS）](https://github.com/kangyun1994/zhihu-plus-plus-swift)
 - [Zhihu++ HMOS（鸿蒙版）](https://github.com/zhuoyi233/zhihu-plus-plus-HMOS)
 
-以上项目与知乎++没有隶属或背书关系。
+以上项目与知乎++ Next 没有隶属或背书关系。
 
 ## 贡献者
 
-感谢所有为 Zhihu++ 做出贡献的开发者与用户，正是你们让这个项目持续变得更好。也感谢每一位使用、反馈和传播知乎++的用户，你们的支持是这个项目继续前进的动力。
+感谢所有为 Zhihu++ 及 Zhihu++ Next 做出贡献的开发者与用户，正是你们让这个项目持续变得更好。也感谢每一位使用、反馈和传播知乎++ Next 的用户，你们的支持是这个项目继续前进的动力。
 
-[![Contributors](https://ghcontrib.pages.dev/image?repo=zly2006/zhihu-plus-plus)](https://github.com/zly2006/zhihu-plus-plus/graphs/contributors)
+[![Contributors](https://ghcontrib.pages.dev/image?repo=Qxy0happy/zhihu-plus-plus-next)](https://github.com/Qxy0happy/zhihu-plus-plus-next/graphs/contributors)

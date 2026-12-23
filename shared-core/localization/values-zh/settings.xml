@@ -4,6 +4,7 @@
     <string name="system_default">跟随系统</string>
     <string name="appearance">外观</string>
     <string name="theme">主题</string>
+    <string name="daylight_theme_name">天光阅览室</string>
     <string name="theme_mode">主题模式</string>
     <string name="theme_automatic">自动</string>
     <string name="theme_light">亮色</string>
@@ -55,7 +56,7 @@
     <string name="divider_style">分割线</string>
     <string name="floating_controls">悬浮控件</string>
     <string name="floating_glass">模糊效果</string>
-    <string name="floating_glass_description">顶栏、悬浮底栏和悬浮控件使用背景模糊；关闭后使用不透明背景。</string>
+    <string name="floating_glass_description">悬浮控件与浮层使用背景模糊；关闭后使用不透明背景。</string>
     <string name="floating_bottom_bar">悬浮底栏</string>
     <string name="floating_bottom_bar_description">底栏脱离屏幕边缘，以圆角浮层显示；关闭后，足够宽的横屏窗口使用侧边导航，竖屏或窄窗口保持贴底。</string>
     <string name="floating_bottom_bar_style">悬浮底栏样式</string>
@@ -325,13 +326,13 @@
     <string name="community">交流</string>
     <string name="community_footer">代码和功能反馈请前往 GitHub。上边的频道用于用户交流和闲聊，开发者不一定会在线回答问题。</string>
     <string name="discord_channel">Discord 频道</string>
-    <string name="discord_channel_description">请在 my-other-apps/zhihu-plus-plus 频道讨论</string>
+    <string name="discord_channel_description">上游知乎++ Discord 频道：my-other-apps/zhihu-plus-plus</string>
     <string name="telegram_group">Telegram 群组 (Hydrogen)</string>
-    <string name="telegram_group_description">另一个知乎客户端 Hydrogen 的群组，也可以在里面讨论知乎++哦</string>
+    <string name="telegram_group_description">上游社区中另一个知乎客户端 Hydrogen 的群组，也可以在里面讨论知乎++ Next。</string>
     <string name="github_feedback_description">欢迎提交 issue 讨论功能和反馈问题</string>
     <string name="stable_version">正式版 %1$s</string>
     <string name="download_update">下载更新</string>
-    <string name="app_name">知乎++</string>
+    <string name="app_name">知乎++ Next</string>
     <string name="checking_updates">正在检查更新</string>
     <string name="already_latest">已是最新版本</string>
     <string name="update_available">发现新版本</string>
@@ -526,7 +527,7 @@
     <string name="search_hot_searches_description">控制搜索页空查询时是否展示热搜。</string>
     <string name="search_history_description">控制搜索历史记录和展示。</string>
     <string name="search_page_transition_description">选择无动画、侧滑或 AOSP 风格。</string>
-    <string name="search_floating_glass_description">弹层、弹窗打开时模糊底层内容。</string>
+    <string name="search_floating_glass_description">模糊悬浮控件，以及面板或弹窗打开时的底层内容。</string>
     <string name="search_floating_bar_description">底栏以圆角浮层显示；关闭后，足够宽的横屏窗口使用侧边导航，竖屏或窄窗口保持贴底。</string>
     <string name="search_floating_bar_style_description">选择默认或 Apple 玻璃底栏。</string>
     <string name="search_typography_description">调整字号、行高、段落间距与公式字体，或恢复默认排版。</string>

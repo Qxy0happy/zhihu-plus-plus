@@ -1,6 +1,6 @@
 ---
 name: ui-test
-description: 使用当前 UIAutomator 语义树和 testTag 测试 Zhihu++ Android 页面，支持定位、点击和截图。用于功能验证、UI 回归和交互流程检查。
+description: 使用当前 UIAutomator 语义树和 testTag 测试 Zhihu++ Next Android 页面，支持定位、点击和截图。用于功能验证、UI 回归和交互流程检查。
 license: CC BY-NC-SA 4.0
 ---
 

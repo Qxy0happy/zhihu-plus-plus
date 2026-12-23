@@ -7,9 +7,11 @@ apply:
 
 settings:
   android:
-    namespace: com.github.zly2006.zhihu.designsystem
+    namespace: com.github.qxy0happy.zhihuplusnext.designsystem
   compose:
     enabled: true
+    resources:
+      packageName: com.github.qxy0happy.zhihuplusnext.designsystem.generated.resources
 
 dependencies:
   - //shared-core
@@ -19,6 +21,7 @@ dependencies:
   - $libs.material3
   - $libs.jb.material.icons.extended
   - $libs.jb.compose.ui
+  - $libs.jb.compose.components.resources
   - $libs.materialkolor.material3
   - $libs.kotlinx.coroutines.core
   - $libs.miuix.blur

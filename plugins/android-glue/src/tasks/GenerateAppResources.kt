@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package com.github.zly2006.zhihu.toolchain.androidglue.tasks
+package com.github.qxy0happy.zhihuplusnext.toolchain.androidglue.tasks
 
 import org.jetbrains.amper.plugins.ExecutionAvoidance
 import org.jetbrains.amper.plugins.Input

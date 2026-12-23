@@ -1,0 +1,4 @@
+- Renamed to Zhihu++ Next with a new application ID; the old version cannot upgrade in place, so install fresh and sign in again
+- Unified the interface around the Daylight Reading Room theme and removed the old skin and blur switches
+- Redesigned the home, reading, comments, search, following, and daily screens
+- Added auto-hiding reading chrome and a progress ribbon on the reading screen

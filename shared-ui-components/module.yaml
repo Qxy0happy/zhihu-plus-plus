@@ -9,11 +9,11 @@ settings:
   kotlin:
     serialization: enabled
   android:
-    namespace: com.github.zly2006.zhihu.uicomponents
+    namespace: com.github.qxy0happy.zhihuplusnext.uicomponents
   compose:
     enabled: true
     resources:
-      packageName: zhihu.uicomponents.generated.resources
+      packageName: com.github.qxy0happy.zhihuplusnext.uicomponents.generated.resources
       exposedAccessors: true
 
 dependencies:

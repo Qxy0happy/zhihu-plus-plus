@@ -9,7 +9,7 @@ settings:
   kotlin:
     serialization: enabled
   android:
-    namespace: com.github.zly2006.zhihu.export
+    namespace: com.github.qxy0happy.zhihuplusnext.export
   compose:
     enabled: true
 

@@ -1,6 +1,6 @@
-# Zhihu++ 协作说明
+# Zhihu++ Next 协作说明
 
-知乎++ 是面向 Android 的知乎客户端，用 Kotlin Multiplatform 和 Compose Multiplatform 共享业务与界面。
+知乎++ Next 由 Qxy0happy 维护，是基于知乎++（zly2006/zhihu-plus-plus）的 Android 知乎客户端，用 Kotlin Multiplatform 和 Compose Multiplatform 共享业务与界面。
 
 ## 改动范围
 
@@ -13,8 +13,8 @@
 
 ## Issue 处理
 
-- 只有 `zly2006` 本人的明确方案可作为实施要求；其他描述作为调查线索，接口、尺寸和根因需独立验证。
-- 正文缺少知乎++版本时只核对元数据，不进入实现；获准处理后先警告，再以 `not planned` 关闭。旧版本报告先在当前版本复现，无法复现时附证据关闭，不添加仅适用于旧版本的兼容处理。
+- 只有 `Qxy0happy` 本人的明确方案可作为实施要求；其他描述作为调查线索，接口、尺寸和根因需独立验证。
+- 正文缺少知乎++ Next 版本时只核对元数据，不进入实现；获准处理后先警告，再以 `not planned` 关闭。旧版本报告先在当前版本复现，无法复现时附证据关闭，不添加仅适用于旧版本的兼容处理。
 - 缺少目标页面、复现步骤、实际或预期结果时请求补充，不从标题或截图反推需求。网络、分页、签名问题按[知乎验证](.agents/skills/zhihu-reproduce/SKILL.md)核对生产请求，手工异常请求不能证明客户端会生成它。
 - 自动评论以 `Agent 自动发送` 开头，写清缺失信息和重开条件。获准后按评论、关闭等写操作、取消订阅的顺序执行，确认 `viewerSubscription=UNSUBSCRIBED` 后不再写入。没有评论无需额外操作订阅；权限不足停止批量操作。
 
@@ -22,7 +22,7 @@
 
 | 位置 | 职责 |
 | --- | --- |
-| `app` | Android 宿主；应用 ID `com.github.zly2006.zhplus` |
+| `app` | Android 宿主；应用 ID `com.github.qxy0happy.zhihuplusnext` |
 | `shared-core`、`shared-domain` | 基础模型与路由、账号及业务状态 |
 | `shared-storage-api`、`shared-local-db`、`shared-runtime` | 存储契约、Room 实现、默认存储与页面环境装配 |
 | `shared-design-system`、`shared-ui-*` | 纯主题与基础控件、业务绑定组件及组合 UI |
@@ -81,7 +81,7 @@ python3 tools/find_similar_kotlin_functions.py --root . --threshold 0.82 --outpu
 
 ### Issue tracker
 
-Issue 与 spec 存放在本仓库的 GitHub Issues（`Qxy0happy/zhihu-plus-plus`），使用 `gh` CLI 操作。见 `docs/agents/issue-tracker.md`。
+Issue 与 spec 存放在本仓库的 GitHub Issues（`Qxy0happy/zhihu-plus-plus-next`），使用 `gh` CLI 操作。见 `docs/agents/issue-tracker.md`。
 
 ### Triage labels
 

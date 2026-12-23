@@ -4,6 +4,7 @@
     <string name="system_default">System default</string>
     <string name="appearance">Appearance</string>
     <string name="theme">Theme</string>
+    <string name="daylight_theme_name">Daylight Reading Room</string>
     <string name="theme_mode">Theme mode</string>
     <string name="theme_automatic">Automatic</string>
     <string name="theme_light">Light</string>
@@ -55,7 +56,7 @@
     <string name="divider_style">Dividers</string>
     <string name="floating_controls">Floating controls</string>
     <string name="floating_glass">Blur effects</string>
-    <string name="floating_glass_description">Blur the background behind the top bar, floating bottom bar, and floating controls. Turn off to use opaque backgrounds.</string>
+    <string name="floating_glass_description">Blur floating controls and overlays. Turn off to use opaque backgrounds.</string>
     <string name="floating_bottom_bar">Floating bottom bar</string>
     <string name="floating_bottom_bar_description">Display the bottom bar as a rounded floating panel. When off, wide landscape windows use side navigation; portrait or narrow windows keep the bar at the bottom.</string>
     <string name="floating_bottom_bar_style">Floating bottom bar style</string>
@@ -325,13 +326,13 @@
     <string name="community">Community</string>
     <string name="community_footer">Use GitHub for code and feature feedback. These channels are for community discussion; the developer may not be available to answer questions.</string>
     <string name="discord_channel">Discord channel</string>
-    <string name="discord_channel_description">Please use the my-other-apps/zhihu-plus-plus channel</string>
+    <string name="discord_channel_description">Upstream Zhihu++ Discord channel: my-other-apps/zhihu-plus-plus</string>
     <string name="telegram_group">Telegram group (Hydrogen)</string>
-    <string name="telegram_group_description">A group for Hydrogen, another Zhihu client. Zhihu++ discussions are welcome too</string>
+    <string name="telegram_group_description">Upstream community group for Hydrogen, another Zhihu client. Zhihu++ Next discussions are welcome too</string>
     <string name="github_feedback_description">Open an issue to discuss features or report problems</string>
     <string name="stable_version">Stable %1$s</string>
     <string name="download_update">Download update</string>
-    <string name="app_name">Zhihu++</string>
+    <string name="app_name">Zhihu++ Next</string>
     <string name="checking_updates">Checking for updates</string>
     <string name="already_latest">You are up to date</string>
     <string name="update_available">Update available</string>
@@ -526,7 +527,7 @@
     <string name="search_hot_searches_description">Choose whether to show trending searches when the query is empty.</string>
     <string name="search_history_description">Control recording and display of search history.</string>
     <string name="search_page_transition_description">Choose no animation, slide, or AOSP-style transitions.</string>
-    <string name="search_floating_glass_description">Blur the underlying content when panels or dialogs are open.</string>
+    <string name="search_floating_glass_description">Blur floating controls and the content behind open panels or dialogs.</string>
     <string name="search_floating_bar_description">Display a rounded floating bottom bar. When off, wide landscape windows use side navigation; portrait or narrow windows keep a fixed bottom bar.</string>
     <string name="search_floating_bar_style_description">Choose the default or Apple glass bottom bar.</string>
     <string name="search_typography_description">Adjust font size, line height, paragraph spacing, and the formula font, or restore default typography.</string>

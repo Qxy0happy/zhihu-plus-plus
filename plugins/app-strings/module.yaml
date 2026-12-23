@@ -3,8 +3,8 @@ product: jvm/amper-plugin
 repositories:
   - https://packages.jetbrains.team/maven/p/amper/amper
 pluginInfo:
-  id: zhihu-app-strings
-  settingsClass: com.github.zly2006.zhihu.toolchain.appstrings.Settings
+  id: zhihu-plus-plus-next-app-strings
+  settingsClass: com.github.qxy0happy.zhihuplusnext.toolchain.appstrings.Settings
 
 settings:
   jvm:

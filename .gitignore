@@ -62,3 +62,7 @@ third_party/native-maven/
 app/jniLibs/
 build/signing/
 *.so
+
+# Generated font index cache used by the bundled design skill.
+.agents/skills/impeccable/scripts/data/font-index.json
+.opencode/skills/impeccable/scripts/data/font-index.json

@@ -4,7 +4,7 @@ repositories:
   - https://packages.jetbrains.team/maven/p/amper/amper
 
 pluginInfo:
-  id: zhihu-quality
+  id: zhihu-plus-plus-next-quality
 
 settings:
   jvm:
