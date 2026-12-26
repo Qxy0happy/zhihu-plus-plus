@@ -42,13 +42,6 @@ enum class RecommendationMode(
             MIXED -> CoreStrings.recommendMixed
         }
 
-    val shortName: String
-        get() = when (this) {
-            WEB -> CoreStrings.recommendShortWeb
-            ANDROID -> CoreStrings.recommendShortAndroid
-            LOCAL -> CoreStrings.recommendShortLocal
-            MIXED -> CoreStrings.recommendShortMixed
-        }
     val description: String
         get() = when (this) {
             WEB -> CoreStrings.recommendWebHint

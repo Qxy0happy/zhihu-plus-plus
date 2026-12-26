@@ -54,7 +54,6 @@ fun AppSegmentBand(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
     testTags: List<String> = emptyList(),
     maxLines: Int = 1,
 ) {
@@ -88,11 +87,7 @@ fun AppSegmentBand(
     ) {
         titles.forEachIndexed { index, title ->
             val isSelected = index == selected
-            val contentColor = when {
-                isSelected -> activeContent
-                !enabled -> shellContent.copy(alpha = 0.55f)
-                else -> shellContent.copy(alpha = 0.78f)
-            }
+            val contentColor = if (isSelected) activeContent else shellContent.copy(alpha = 0.78f)
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -102,7 +97,6 @@ fun AppSegmentBand(
                     .background(if (isSelected) activeContainer else Color.Transparent)
                     .selectable(
                         selected = isSelected,
-                        enabled = enabled,
                         role = Role.Tab,
                         onClick = { onSelect(index) },
                     ),

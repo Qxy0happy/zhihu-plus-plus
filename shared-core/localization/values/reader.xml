@@ -62,7 +62,7 @@
     <string name="search_settings">Search settings</string>
     <string name="content_privacy">Content and privacy</string>
     <string name="recommendations_feed">Recommendations and feed</string>
-    <string name="feed_description">Recommendations, home cards, and refresh</string>
+    <string name="feed_description">Recommendation mode, home cards, and refresh</string>
     <string name="content_filtering">Content filtering</string>
     <string name="filtering_description">Quality filters, blocked keywords and users, and promoted content</string>
     <string name="notification_settings">Notification settings</string>

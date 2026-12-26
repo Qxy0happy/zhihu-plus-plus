@@ -17,7 +17,6 @@
 
 package com.github.qxy0happy.zhihuplusnext.ui
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,7 +30,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import com.github.qxy0happy.zhihuplusnext.data.Feed
-import com.github.qxy0happy.zhihuplusnext.data.RecommendationMode
 import com.github.qxy0happy.zhihuplusnext.data.target
 import com.github.qxy0happy.zhihuplusnext.navigation.Navigator
 import com.github.qxy0happy.zhihuplusnext.platform.UserMessageSink
@@ -55,9 +53,6 @@ import com.github.qxy0happy.zhihuplusnext.viewmodel.local.LocalHomeFeedViewModel
 internal fun HomeScreenFeedContent(
     pageBackground: Color,
     showTopActions: Boolean,
-    recommendationMode: RecommendationMode,
-    recommendationModeSelectable: Boolean,
-    onRecommendationModeChange: (RecommendationMode) -> Unit,
     avatarUrl: String?,
     unreadCount: Int,
     showUnreadBadge: Boolean,
@@ -84,23 +79,14 @@ internal fun HomeScreenFeedContent(
         modifier = Modifier.fillMaxSize(),
         containerColor = pageBackground,
         topBar = {
-            if (!showTopActions) {
-                return@AppScaffold
-            }
-            Column {
-                HomeScreenTopBar(
-                    avatarUrl = avatarUrl,
-                    unreadCount = unreadCount,
-                    showUnreadBadge = showUnreadBadge,
-                    onSearchClick = onSearchClick,
-                    onAccountClick = onAccountClick,
-                )
-                HomeRecommendationBand(
-                    mode = recommendationMode,
-                    enabled = recommendationModeSelectable,
-                    onSelect = onRecommendationModeChange,
-                )
-            }
+            if (!showTopActions) return@AppScaffold
+            HomeScreenTopBar(
+                avatarUrl = avatarUrl,
+                unreadCount = unreadCount,
+                showUnreadBadge = showUnreadBadge,
+                onSearchClick = onSearchClick,
+                onAccountClick = onAccountClick,
+            )
         },
     ) { scaffoldPadding ->
         accountSheet()

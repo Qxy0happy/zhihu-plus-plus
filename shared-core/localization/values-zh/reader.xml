@@ -62,7 +62,7 @@
     <string name="search_settings">搜索设置项</string>
     <string name="content_privacy">内容与隐私</string>
     <string name="recommendations_feed">推荐与信息流</string>
-    <string name="feed_description">推荐算法、首页卡片与刷新</string>
+    <string name="feed_description">推荐模式、首页卡片与刷新</string>
     <string name="content_filtering">内容过滤</string>
     <string name="filtering_description">质量过滤、关键词与用户屏蔽、推广内容</string>
     <string name="notification_settings">通知设置</string>

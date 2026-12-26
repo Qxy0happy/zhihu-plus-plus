@@ -69,10 +69,6 @@
     <string name="recommend_mixed_hint">Combine Android and web recommendations and filter out paid Yánxǔan content.</string>
     <string name="recommend_web">Web recommendations</string>
     <string name="recommend_web_hint">Use recommendations from the Zhihu website.</string>
-    <string name="recommend_short_android">Android</string>
-    <string name="recommend_short_local">Local</string>
-    <string name="recommend_short_mixed">Mixed</string>
-    <string name="recommend_short_web">Web</string>
     <string name="redacted">Redacted</string>
     <string name="type_answer">Answer</string>
     <string name="type_article">Article</string>

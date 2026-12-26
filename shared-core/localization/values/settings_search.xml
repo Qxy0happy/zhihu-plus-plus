@@ -249,7 +249,9 @@
         <item>read aloud</item>
     </string-array>
     <string-array name="recommend_recommendation_mode">
+        <item>recommendation mode</item>
         <item>recommendation source</item>
+        <item>recommendation algorithm</item>
         <item>Web recommendations</item>
         <item>Android recommendations</item>
         <item>local recommendations</item>

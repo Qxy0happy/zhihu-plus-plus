@@ -669,7 +669,7 @@ private fun buildSettingsSearchEntries(sharedMainNavigationBarAvailable: Boolean
     add(
         SettingsSearchEntry(
             "recommend.recommendationMode",
-            SettingsStrings.recommendationAlgorithm,
+            SettingsStrings.recommendationMode,
             SettingsSearchSection.Feed,
             SettingsStrings.searchRecommendationDescription,
             Account.FeedSettings(setting = "recommendationMode"),

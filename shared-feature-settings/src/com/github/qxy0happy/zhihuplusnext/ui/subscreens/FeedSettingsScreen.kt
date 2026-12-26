@@ -57,7 +57,7 @@ fun FeedSettingsScreen(setting: String?) {
             var modeKey by rememberSetting(settings, "recommendationMode", RecommendationMode.MIXED.key)
             val mode = RecommendationMode.resolve(modeKey, loginForRecommendation)
             SettingItemSelect(
-                title = { Text(SettingsStrings.recommendationAlgorithm) },
+                title = { Text(SettingsStrings.recommendationMode) },
                 description = { Text(mode.description) },
                 options = modes.map { it.displayName },
                 summaries = modes.map { it.description },

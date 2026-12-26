@@ -253,7 +253,9 @@
         <item>朗读</item>
     </string-array>
     <string-array name="recommend_recommendation_mode">
+        <item>推荐模式</item>
         <item>推荐来源</item>
+        <item>推荐算法</item>
         <item>Web 推荐</item>
         <item>Android 推荐</item>
         <item>本地推荐</item>

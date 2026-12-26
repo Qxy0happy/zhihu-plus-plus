@@ -230,9 +230,9 @@
     <string name="record_search_history_description">在搜索界面显示最近搜索过的关键词，关闭后不再记录新的搜索。</string>
     <string name="recommendations_feed">推荐与信息流</string>
     <string name="recommendation_source">推荐来源</string>
-    <string name="recommendation_algorithm">推荐算法</string>
+    <string name="recommendation_mode">推荐模式</string>
     <string name="recommendation_login">推荐内容时登录</string>
-    <string name="recommendation_login_description">关闭后只看访客网页推荐，不使用当前账号。重新开启后恢复所选推荐算法。</string>
+    <string name="recommendation_login_description">关闭后只看访客网页推荐，不使用当前账号。重新开启后恢复所选推荐模式。</string>
     <string name="home_feed">首页信息流</string>
     <string name="show_feed_thumbnails">显示 Feed 卡片缩略图</string>
     <string name="auto_refresh_home">启动时自动刷新首页</string>

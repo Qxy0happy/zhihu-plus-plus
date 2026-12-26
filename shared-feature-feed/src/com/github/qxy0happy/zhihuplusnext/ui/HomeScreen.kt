@@ -406,9 +406,6 @@ fun HomeScreen(
         HomeScreenFeedContent(
             pageBackground = pageBackground,
             showTopActions = showTopActions,
-            recommendationMode = currentRecommendationMode,
-            recommendationModeSelectable = useAccountForFeed,
-            onRecommendationModeChange = { mode -> settings.putString("recommendationMode", mode.key) },
             avatarUrl = account.avatarUrl,
             unreadCount = unreadCount,
             showUnreadBadge = showUnreadBadge,

@@ -230,9 +230,9 @@
     <string name="record_search_history_description">Show recent search terms on the search page. Turning this off stops recording new searches.</string>
     <string name="recommendations_feed">Recommendations and feed</string>
     <string name="recommendation_source">Recommendation source</string>
-    <string name="recommendation_algorithm">Recommendation algorithm</string>
+    <string name="recommendation_mode">Recommendation mode</string>
     <string name="recommendation_login">Use login for recommendations</string>
-    <string name="recommendation_login_description">When off, only web recommendations for guests are shown. Turn it back on to resume your chosen algorithm.</string>
+    <string name="recommendation_login_description">When off, only web recommendations for guests are shown. Turn it back on to resume your chosen recommendation mode.</string>
     <string name="home_feed">Home feed</string>
     <string name="show_feed_thumbnails">Show feed card thumbnails</string>
     <string name="auto_refresh_home">Refresh the home feed at startup</string>

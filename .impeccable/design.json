@@ -413,10 +413,10 @@
     {
       "name": "Segment Band (采光窗)",
       "kind": "chip",
-      "refersTo": "recommendation-band",
-      "description": "深绿外壳上的等宽分格切换：首页推荐来源、搜索页签、关注页签与评论页签共用，48dp 触控目标。",
-      "html": "<div class=\"ds-band\" role=\"tablist\" aria-label=\"推荐来源\"><button class=\"ds-band-tab is-active\" type=\"button\" role=\"tab\" aria-selected=\"true\">Web</button><button class=\"ds-band-tab\" type=\"button\" role=\"tab\" aria-selected=\"false\">Android</button><button class=\"ds-band-tab\" type=\"button\" role=\"tab\" aria-selected=\"false\">Local</button><button class=\"ds-band-tab\" type=\"button\" role=\"tab\" aria-selected=\"false\">Mixed</button></div>",
-      "css": ".ds-band { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 560px; min-height: 48px; margin: 0 auto; overflow: hidden; border: 0.5px solid rgba(243, 247, 243, 0.22); border-radius: 10px; background: #0F3D34; font-family: system-ui, -apple-system, \"Segoe UI\", sans-serif; } .ds-band-tab { border: 0; border-right: 0.5px solid rgba(243, 247, 243, 0.22); background: transparent; color: rgba(243, 247, 243, 0.78); font: 500 14px/20px inherit; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-band-tab:last-child { border-right: 0; } .ds-band-tab.is-active { background: #F3F6F2; color: #85561D; font-weight: 600; } @media (prefers-color-scheme: dark) { .ds-band { background: #0C322B; } .ds-band-tab.is-active { background: #5A3F17; color: #F7DFB8; } } .ds-band-tab:focus-visible { outline: 2px solid #E0B06A; outline-offset: -2px; } .ds-band-tab[disabled] { color: rgba(243, 247, 243, 0.55); cursor: default; }"
+      "refersTo": "segment-band",
+      "description": "深绿外壳上的等宽分格切换：搜索页签、关注页签与评论页签共用，48dp 触控目标。",
+      "html": "<div class=\"ds-band\" role=\"tablist\" aria-label=\"搜索页签\"><button class=\"ds-band-tab is-active\" type=\"button\" role=\"tab\" aria-selected=\"true\">全站</button><button class=\"ds-band-tab\" type=\"button\" role=\"tab\" aria-selected=\"false\">用户</button><button class=\"ds-band-tab\" type=\"button\" role=\"tab\" aria-selected=\"false\">话题</button></div>",
+      "css": ".ds-band { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 560px; min-height: 48px; margin: 0 auto; overflow: hidden; border: 0.5px solid rgba(243, 247, 243, 0.22); border-radius: 10px; background: #0F3D34; font-family: system-ui, -apple-system, \"Segoe UI\", sans-serif; } .ds-band-tab { border: 0; border-right: 0.5px solid rgba(243, 247, 243, 0.22); background: transparent; color: rgba(243, 247, 243, 0.78); font: 500 14px/20px inherit; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-band-tab:last-child { border-right: 0; } .ds-band-tab.is-active { background: #F3F6F2; color: #85561D; font-weight: 600; } @media (prefers-color-scheme: dark) { .ds-band { background: #0C322B; } .ds-band-tab.is-active { background: #5A3F17; color: #F7DFB8; } } .ds-band-tab:focus-visible { outline: 2px solid #E0B06A; outline-offset: -2px; }"
     },
     {
       "name": "Search Field",
@@ -485,25 +485,25 @@
   ],
   "narrative": {
     "northStar": "天光阅览室 (Daylight Reading Room)",
-    "overview": "Zhihu++ Next 是一间安静的阅览室：深绿哑光书架色（`#0F3D34` 浅色 / `#0C322B` 深色）承担主标签页顶栏、搜索页顶栏与阅读页顶栏的外壳，日光纸白（`#F3F6F2` / `#0A1310`）铺开信息流与阅读纸页，墨色（`#1A2421` / `#E4EFEA`）承载文字，黄铜（`#85561D` / `#E0B06A`）只在真实状态与关键动作上点亮。所有表面都是哑光实色，深度由一档纸面色与 0.5dp 细钢线建立，而不是投影、模糊或装饰渐变。\n\n这是一个单一、统一的 Android 主题，不提供双皮肤、自定义主题色、模糊效果开关或 Apple 风格浮栏，也不以“高度可定制”为卖点。首页拒绝白底蓝胶囊搜索与液态玻璃式信息流：搜索框落在深绿外壳内，来源切换用四格“采光窗”呈现；搜索页、关注页、日报与热榜沿用同一外壳和分段带。阅读页把回答与文章放回一张 560dp 连续纸页，右缘黄铜书签带只显示进度，评论从 92% 高的纸面抽屉展开并保留深绿页签头。设置、个人主页与通知等分组页保持纸面页标题与分组卡。猫标、蓝色加号启动动画与应用图标属于产品品牌资产，不随主题改绘。\n\n这套世界同样约束宽屏与旧设备：内容列夹在 560dp 中心列，不使用多栏或重阴影；字体只用两套声音（衬线题头、无衬线正文），在低端设备上也保持清晰与轻量。",
+    "overview": "Zhihu++ Next 是一间安静的阅览室：深绿哑光书架色（`#0F3D34` 浅色 / `#0C322B` 深色）承担主标签页顶栏、搜索页顶栏与阅读页顶栏的外壳，日光纸白（`#F3F6F2` / `#0A1310`）铺开信息流与阅读纸页，墨色（`#1A2421` / `#E4EFEA`）承载文字，黄铜（`#85561D` / `#E0B06A`）只在真实状态与关键动作上点亮。所有表面都是哑光实色，深度由一档纸面色与 0.5dp 细钢线建立，而不是投影、模糊或装饰渐变。\n\n这是一个单一、统一的 Android 主题，不提供双皮肤、自定义主题色、模糊效果开关或 Apple 风格浮栏，也不以“高度可定制”为卖点。首页拒绝白底蓝胶囊搜索与液态玻璃式信息流：搜索框落在深绿外壳内，推荐模式在设置页调整；搜索页、关注页、日报与热榜沿用同一外壳和分段带。阅读页把回答与文章放回一张 560dp 连续纸页，右缘黄铜书签带只显示进度，评论从 92% 高的纸面抽屉展开并保留深绿页签头。设置、个人主页与通知等分组页保持纸面页标题与分组卡。猫标、蓝色加号启动动画与应用图标属于产品品牌资产，不随主题改绘。\n\n这套世界同样约束宽屏与旧设备：内容列夹在 560dp 中心列，不使用多栏或重阴影；字体只用两套声音（衬线题头、无衬线正文），在低端设备上也保持清晰与轻量。",
     "keyCharacteristics": [
       "深绿哑光外壳（`primaryContainer`）覆盖主标签页顶栏、搜索页顶栏、阅读页顶栏与评论抽屉页签头，实色、无模糊、无滚动采样着色。",
       "日光纸面信息流（`background`）上放扁平的卡片纸（`surfaceContainerLow`）卡片，16dp 圆角、0.5dp 细线描边、零投影。",
       "阅读页以 560dp 连续纸页承载标题、作者、元数据与正文；右缘 8dp 黄铜书签带只显示进度，不承担拖动。",
       "评论抽屉 92% 高、顶部 28dp 圆角、深绿页签头；评论列表是连续纸面行，不使用嵌套卡片。",
-      "主标签页、搜索页与评论抽屉共用「采光窗」分段带；黄铜（`secondary`）只用于真实状态、选中与关键动作。",
+      "关注页、搜索页与评论抽屉共用「采光窗」分段带；黄铜（`secondary`）只用于真实状态、选中与关键动作。",
       "题头用随包携带的 Noto Serif SC SemiBold（SIL OFL 1.1），正文与标签用系统无衬线，元数据启用等宽数字（`tnum`）。",
       "触控目标至少 48dp；内容列上限 560dp；首页不设单一主操作，因此没有 release FAB；阅读页以底栏按需回归代替常驻主操作。"
     ],
     "rules": [
       {
         "name": "The Bookcase Shell Rule",
-        "body": "主标签页顶栏、搜索页顶栏、阅读页顶栏、推荐来源带与评论抽屉页签头共用同一块哑光深绿外壳（`primaryContainer`），其上只用外壳文字色（`onPrimaryContainer`）与半透明变体；外壳永远实色，不采样滚动内容，不使用玻璃、模糊、渐变或随滚动变色。",
+        "body": "主标签页顶栏、搜索页顶栏、阅读页顶栏与评论抽屉页签头共用同一块哑光深绿外壳（`primaryContainer`），其上只用外壳文字色（`onPrimaryContainer`）与半透明变体；外壳永远实色，不采样滚动内容，不使用玻璃、模糊、渐变或随滚动变色。",
         "section": "colors"
       },
       {
         "name": "The Brass Is a Signal Rule",
-        "body": "黄铜（`secondary`）只表示真实状态与关键动作：当前推荐来源、选中项、主要操作与阅读进度。非当前来源用外壳文字色降透明度（可用 0.78，禁用 0.55），次要信息用钢灰；黄铜不做装饰、不做整块强调、不给非状态图标着色。",
+        "body": "黄铜（`secondary`）只表示真实状态与关键动作：选中项、主要操作与阅读进度。非选中项用外壳文字色降透明度（可用 0.78），次要信息用钢灰；黄铜不做装饰、不做整块强调、不给非状态图标着色。",
         "section": "colors"
       },
       {
@@ -519,19 +519,19 @@
     ],
     "dos": [
       "Do 用 `primaryContainer` 深绿作为主标签页、搜索页、阅读页顶栏与评论抽屉页签头的连续外壳，其上文字只用 `onPrimaryContainer` 及其透明度变体；只有当前顶层页面设置状态栏图标明暗。",
-      "Do 用共享的「采光窗」分段带承载首页推荐来源、搜索页签、关注页签与评论页签，保持 48dp 触控目标与可读的选中/禁用对比。",
+      "Do 用共享的「采光窗」分段带承载搜索页签、关注页签与评论页签，保持 48dp 触控目标与可读的选中对比。",
       "Do 用 16dp 圆角、`surfaceContainerLow` 卡片纸与 0.5dp `outlineVariant` 描边做信息流卡片，并设 `elevation = 0.dp`。",
       "Do 把信息流题头留给 Noto Serif SC SemiBold（titleLarge 22/30sp），摘要与标签用系统无衬线，数字元数据用 `labelSmall` 加 `tnum`；阅读页题头使用 displaySmall 30/38sp。",
       "Do 用 560dp 连续纸页承载阅读正文，用 8dp 黄铜书签带只读展示进度，并用 92% 高、28dp 顶部圆角的纸面抽屉展开评论；设置、个人主页与通知等分组页保持纸面页标题与分组卡。",
       "Do 把首页、主标签页、搜索页、阅读页与评论抽屉列限制在 560dp 居中、页面左右留白 16dp，并保证所有可点击元素至少 48dp。",
-      "Do 只在当前推荐来源、选中项、阅读进度与关键动作上使用黄铜 `secondary` / `secondaryContainer`。",
+      "Do 只在选中项、阅读进度与关键动作上使用黄铜 `secondary` / `secondaryContainer`。",
       "Do 按 `fontSizePercent` 与 `lineHeightPercent` 缩放信息流题头和摘要，保留摘要 4 行截断与标题行高同比缩放；阅读页正文跟随阅读字号与行高设置。",
       "Do 在 AMOLED 深色下把背景、表面与最低容器压到 `#000000`，其余层级沿用深色阶梯。"
     ],
     "donts": [
       "Don't 在首页、搜索、阅读或评论表面使用液态玻璃、背景模糊、装饰渐变、投影或随滚动采样的着色外壳。",
       "Don't 恢复白底蓝胶囊搜索框，或恢复第二套皮肤切换、自定义主题色、模糊效果开关与 Apple 风格浮栏。",
-      "Don't 用黄铜做装饰、整块强调或给非状态图标着色；非当前标签用外壳文字色降低透明度（0.78 / 禁用 0.55）。",
+      "Don't 用黄铜做装饰、整块强调或给非状态图标着色；非当前标签用外壳文字色降低透明度（0.78）。",
       "Don't 在阅读页与评论抽屉嵌套卡片、加单侧强调条或书签带拖动手势，破坏连续纸面与只读进度。",
       "Don't 在首页添加 release FAB 或高饱和彩色卡片底，也不在阅读页恢复常驻主操作。",
       "Don't 把 Miuix 双皮肤分支、旧皮肤 token（`LocalAppSkinTokens`）或玻璃辅助函数写进新界面。",
@@ -541,6 +541,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "1b79dd9c14c3a4977fa630dd74894bc5c29a4fc5a9c613fa041deb34a64b6e6d"
+    "digest": "6fb01b41de22bec7917ef070ee4bbe050d48999ed7331a2432b735471d29e7af"
   }
 }

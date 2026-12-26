@@ -1,0 +1,4 @@
+- Moved the recommendation mode selector from the home page to Settings → Recommendations and feed
+- Renamed the setting "Recommendation algorithm" to "Recommendation mode"
+- Removed duplicated sentence-comment quotes; article sentence comment tabs now keep only the root quote
+- Added a read-only quote header when opening the comment panel for a new sentence comment

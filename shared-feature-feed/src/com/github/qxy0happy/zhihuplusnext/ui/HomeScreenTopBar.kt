@@ -43,14 +43,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import coil3.compose.SubcomposeAsyncImage
-import com.github.qxy0happy.zhihuplusnext.data.RecommendationMode
 import com.github.qxy0happy.zhihuplusnext.i18n.FeedStrings
 import com.github.qxy0happy.zhihuplusnext.ui.components.AppBadge
 import com.github.qxy0happy.zhihuplusnext.ui.components.AppDimens
 import com.github.qxy0happy.zhihuplusnext.ui.components.AppIcon
 import com.github.qxy0happy.zhihuplusnext.ui.components.AppIconButton
 import com.github.qxy0happy.zhihuplusnext.ui.components.AppSearchBar
-import com.github.qxy0happy.zhihuplusnext.ui.components.AppSegmentBand
 import com.github.qxy0happy.zhihuplusnext.ui.components.appStableStatusBarsPadding
 
 @Composable
@@ -142,34 +140,5 @@ internal fun HomeScreenTopBar(
                 )
             }
         }
-    }
-}
-
-/** 采光窗：四格推荐来源切换，当前来源用点亮面板标出，黄铜只在真实状态上出现。 */
-@Composable
-internal fun HomeRecommendationBand(
-    mode: RecommendationMode,
-    enabled: Boolean,
-    onSelect: (RecommendationMode) -> Unit,
-) {
-    val shell = MaterialTheme.colorScheme.primaryContainer
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(shell)
-            .padding(bottom = AppDimens.Space8),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        AppSegmentBand(
-            titles = RecommendationMode.entries.map { it.shortName },
-            selectedIndex = mode.ordinal,
-            onSelect = { onSelect(RecommendationMode.entries[it]) },
-            modifier = Modifier
-                .widthIn(max = AppDimens.ContentMaxWidth)
-                .fillMaxWidth()
-                .padding(horizontal = AppDimens.PageHorizontalPadding),
-            enabled = enabled,
-            testTags = RecommendationMode.entries.map { "home_recommendation_mode_${it.key}" },
-        )
     }
 }
