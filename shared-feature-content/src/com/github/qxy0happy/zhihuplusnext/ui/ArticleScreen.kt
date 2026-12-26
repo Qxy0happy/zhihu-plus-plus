@@ -133,6 +133,7 @@ private enum class ArticlePanel { Collection, Summary, Marking, Export }
 const val ARTICLE_AUTHOR_FOLLOW_TAG = "article_author_follow"
 
 const val ARTICLE_FULL_TITLE_TAG = "article_full_title"
+const val ARTICLE_COLLAPSED_TITLE_TAG = "article_collapsed_title"
 
 const val ARTICLE_IP_INFO_TAG = "article_ip_info"
 

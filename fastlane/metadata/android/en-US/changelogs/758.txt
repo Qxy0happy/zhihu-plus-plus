@@ -1,0 +1,2 @@
+- Reading top bar shows a collapsed title after the in-page headline scrolls out of view; tap to open the question, double-tap to return to the top
+- Comment drawer scrim and backdrop now cover the full app window, including system status and navigation bars

@@ -259,7 +259,7 @@ Zhihu++ Next 是一间安静的阅览室：深绿哑光书架色（`#0F3D34` 浅
 
 - **Display**（Noto Serif SC SemiBold；40/48、34/42、30/38sp；字距 -0.02/-0.02/-0.01em）：用于大型展示页与大号数字；阅读页回答/文章题头使用 displaySmall（30/38sp）。
 - **Headline**（Noto Serif SC SemiBold；28/36、24/32、22/30sp）：页面级标题；`AppPageHeader` 使用 headlineMedium（24sp）；个人主页姓名使用 headlineMedium。
-- **Title**（titleLarge 22/30sp 衬线 SemiBold，字距 -0.01em；titleMedium 16/24sp、titleSmall 14/20sp 无衬线 Medium）：信息流题头、日报故事题头与评论抽屉标题用 titleLarge；阅读页作者行与卡片标题使用 titleMedium；无衬线 title 档用于普通容器标题。
+- **Title**（titleLarge 22/30sp 衬线 SemiBold，字距 -0.01em；titleMedium 16/24sp、titleSmall 14/20sp 无衬线 Medium）：信息流题头、日报故事题头、阅读页折叠题头与评论抽屉标题用 titleLarge；阅读页作者行与卡片标题使用 titleMedium；无衬线 title 档用于普通容器标题。
 - **Body**（无衬线常规；bodyLarge 16/26sp、bodyMedium 15/25sp、bodySmall 13/20sp）：摘要用 bodyMedium，搜索提示与正文用 bodyLarge，辅助说明与日报提示用 bodySmall。
 - **Label**（无衬线 Medium；labelLarge 14/20sp、labelMedium 12/18sp、labelSmall 11/16sp；后两者字距 +0.02em 且启用 `tnum`）：作者名用 labelMedium，来源/时间/赞同等数字元数据用 labelSmall；采光窗分段标签、搜索筛选与分段控件标签用 labelLarge。
 
@@ -277,7 +277,7 @@ Zhihu++ Next 是一间安静的阅览室：深绿哑光书架色（`#0F3D34` 浅
 - **留白节奏：** 页面左右 16dp（`PageHorizontalPadding`）；卡片左右外边距 12dp、上下 8dp；卡片内部左右 8dp、上下 14dp；题头与摘要间距 6dp；摘要与缩略图间距 10dp；元数据行内间距 2dp；间距刻度取 2/4/6/8/10/12/14/16/20/24/32/40dp，不使用刻度外的任意值。
 - **采光窗分段带：** 搜索页签、关注页签与评论页签共用等宽分格带，最小高度 48dp 并满足 48dp 触控目标；分格之间与整条外框使用 0.5dp 半透明外壳文字色。
 - **搜索页：** 深绿顶栏内依次是 48dp 返回按钮、48dp 搜索框（10dp 圆角、抬升纸底、0.5dp 细线、24dp 搜索图标）与搜索提交按钮；提交后“采光窗”搜索页签留在同一外壳内；结果区使用纸面背景、信息流卡片、筛选卡与居中空状态。
-- **阅读页：** 56dp 深绿顶栏承担状态栏 inset，含返回、正文搜索与更多；其下是 560dp 连续纸页，左右外边距 12dp、16dp 圆角、20dp 水平内边距与 24/16dp 垂直内边距；题头 displaySmall 后接 32dp 头像作者行与元数据；右缘 8dp 黄铜书签带显示当前进度；底栏按需回归。评论抽屉高 92%、宽度上限 560dp、顶部 28dp 圆角，列表为连续纸面行。
+- **阅读页：** 56dp 深绿顶栏承担状态栏 inset，含返回、正文搜索与更多，页内题头滚出后显示折叠题头；其下是 560dp 连续纸页，左右外边距 12dp、16dp 圆角、20dp 水平内边距与 24/16dp 垂直内边距；题头 displaySmall 后接 32dp 头像作者行与元数据；右缘 8dp 黄铜书签带显示当前进度；底栏按需回归。评论抽屉高 92%、宽度上限 560dp、顶部 28dp 圆角，列表为连续纸面行。
 - **宽屏与长文：** 首页、主标签页、搜索页、阅读页与评论抽屉列上限 560dp，公告上限 480dp，设置页分组内容上限 720dp；不依赖断点切换布局，只靠最大宽度收束。
 - **触控：** 最小触控目标 48dp（`TouchTarget`），图标按钮最小 40dp；头像 34dp、作者行 32dp 头像、阅读页作者行 32dp 头像；图标尺寸 16/18/24/32dp。
 - **底部空间：** 标准 Material 底栏贴底并处理底部安全区；首页没有单一主操作，因此不设 release FAB，翻页与刷新由可拖动的浮动控件承担（若平台启用）。阅读页底栏处理水平与底部安全区，并让出朗读条高度。
@@ -315,7 +315,7 @@ Zhihu++ Next 是一间安静的阅览室：深绿哑光书架色（`#0F3D34` 浅
 
 **日报故事卡片 (Daily Story Card).** 沿用信息流卡片的 16dp 圆角纸面与 0.5dp 描边；题头用 titleLarge 衬线并按 fontSizePercent 缩放字号与行高，提示行用 bodySmall 钢灰；右侧允许 80dp 方形圆角 12dp 缩略图，间距 10dp。
 
-**阅读页 (Reading Page).** 顶部 56dp 深绿书架外壳含返回、正文搜索与更多；随滚动退场并隐藏状态栏时仍保留外壳 inset，状态栏图标按外壳/纸面切换。正文是一张 560dp 连续纸页：左右外边距 12dp、16dp 圆角、`surfaceContainerLow` 底、0.5dp `outlineVariant` 描边、20dp 水平内边距与 24/16dp 垂直内边距，不使用卡片嵌套或装饰渐变。纸页首屏依次为 displaySmall 衬线题头（带 heading 语义，可点击打开问题）、32dp 头像作者行（titleMedium 作者名、footnote2 简介、48dp 关注按钮）、0.5dp 分隔线、labelMedium 钢灰元数据、正文开头。底栏按需出现，宽屏与横屏保持居中 560dp。
+**阅读页 (Reading Page).** 顶部 56dp 深绿书架外壳含返回、正文搜索与更多；页内题头完整滚出可见区域后，外壳内在返回与搜索/更多之间显示单行左对齐的 titleLarge 折叠题头（回答单击进入所属问题，回答与文章双击回到本页起点），题头重新可见即隐藏；折叠题头的显隐与顶栏自动隐藏设置独立，顶栏随滚动退场并隐藏状态栏时仍保留外壳 inset，状态栏图标按外壳/纸面切换。正文是一张 560dp 连续纸页：左右外边距 12dp、16dp 圆角、`surfaceContainerLow` 底、0.5dp `outlineVariant` 描边、20dp 水平内边距与 24/16dp 垂直内边距，不使用卡片嵌套或装饰渐变。纸页首屏依次为 displaySmall 衬线题头（带 heading 语义，可点击打开问题）、32dp 头像作者行（titleMedium 作者名、footnote2 简介、48dp 关注按钮）、0.5dp 分隔线、labelMedium 钢灰元数据、正文开头。底栏按需出现，宽屏与横屏保持居中 560dp。
 
 **黄铜书签带 (Reading Bookmark Ribbon).** 固定在阅读纸页右缘的 8dp 轨道内：1dp 半透明细钢线轨道 + 4dp 黄铜 `secondary` 书签带，尾端带 4dp 缺口，最小可见长度 12dp，按 `scrollState.value / maxValue` 增长。它只显示进度，不响应点击或拖动，不进入无障碍语义；浅色用 `#85561D`，深色用 `#E0B06A`。
 

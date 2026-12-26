@@ -18,6 +18,9 @@
 package com.github.qxy0happy.zhihuplusnext.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -34,6 +37,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -52,12 +56,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -65,6 +76,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.pageDown
 import androidx.compose.ui.semantics.pageUp
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.github.qxy0happy.zhihuplusnext.account.ZhihuAccountStore
@@ -109,6 +121,7 @@ import com.github.qxy0happy.zhihuplusnext.viewmodel.ArticleAnswerSwitchData
 import com.github.qxy0happy.zhihuplusnext.viewmodel.ArticleViewModel
 import com.github.qxy0happy.zhihuplusnext.viewmodel.PageEnvironment
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @OptIn(
     ExperimentalMaterial3Api::class,
@@ -158,6 +171,13 @@ internal fun ArticleMainContent(
     bodyViewport: (@Composable (PaddingValues, @Composable () -> Unit) -> Unit)?,
 ) {
     val density = LocalDensity.current
+    var collapsedTitleThresholdPx by remember(viewModel) { mutableIntStateOf(Int.MAX_VALUE) }
+    val collapsedTitleVisible by remember(scrollState, viewModel) {
+        derivedStateOf {
+            val threshold = collapsedTitleThresholdPx
+            threshold != Int.MAX_VALUE && scrollState.value >= threshold
+        }
+    }
     ReadingPlayerBottomBarHeightEffect {
         with(density) { bottomBarState.visibleHeightPx.toDp() }
     }
@@ -176,6 +196,10 @@ internal fun ArticleMainContent(
                 legacyWebViewActive = legacyWebViewActive,
                 contentSearch = contentSearch,
                 topBarState = topBarState,
+                displayTitle = displayTitle,
+                collapsedTitleVisible = collapsedTitleVisible,
+                onOpenQuestion = onOpenQuestion,
+                onTitleDoubleClick = onTitleDoubleClick,
                 onWebViewLimitsVisibilityChange = onWebViewLimitsVisibilityChange,
                 onActionsMenuVisibilityChange = onActionsMenuVisibilityChange,
             )
@@ -214,6 +238,7 @@ internal fun ArticleMainContent(
             @Composable
             fun ScrollableContent() {
                 val a11yScrollScope = rememberCoroutineScope()
+                val viewportTopPx = with(density) { innerPadding.calculateTopPadding().toPx() }
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -238,12 +263,27 @@ internal fun ArticleMainContent(
                 ) {
                     ArticleReadingSheet {
                         if (displayTitle.isNotBlank()) {
-                            ArticleReadingTitle(
-                                title = displayTitle,
-                                onOpenQuestion = onOpenQuestion,
-                                onTitleDoubleClick = onTitleDoubleClick,
-                                modifier = Modifier.padding(bottom = AppDimens.Space12),
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = AppDimens.Space12),
+                            ) {
+                                ArticleReadingTitle(
+                                    title = displayTitle,
+                                    onOpenQuestion = onOpenQuestion,
+                                    onTitleDoubleClick = onTitleDoubleClick,
+                                    modifier = Modifier.onGloballyPositioned { coordinates ->
+                                        val threshold = (
+                                            coordinates.boundsInRoot().bottom +
+                                                scrollState.value -
+                                                viewportTopPx
+                                        ).roundToInt()
+                                        if (threshold != collapsedTitleThresholdPx) {
+                                            collapsedTitleThresholdPx = threshold
+                                        }
+                                    },
+                                )
+                            }
                         }
                         ArticleMainHeader(viewModel, navigator, environment)
                         val ipInfo = viewModel.ipInfo?.takeIf { article.type == ArticleType.Answer && it.isNotBlank() }
@@ -373,11 +413,27 @@ private fun ArticleMainTopBar(
     legacyWebViewActive: Boolean,
     contentSearch: ArticleContentSearchState,
     topBarState: ArticleTopBarState,
+    displayTitle: String,
+    collapsedTitleVisible: Boolean,
+    onOpenQuestion: (() -> Unit)?,
+    onTitleDoubleClick: () -> Unit,
     onWebViewLimitsVisibilityChange: (Boolean) -> Unit,
     onActionsMenuVisibilityChange: (Boolean) -> Unit,
 ) {
     val shell = MaterialTheme.colorScheme.primaryContainer
     val shellContent = MaterialTheme.colorScheme.onPrimaryContainer
+    val showCollapsedTitle = collapsedTitleVisible && displayTitle.isNotBlank()
+    val collapsedTitleModifier = if (showCollapsedTitle) {
+        Modifier
+            .testTag(ARTICLE_COLLAPSED_TITLE_TAG)
+            .semantics(mergeDescendants = true) {}
+            .appTitleClickActions(
+                onClick = onOpenQuestion,
+                onDoubleClick = onTitleDoubleClick,
+            )
+    } else {
+        Modifier
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -412,7 +468,20 @@ private fun ArticleMainTopBar(
                         contentColor = shellContent,
                     ),
                 )
-                Spacer(Modifier.weight(1f))
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .padding(horizontal = AppDimens.Space8)
+                        .then(collapsedTitleModifier),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    ArticleCollapsedTitle(
+                        title = displayTitle,
+                        visible = showCollapsedTitle,
+                        color = shellContent,
+                    )
+                }
                 AppIconButton(
                     onClick = {
                         if (legacyWebViewActive) onWebViewLimitsVisibilityChange(true) else contentSearch.show()
@@ -449,6 +518,28 @@ private fun ArticleMainTopBar(
                 ArticleContentSearchPanel(state = contentSearch)
             }
         }
+    }
+}
+
+@Composable
+private fun ArticleCollapsedTitle(
+    title: String,
+    visible: Boolean,
+    color: Color,
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(150)),
+        exit = fadeOut(tween(150)),
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            color = color,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
