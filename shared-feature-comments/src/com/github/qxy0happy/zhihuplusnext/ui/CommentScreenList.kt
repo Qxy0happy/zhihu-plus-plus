@@ -79,6 +79,7 @@ import com.github.qxy0happy.zhihuplusnext.viewmodel.CommentItem
 import com.github.qxy0happy.zhihuplusnext.viewmodel.PaginationEnvironment
 import com.github.qxy0happy.zhihuplusnext.viewmodel.comment.BaseCommentViewModel
 import com.github.qxy0happy.zhihuplusnext.viewmodel.comment.CommentForwardList
+import com.github.qxy0happy.zhihuplusnext.viewmodel.comment.RootCommentViewModel
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 
@@ -95,6 +96,7 @@ internal fun CommentScreenList(
     voicePreviewPlayer: VoiceCommentPlayer,
     submittedVoices: Map<String, RecordedVoiceComment>,
     sentenceQuotes: Map<String, String>,
+    hasQuoteHeader: Boolean,
     rootContent: NavDestination,
     actionChipColor: Color,
     actionChipIconColor: Color,
@@ -108,6 +110,10 @@ internal fun CommentScreenList(
     val background = MaterialTheme.colorScheme.surfaceContainerLow
     val isEmpty = viewModel.allData.isEmpty()
     val emptyRoot = activeCommentItem == null && isEmpty
+
+    // 段评引文只在最上层显示一次：引文头或线程头展示后，评论行不再重复。
+    val showThreadHeaderQuote = !hasQuoteHeader
+    val showRootQuotes = !hasQuoteHeader && viewModel is RootCommentViewModel
     AppPullToRefreshBox(
         registerKeyboardRefresh = false,
         isRefreshing = viewModel.isRefreshing,
@@ -171,6 +177,7 @@ internal fun CommentScreenList(
                                         voicePreviewPlayer = voicePreviewPlayer,
                                         submittedVoices = submittedVoices,
                                         sentenceQuotes = sentenceQuotes,
+                                        showQuotedSentence = showThreadHeaderQuote,
                                         viewModel = viewModel,
                                         paginationEnvironment = paginationEnvironment,
                                         actionChipColor = actionChipColor,
@@ -198,6 +205,7 @@ internal fun CommentScreenList(
                                 voicePreviewPlayer = voicePreviewPlayer,
                                 submittedVoices = submittedVoices,
                                 sentenceQuotes = sentenceQuotes,
+                                showQuotedSentence = showRootQuotes,
                                 viewModel = viewModel,
                                 paginationEnvironment = paginationEnvironment,
                                 actionChipColor = actionChipColor,

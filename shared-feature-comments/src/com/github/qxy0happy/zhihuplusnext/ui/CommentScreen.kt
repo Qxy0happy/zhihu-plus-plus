@@ -731,6 +731,7 @@ internal fun CommentScreen(
                         voicePreviewPlayer = listVoice.previewPlayer,
                         submittedVoices = listVoice.submittedVoices,
                         sentenceQuotes = sentenceQuotes,
+                        hasQuoteHeader = rootHeader != null,
                         rootContent = rootContent,
                         actionChipColor = actionChipColor,
                         actionChipIconColor = actionChipIconColor,

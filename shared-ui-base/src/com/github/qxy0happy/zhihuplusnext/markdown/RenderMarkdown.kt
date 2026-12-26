@@ -60,6 +60,7 @@ import com.github.qxy0happy.zhihuplusnext.ui.components.SegmentActionSheetConten
 import com.github.qxy0happy.zhihuplusnext.ui.components.SegmentActionSheetState
 import com.github.qxy0happy.zhihuplusnext.ui.components.SegmentCreationRange
 import com.github.qxy0happy.zhihuplusnext.ui.components.SegmentHighlightInteractionHost
+import com.github.qxy0happy.zhihuplusnext.ui.components.SegmentQuoteHeader
 import com.github.qxy0happy.zhihuplusnext.ui.components.createSegmentReactions
 import com.github.qxy0happy.zhihuplusnext.ui.components.findContainingSegmentForSelection
 import com.github.qxy0happy.zhihuplusnext.ui.components.threadKey
@@ -424,6 +425,12 @@ private fun RenderMarkdownDocument(
         }
     }
     lastSegmentCommentTarget?.let { target ->
+        val quoteHeaderState = segmentActionSheetState
+        val quoteHeader: @Composable () -> Unit = if (quoteHeaderState != null) {
+            { SegmentActionSheetContent(quoteHeaderState) }
+        } else {
+            { SegmentQuoteHeader(target.segmentContent) }
+        }
         CommentPanel(
             showComments = segmentCommentTarget != null,
             onDismiss = {
@@ -431,7 +438,7 @@ private fun RenderMarkdownDocument(
                 setSegmentCommentTarget(null)
             },
             target = CommentPanelTarget(target),
-            rootHeader = segmentActionSheetState?.let { state -> { SegmentActionSheetContent(state) } },
+            rootHeader = quoteHeader,
         )
     }
     if (segmentCommentTarget == null) {

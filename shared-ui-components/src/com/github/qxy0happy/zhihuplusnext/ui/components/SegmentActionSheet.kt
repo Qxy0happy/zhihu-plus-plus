@@ -56,49 +56,12 @@ fun SegmentActionSheet(state: SegmentActionSheetState) {
 @Composable
 fun SegmentActionSheetContent(state: SegmentActionSheetState, sheetState: AppBottomSheetState? = null) {
     val highlight = state.highlight
-    val textScrollState = rememberScrollState()
-    val overflowTolerance = with(LocalDensity.current) { 1.dp.roundToPx() }
-    val hasMeasuredOverflow = textScrollState.viewportSize > 0 &&
-        textScrollState.maxValue > overflowTolerance
-    val showTopDivider = hasMeasuredOverflow && textScrollState.value > overflowTolerance
-    val showBottomDivider = hasMeasuredOverflow &&
-        textScrollState.value < textScrollState.maxValue - overflowTolerance
-    Layout(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 8.dp),
-        content = {
-            Text(
-                text = WidgetsStrings.highlightedPassage,
-                modifier = Modifier.layoutId("title"),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            if (showTopDivider) {
-                HorizontalDivider(
-                    modifier = Modifier
-                        .layoutId("topDivider")
-                        .testTag("segment_action_sheet_top_divider"),
-                )
-            }
-            Text(
-                text = "“${highlight.displayText}”",
-                modifier = Modifier
-                    .layoutId("text")
-                    .verticalScroll(textScrollState),
-                style = MaterialTheme.typography.bodyLarge,
-                lineHeight = 24.sp,
-            )
-            if (showBottomDivider) {
-                HorizontalDivider(
-                    modifier = Modifier
-                        .layoutId("bottomDivider")
-                        .testTag("segment_action_sheet_bottom_divider"),
-                )
-            }
+    SegmentQuoteHeaderLayout(
+        text = highlight.displayText,
+        sheetState = sheetState,
+        actions = { actionsModifier ->
             Row(
-                modifier = Modifier
-                    .layoutId("actions")
-                    .fillMaxWidth(),
+                modifier = actionsModifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 val actionColors = ButtonDefaults.filledTonalButtonColors()
@@ -144,6 +107,66 @@ fun SegmentActionSheetContent(state: SegmentActionSheetState, sheetState: AppBot
                 }
             }
         },
+    )
+}
+
+/** 只展示段评引文的面板头；沿用完整引文头的外壳，不带赞/评论/复制操作行。 */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SegmentQuoteHeader(text: String) {
+    SegmentQuoteHeaderLayout(text = text, sheetState = null, actions = null)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SegmentQuoteHeaderLayout(
+    text: String,
+    sheetState: AppBottomSheetState?,
+    actions: (@Composable (Modifier) -> Unit)?,
+) {
+    val textScrollState = rememberScrollState()
+    val overflowTolerance = with(LocalDensity.current) { 1.dp.roundToPx() }
+    val hasMeasuredOverflow = textScrollState.viewportSize > 0 &&
+        textScrollState.maxValue > overflowTolerance
+    val showTopDivider = hasMeasuredOverflow && textScrollState.value > overflowTolerance
+    val showBottomDivider = hasMeasuredOverflow &&
+        textScrollState.value < textScrollState.maxValue - overflowTolerance
+    Layout(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 8.dp),
+        content = {
+            Text(
+                text = WidgetsStrings.highlightedPassage,
+                modifier = Modifier.layoutId("title"),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            if (showTopDivider) {
+                HorizontalDivider(
+                    modifier = Modifier
+                        .layoutId("topDivider")
+                        .testTag("segment_action_sheet_top_divider"),
+                )
+            }
+            Text(
+                text = "“$text”",
+                modifier = Modifier
+                    .layoutId("text")
+                    .verticalScroll(textScrollState),
+                style = MaterialTheme.typography.bodyLarge,
+                lineHeight = 24.sp,
+            )
+            if (showBottomDivider) {
+                HorizontalDivider(
+                    modifier = Modifier
+                        .layoutId("bottomDivider")
+                        .testTag("segment_action_sheet_bottom_divider"),
+                )
+            }
+            if (actions != null) {
+                actions(Modifier.layoutId("actions"))
+            }
+        },
     ) { measurables, constraints ->
         val spacing = 12.dp.roundToPx()
         val looseConstraints = constraints.copy(minWidth = 0, minHeight = 0)
@@ -155,20 +178,28 @@ fun SegmentActionSheetContent(state: SegmentActionSheetState, sheetState: AppBot
         val bottomDivider = measurables
             .firstOrNull { it.layoutId == "bottomDivider" }
             ?.measure(looseConstraints)
-        val actions = measurables.first { it.layoutId == "actions" }.measure(looseConstraints)
+        val actions = measurables
+            .firstOrNull { it.layoutId == "actions" }
+            ?.measure(looseConstraints)
+        val actionsHeight = actions?.height ?: 0
+        val verticalSpacing = if (actions != null) spacing * 2 else spacing
         val naturalTextHeight = textMeasurable
             .maxIntrinsicHeight(constraints.maxWidth)
             .coerceAtMost(constraints.maxHeight)
-        val naturalHeight = title.height + naturalTextHeight + actions.height + spacing * 2
-        val sheetViewportHeight = if (naturalHeight > constraints.maxHeight / 2) sheetState?.contentViewportHeight(constraints.maxHeight) else null
+        val naturalHeight = title.height + naturalTextHeight + actionsHeight + verticalSpacing
+        val sheetViewportHeight = if (naturalHeight > constraints.maxHeight / 2) {
+            sheetState?.contentViewportHeight(constraints.maxHeight)
+        } else {
+            null
+        }
         val layoutHeight = if (sheetViewportHeight != null) constraints.maxHeight else naturalHeight.coerceAtMost(constraints.maxHeight)
         val visibleHeight = sheetViewportHeight?.coerceIn(
-            minimumValue = title.height + actions.height + spacing * 2,
+            minimumValue = title.height + actionsHeight + verticalSpacing,
             maximumValue = constraints.maxHeight,
         ) ?: layoutHeight
         val textTop = title.height + spacing
-        val actionsTop = visibleHeight - actions.height
-        val textBottom = actionsTop - spacing
+        val actionsTop = visibleHeight - actionsHeight
+        val textBottom = if (actions != null) actionsTop - spacing else visibleHeight
         val textHeight = (textBottom - textTop).coerceAtLeast(0)
         val text = textMeasurable.measure(
             looseConstraints.copy(maxHeight = textHeight),
@@ -179,7 +210,7 @@ fun SegmentActionSheetContent(state: SegmentActionSheetState, sheetState: AppBot
             text.placeRelative(0, textTop)
             topDivider?.placeRelative(0, textTop - topDivider.height)
             bottomDivider?.placeRelative(0, textBottom - bottomDivider.height)
-            actions.placeRelative(0, actionsTop)
+            actions?.placeRelative(0, actionsTop)
         }
     }
 }

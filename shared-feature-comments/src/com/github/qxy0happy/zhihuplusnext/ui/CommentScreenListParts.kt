@@ -227,6 +227,7 @@ internal fun CommentScreenRow(
     voicePreviewPlayer: VoiceCommentPlayer,
     submittedVoices: Map<String, RecordedVoiceComment>,
     sentenceQuotes: Map<String, String>,
+    showQuotedSentence: Boolean,
     viewModel: BaseCommentViewModel,
     paginationEnvironment: PaginationEnvironment,
     actionChipColor: Color,
@@ -239,7 +240,7 @@ internal fun CommentScreenRow(
     val userMessages = rememberUserMessageSink()
 
     @Composable
-    fun SwipeableComment(row: CommentItem) {
+    fun SwipeableComment(row: CommentItem, showQuote: Boolean) {
         val data = row.item
         // 刷新会换成同 ID 的新数据，本地状态随数据对象重建，不沿用旧的点赞结果。
         var liked by remember(data) { mutableStateOf(data.liked) }
@@ -253,11 +254,15 @@ internal fun CommentScreenRow(
                 readOnly = readOnly,
                 voicePlayer = voicePreviewPlayer,
                 localVoice = data.voiceInfo?.voiceId?.let(submittedVoices::get),
-                quotedSentence = (row.clickTarget?.article as? SegmentCommentHolder)?.segmentContent
-                    ?: data.resourceId
-                        ?.takeIf {
-                            data.resourceType == "segment" && (viewModel !is RootCommentViewModel || !viewModel.isUsingSegmentFallback)
-                        }?.let(sentenceQuotes::get),
+                quotedSentence = if (showQuote) {
+                    (row.clickTarget?.article as? SegmentCommentHolder)?.segmentContent
+                        ?: data.resourceId
+                            ?.takeIf {
+                                data.resourceType == "segment" && (viewModel !is RootCommentViewModel || !viewModel.isUsingSegmentFallback)
+                            }?.let(sentenceQuotes::get)
+                } else {
+                    null
+                },
                 isLiked = liked,
                 likeCount = likeCount,
                 isLikeLoading = viewModel.isLikePending(data.id),
@@ -279,7 +284,7 @@ internal fun CommentScreenRow(
     }
 
     FeedItemSurface(modifier = modifier) {
-        SwipeableComment(commentItem)
+        SwipeableComment(commentItem, showQuote = showQuotedSentence)
 
         if (showChildPreview && onChildCommentClick != null && commentItem.item.childCommentCount > 0) {
             Column(
@@ -290,7 +295,10 @@ internal fun CommentScreenRow(
                 if (commentItem.item.childComments.isNotEmpty()) {
                     commentItem.item.childComments.forEach { childComment ->
                         key(childComment.id) {
-                            SwipeableComment(viewModel.createCommentItem(childComment, commentItem.clickTarget?.article ?: viewModel.article))
+                            SwipeableComment(
+                                viewModel.createCommentItem(childComment, commentItem.clickTarget?.article ?: viewModel.article),
+                                showQuote = false,
+                            )
                         }
                     }
                 }
