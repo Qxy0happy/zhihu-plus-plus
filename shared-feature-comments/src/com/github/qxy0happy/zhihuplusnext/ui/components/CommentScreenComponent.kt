@@ -126,16 +126,16 @@ private fun CommentDialogSheet(
     }
     val sheetBody: @Composable () -> Unit = {
         AppScaffold(
-            modifier = Modifier.safeDrawingPadding(),
+            modifier = Modifier.fillMaxSize(),
             containerColor = Color.Transparent,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
         ) {
+            // 遮罩与背景关闭区铺满整个应用窗口；抽屉本体另在安全区内避让系统栏、挖孔与输入法。
             Box(
                 modifier = Modifier
                     .exportTestTagsForUiAutomation()
                     .fillMaxSize()
                     .drawBehind { drawRect(Color.Black.copy(alpha = 0.32f * progress.value)) },
-                contentAlignment = Alignment.BottomCenter,
             ) {
                 Box(
                     modifier = Modifier
@@ -149,13 +149,20 @@ private fun CommentDialogSheet(
                 )
                 Box(
                     modifier = Modifier
-                        .widthIn(max = AppDimens.ContentMaxWidth)
-                        .fillMaxWidth()
-                        .fillMaxHeight(0.92f)
-                        .graphicsLayer { translationY = size.height * (1f - progress.value) },
+                        .fillMaxSize()
+                        .safeDrawingPadding(),
+                    contentAlignment = Alignment.BottomCenter,
                 ) {
-                    CompositionLocalProvider(LocalPageTurnPane provides null) {
-                        content(emojiPickerState, handleDismiss)
+                    Box(
+                        modifier = Modifier
+                            .widthIn(max = AppDimens.ContentMaxWidth)
+                            .fillMaxWidth()
+                            .fillMaxHeight(0.92f)
+                            .graphicsLayer { translationY = size.height * (1f - progress.value) },
+                    ) {
+                        CompositionLocalProvider(LocalPageTurnPane provides null) {
+                            content(emojiPickerState, handleDismiss)
+                        }
                     }
                 }
             }
