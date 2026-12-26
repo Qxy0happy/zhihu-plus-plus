@@ -19,8 +19,8 @@ settings:
     targetSdk: 35
     abiFilters:
       - arm64-v8a
-    versionCode: 756
-    versionName: 0.36.0
+    versionCode: 757
+    versionName: 0.37.0
     signing:
       enabled: true
       propertiesFile: ../build/signing/keystore.properties
