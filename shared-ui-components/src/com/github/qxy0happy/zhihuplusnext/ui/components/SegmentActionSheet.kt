@@ -110,7 +110,7 @@ fun SegmentActionSheetContent(state: SegmentActionSheetState, sheetState: AppBot
     )
 }
 
-/** 只展示段评引文的面板头；沿用完整引文头的外壳，不带赞/评论/复制操作行。 */
+/** 只读段评引文头；沿用完整段评引文头的外壳，只展示段评引文，不带赞/评论/复制操作行。 */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SegmentQuoteHeader(text: String) {

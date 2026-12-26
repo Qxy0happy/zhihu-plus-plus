@@ -111,7 +111,7 @@ internal fun CommentScreenList(
     val isEmpty = viewModel.allData.isEmpty()
     val emptyRoot = activeCommentItem == null && isEmpty
 
-    // 段评引文只在最上层显示一次：引文头或线程头展示后，评论行不再重复。
+    // 有段评引文头时评论行不重复显示段评引文；根评论行与回复面板父评论行只各显示一次。
     val showThreadHeaderQuote = !hasQuoteHeader
     val showRootQuotes = !hasQuoteHeader && viewModel is RootCommentViewModel
     AppPullToRefreshBox(
